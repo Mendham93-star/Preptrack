@@ -824,9 +824,16 @@ function clearSanta(){
 }
 function santaSpeak(){
  if(!currentPrefs.santa_voice||document.hidden||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
- try{const speech=new SpeechSynthesisUtterance('Ho, ho, ho!');speech.lang='en-GB';speech.rate=.78;speech.pitch=.65;speech.volume=.55;
- const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^en-GB/i.test(v.lang)&&/Daniel|George|Ryan/i.test(v.name))||voices.find(v=>/^en-GB/i.test(v.lang));if(voice)speech.voice=voice;
- santaSpeech=speech;speech.onend=speech.onerror=()=>{if(santaSpeech===speech)santaSpeech=null;};window.speechSynthesis.speak(speech);
+ try{
+ const synth=window.speechSynthesis;
+ const voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+ const score=v=>(/natural|neural|premium|enhanced|online/i.test(v.name)?100:0)+(/Daniel|George|Ryan|Thomas|Arthur|Oliver|Guy|Andrew|Brian|David/i.test(v.name)?30:0)+(/^en[-_]GB/i.test(v.lang)?12:0)+(/male/i.test(v.name)&&!/female/i.test(v.name)?10:0);
+ const male=voices.filter(v=>/Daniel|George|Ryan|Thomas|Arthur|Oliver|Guy|Andrew|Brian|David|male/i.test(v.name)&&!/female/i.test(v.name));
+ const voice=(male.length?male:voices).sort((a,b)=>score(b)-score(a))[0];
+ const speech=new SpeechSynthesisUtterance('Ho ho ho!');
+ speech.lang=voice?.lang||'en-GB';if(voice)speech.voice=voice;
+ speech.rate=1.04;speech.pitch=.9;speech.volume=.62;
+ santaSpeech=speech;speech.onend=speech.onerror=()=>{if(santaSpeech===speech)santaSpeech=null;};synth.speak(speech);
  }catch(e){}
 }
 function scheduleSanta(){
