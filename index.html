@@ -509,6 +509,29 @@ header.winter-header{padding-top:28px;padding-bottom:28px}
 .staff-reset label{margin:8px 0}
 #staffStatus{font-size:13px;color:#173c79;min-height:18px}
 @media(max-width:650px){.staff-form{grid-template-columns:1fr}}
+/* Read-only management analytics */
+#prepAnalytics{margin:0 0 14px;padding:18px}
+#prepAnalytics h3{font-size:19px;margin:0}
+#analyticsStatus{font-size:12px;color:#64748b}
+.analytics-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.analytics-metrics>div{background:#f5f8fc;border:1px solid #d9e4ef;border-radius:12px;padding:14px;min-width:0}
+.analytics-metrics small,.analytics-metrics span{display:block;font-size:12px;color:#64748b}
+.analytics-metrics strong{display:block;font-size:clamp(19px,2.2vw,29px);color:#173c79;line-height:1.3;overflow-wrap:anywhere}
+.analytics-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.analytics-panel{margin:0;padding:14px;background:white;border:1px solid #dbe5ef;min-width:0}
+.analytics-panel h4{margin:0 0 12px;font-size:15px;color:#173c79}
+.analytics-panel h5{margin:16px 0 8px;color:#475569}
+.analytics-bar-row{margin:9px 0}.analytics-bar-row>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.analytics-track{height:7px;background:#e9eff5;border-radius:10px;margin:5px 0;overflow:hidden}
+.analytics-track i{display:block;height:100%;background:linear-gradient(90deg,#2878a3,#2a9b83);border-radius:10px}
+.analytics-bar-row small,.analytics-panel details small{display:block;font-size:11px;color:#64748b}
+.analytics-panel details{border-bottom:1px solid #e4eaf0;padding:9px 0}
+.analytics-panel summary{cursor:pointer;font-size:12px}.analytics-panel summary span{float:right;color:#64748b;margin-left:5px}
+.analytics-panel details small{padding:4px 8px}.analytics-wide{grid-column:1/-1}
+.analytics-table-wrap{overflow:auto;margin-top:10px}.analytics-table-wrap table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+.analytics-table-wrap th,.analytics-table-wrap td{text-align:left;border-bottom:1px solid #e4eaf0;padding:9px 8px}
+.analytics-table-wrap td small{display:block;color:#64748b}.analytics-reg{padding:4px 8px}
+@media(max-width:800px){.analytics-panels{grid-template-columns:1fr}.analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 
@@ -551,7 +574,7 @@ header.winter-header{padding-top:28px;padding-bottom:28px}
   </div>
 </section>
 
-<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><article id="staffManagement" class="ac-card" hidden><div class="ac-heading"><div><h3>Staff & accounts</h3><p>Manage login accounts and permissions. Existing passwords cannot be recovered.</p></div><button id="staffReload" type="button">Refresh users</button></div><details id="staffAdd"><summary>Add a new user</summary><form id="staffCreate" class="staff-form"><label>Full name<input name="name" required maxlength="100" autocomplete="off"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label><label>Access level<select name="role"><option value="staff">Staff — view stock and update preparation</option><option value="admin">Administrator — manage stock and settings</option></select></label><label>Initial password<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label><div class="staff-actions"><button type="button" id="staffGenerate">Generate password</button><button type="button" id="staffReveal">Show password</button><button type="submit">Create account</button></div></form><p class="ac-note">Only share the initial password securely with the intended person. It is not stored in PrepTrack as readable text.</p></details><p id="staffStatus" role="status"></p><div id="staffList"></div></article><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Cold-white fairy lights with a subtle sparkle.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎅 Santa flyover</strong><small>Santa and reindeer fly across the screen every ten minutes.</small></span><input type="checkbox" data-pref="santa_flyover" role="switch"></label><label class="ac-setting"><span><strong>♫ Christmas background music</strong><small>Joyful instrumental Jingle Bells with layered chimes, bass and sleigh bells. Starts after a click.</small></span><input type="checkbox" data-pref="christmas_jingle" role="switch"></label><button id="santaPreview" type="button">Preview Santa</button> <button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
+<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><article class="ac-card" id="prepAnalytics"><div class="ac-heading"><div><h3>Preparation & stock analytics</h3><p>Live overview of saved stock records. Archived and recycled vehicles are excluded.</p></div><button id="analyticsRefresh" type="button">Refresh analytics</button></div><p id="analyticsStatus" role="status"></p><div id="analyticsBody"></div></article><article id="staffManagement" class="ac-card" hidden><div class="ac-heading"><div><h3>Staff & accounts</h3><p>Manage login accounts and permissions. Existing passwords cannot be recovered.</p></div><button id="staffReload" type="button">Refresh users</button></div><details id="staffAdd"><summary>Add a new user</summary><form id="staffCreate" class="staff-form"><label>Full name<input name="name" required maxlength="100" autocomplete="off"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label><label>Access level<select name="role"><option value="staff">Staff — view stock and update preparation</option><option value="admin">Administrator — manage stock and settings</option></select></label><label>Initial password<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label><div class="staff-actions"><button type="button" id="staffGenerate">Generate password</button><button type="button" id="staffReveal">Show password</button><button type="submit">Create account</button></div></form><p class="ac-note">Only share the initial password securely with the intended person. It is not stored in PrepTrack as readable text.</p></details><p id="staffStatus" role="status"></p><div id="staffList"></div></article><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Cold-white fairy lights with a subtle sparkle.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎅 Santa flyover</strong><small>Santa and reindeer fly across the screen every ten minutes.</small></span><input type="checkbox" data-pref="santa_flyover" role="switch"></label><label class="ac-setting"><span><strong>♫ Christmas background music</strong><small>Joyful instrumental Jingle Bells with layered chimes, bass and sleigh bells. Starts after a click.</small></span><input type="checkbox" data-pref="christmas_jingle" role="switch"></label><button id="santaPreview" type="button">Preview Santa</button> <button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
 <section id="admin" hidden>
 
   <h2>Add New Vehicle</h2>
@@ -979,12 +1002,81 @@ $('staffCreate').onsubmit=async(e)=>{
 };
 $('staffAdd').addEventListener('toggle',()=>{if(!$('staffAdd').open){const form=$('staffCreate');form.reset();form.elements.password.type='password';form.elements.password.readOnly=false;form.querySelector('[type=submit]').disabled=false;$('staffReveal').textContent='Show password';}});
 function clearStaffUI(){staffListVersion++;$('staffList').replaceChildren();$('staffAdd').open=false;$('staffCreate').reset();$('staffCreate').elements.password.readOnly=false;$('staffCreate').elements.password.type='password';$('staffCreate').querySelector('[type=submit]').disabled=false;$('staffReveal').textContent='Show password';$('staffStatus').textContent='';$('staffManagement').hidden=true;}
-function closeAdminCentre(){clearStaffUI(); $('adminCentre').hidden=true;$('dashboard').classList.remove('admin-centre-mode');}
+// Read-only administration analytics. Missing tasks count as incomplete.
+function renderAnalytics(){
+ if(currentStaff?.role!=='admin'||$('adminCentre').hidden)return;
+ const root=$('analyticsBody');root.replaceChildren();
+ const active=vehicles.filter(activeVehicle),stock=active.filter(v=>!v.sold&&v.vehicle_status!=='Sold'),total=stock.length;
+ const byVehicle=new Map();for(const t of tasks){if(!byVehicle.has(t.vehicle_id))byVehicle.set(t.vehicle_id,new Map());const m=byVehicle.get(t.vehicle_id),n=name(t),previous=m.get(n);if(!previous||String(t.updated_at||'')>String(previous.updated_at||''))m.set(n,t);}
+ const status=(v,n)=>byVehicle.get(v.id)?.get(n)?.status||'Not recorded';
+ const done=(v,n)=>status(v,n)==='Completed';
+ const ordered=['On Site','Pre Sales Check','MOT','Service Requirements','Damage Check','Valeting','Advertised with Pictures'];
+ const pct=(n,d)=>d?(n/d*100).toFixed(1)+'%':'—';
+ const progress=v=>stages.filter(n=>done(v,n)).length;
+ const complete=stock.reduce((sum,v)=>sum+progress(v),0);
+ const ready=stock.filter(v=>progress(v)===stages.length);
+ const fullyPrepared=ready.filter(v=>done(v,'MOT'));
+ const prices=stock.map(v=>v.advertised_stock?.price_gbp).filter(x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x))&&Number(x)>0).map(Number);
+ const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(n);
+ const days=d=>d&&Number.isFinite(Date.parse(d))?Math.round((Date.parse(d)-Date.parse(today()))/86400000):null;
+ const motMissing=stock.filter(v=>days(v.mot_expiry_date)===null),motExpired=stock.filter(v=>days(v.mot_expiry_date)!==null&&days(v.mot_expiry_date)<0),motSoon=stock.filter(v=>days(v.mot_expiry_date)!==null&&days(v.mot_expiry_date)>=0&&days(v.mot_expiry_date)<=30);
+ const serviceMissing=stock.filter(v=>days(v.last_service_date)===null),serviceDue=stock.filter(v=>days(v.last_service_date)!==null&&days(addMonths(v.last_service_date,7))<=0);
+ const missingPhoto=stock.filter(v=>!v.advertised_stock?.photo_url||v.advertised_stock.physical_photo===false||failedStockPhotos.has(String(v.id)));
+ const metrics=el('div','',root);metrics.className='analytics-metrics';
+ function metric(label,value,detail){const c=el('div','',metrics);el('small',label,c);el('strong',value,c);el('span',detail,c);}
+ metric('Unsold stock',String(total),active.length+' active records incl. sold');
+ metric('Road-stage completion',pct(complete,total*stages.length),complete+' of '+total*stages.length+' checkpoints');
+ metric('All 6 road stages complete',String(ready.length),pct(ready.length,total)+' of unsold stock');
+ metric('All 7 prep tasks complete',String(fullyPrepared.length),'Includes recorded MOT task');
+ metric('Advertised stock value',prices.length?money(prices.reduce((a,b)=>a+b,0)):'Not recorded',prices.length+' of '+total+' priced • asking prices');
+ metric('Average asking price',prices.length?money(prices.reduce((a,b)=>a+b,0)/prices.length):'Not recorded','Not profit or valuation');
+ const panels=el('div','',root);panels.className='analytics-panels';
+ function panel(label){const c=el('section','',panels);c.className='analytics-panel';el('h4',label,c);return c;}
+ function bar(host,label,n,d,extra=''){const row=el('div','',host);row.className='analytics-bar-row';const heading=el('div','',row);el('span',label,heading);el('strong',pct(n,d),heading);const track=el('div','',row);track.className='analytics-track';const fill=el('i','',track);fill.style.width=(d?n/d*100:0)+'%';el('small',n+' / '+d+(extra?' · '+extra:''),row);}
+ const stagesPanel=panel('Preparation stage completion');
+ for(const n of ordered){const c=stock.filter(v=>done(v,n)).length,ip=stock.filter(v=>status(v,n)==='In Progress').length,missing=stock.filter(v=>status(v,n)==='Not recorded').length;bar(stagesPanel,n==='Service Requirements'?'Service':n,c,total,ip+' in progress · '+(total-c-ip-missing)+' pending · '+missing+' missing');}
+ const bottleneck=panel('Next unfinished road checkpoint');
+ for(const n of stages){const count=stock.filter(v=>stages.find(x=>!done(v,x))===n).length;bar(bottleneck,n,count,total);}
+ bar(bottleneck,'All road stages completed',ready.length,total);
+ const urgent=panel('MOT, service & photography');
+ const rows=[['MOT expired',motExpired],['MOT due within 30 days',motSoon],['MOT date missing',motMissing],['Service threshold reached (7 months)',serviceDue],['Last service date missing',serviceMissing],['Photo missing / not physical',missingPhoto]];
+ for(const [label,list] of rows){const d=el('details','',urgent);const sum=el('summary','',d);el('strong',label,sum);el('span',String(list.length)+' · '+pct(list.length,total),sum);if(!list.length)el('p','No matching vehicles.',d);else for(const v of list.slice().sort((a,b)=>String(a.registration).localeCompare(String(b.registration))))el('small',[v.registration,v.make,v.model].join(' '),d);}
+ el('p','MOT dates and service thresholds use recorded dates only. Missing dates are not assumed valid.',urgent).className='ac-note';
+ const coverage=panel('Vehicle information coverage');
+ const fields=[['MOT expiry',v=>days(v.mot_expiry_date)!==null],['Last service',v=>days(v.last_service_date)!==null],['VIN',v=>!!v.vin],['Asking price',v=>Number(v.advertised_stock?.price_gbp)>0],['Mileage',v=>v.advertised_stock?.mileage!=null&&v.advertised_stock.mileage!=='' ],['Fuel type',v=>!!v.advertised_stock?.fuel],['Transmission',v=>!!v.advertised_stock?.transmission],['Colour',v=>!!v.advertised_stock?.colour],['Year',v=>!!v.advertised_stock?.year],['Photograph available',v=>!missingPhoto.includes(v)]];
+ for(const [label,test] of fields)bar(coverage,label,stock.filter(test).length,total);
+ const mix=panel('Stock breakdown');
+ for(const [title,get] of [['Make',v=>v.make],['Fuel',v=>v.advertised_stock?.fuel],['Transmission',v=>v.advertised_stock?.transmission],['Vehicle status',v=>vehicleStatus(v)||'Not set']]){
+ el('h5',title,mix);const counts=new Map();for(const v of stock){const key=String(get(v)||'Not recorded');counts.set(key,(counts.get(key)||0)+1);}for(const [key,n] of [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])))bar(mix,key,n,total);
+ }
+ const details=panel('Vehicle priority list');details.classList.add('analytics-wide');
+ el('p','Sort by lowest road-stage completion. Use the registration to open the corresponding stock record.',details).className='ac-note';
+ const filter=el('select','',details);for(const [val,label] of [['all','All unsold vehicles'],['mot','MOT missing / expired / due soon'],['service','Service information missing / threshold reached'],['photo','Missing physical photo'],['ready','All road stages completed']]){const o=el('option',label,filter);o.value=val;}
+ const tableWrap=el('div','',details);tableWrap.className='analytics-table-wrap';
+ function drawPriority(){tableWrap.replaceChildren();const table=el('table','',tableWrap);const head=el('thead','',table),hr=el('tr','',head);for(const label of ['Registration / vehicle','Prep','Next checkpoint','MOT expiry','Last service','Price','Mileage','Recorded since'])el('th',label,hr);const body=el('tbody','',table);const mode=filter.value;const list=stock.filter(v=>mode==='all'||mode==='mot'&&[...motMissing,...motExpired,...motSoon].includes(v)||mode==='service'&&[...serviceMissing,...serviceDue].includes(v)||mode==='photo'&&missingPhoto.includes(v)||mode==='ready'&&ready.includes(v)).sort((a,b)=>progress(a)-progress(b)||String(a.created_at||'').localeCompare(String(b.created_at||'')));
+ for(const v of list){const tr=el('tr','',body),td=el('td','',tr);const link=el('button',v.registration||'Unknown',td);link.type='button';link.className='analytics-reg';link.onclick=()=>{closeAdminCentre();$('recordScope').value='active';$('search').value=v.registration||'';expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});};el('small',[v.make,v.model].join(' '),td);for(const val of [pct(progress(v),stages.length),stages.find(n=>!done(v,n))||'All complete',fmt(v.mot_expiry_date),fmt(v.last_service_date),Number(v.advertised_stock?.price_gbp)>0?money(Number(v.advertised_stock.price_gbp)):'Not recorded',v.advertised_stock?.mileage!=null&&v.advertised_stock.mileage!==''?Number(v.advertised_stock.mileage).toLocaleString('en-GB')+' mi':'Not recorded',v.created_at?fmt(String(v.created_at).slice(0,10)):'Not recorded'])el('td',val,tr);}
+ if(!list.length){const tr=el('tr','',body),td=el('td','No matching vehicles.',tr);td.colSpan=8;}}
+ filter.onchange=drawPriority;drawPriority();
+ el('p','Recorded since is the PrepTrack entry date, not the vehicle arrival date. Advertised stock data may be stale. No external lookups are performed by this report.',root).className='ac-note';
+ $('analyticsStatus').textContent='Updated '+new Date().toLocaleString('en-GB');
+}
+let analyticsLoading=false;
+async function refreshAnalytics(){
+ if(currentStaff?.role!=='admin'||analyticsLoading)return;
+ analyticsLoading=true;$('analyticsRefresh').disabled=true;$('analyticsStatus').textContent='Refreshing saved records…';
+ try{
+ const [vr,tr]=await Promise.all([db.from('vehicles').select('*'),db.from('prep_tasks').select('*')]);
+ const freshVehicles=check(vr),freshTasks=check(tr);if(currentStaff?.role!=='admin'||$('adminCentre').hidden)return;vehicles=freshVehicles;tasks=freshTasks;renderAnalytics();
+ }catch(e){$('analyticsStatus').textContent='Could not refresh; showing previous data. '+e.message;}
+ finally{analyticsLoading=false;$('analyticsRefresh').disabled=false;}
+}
+$('analyticsRefresh').onclick=refreshAnalytics;
+function closeAdminCentre(){clearStaffUI();$('analyticsBody').replaceChildren(); $('adminCentre').hidden=true;$('dashboard').classList.remove('admin-centre-mode');}
 $('adminCentreOpen').onclick=()=>{
  if(currentStaff?.role!=='admin')return;
  const counts=$('adminCounts');counts.replaceChildren();
  for(const [label,total] of [['Active stock',vehicles.filter(activeVehicle).length],['Archived',vehicles.filter(v=>v.archived_at&&!v.deleted_at).length],['Recycle bin',vehicles.filter(v=>v.deleted_at).length]]){const item=el('div','',counts);el('strong',String(total),item);el('small',label,item);}
- $('adminCentre').hidden=false;$('staffManagement').hidden=!canManageStaff();if(canManageStaff())refreshStaff();$('dashboard').classList.add('admin-centre-mode');readSnowSetting();$('adminCentre').scrollIntoView({block:'start'});
+ $('adminCentre').hidden=false;renderAnalytics();refreshAnalytics();$('staffManagement').hidden=!canManageStaff();if(canManageStaff())refreshStaff();$('dashboard').classList.add('admin-centre-mode');readSnowSetting();$('adminCentre').scrollIntoView({block:'start'});
 };
 $('adminCentreClose').onclick=closeAdminCentre;
 document.querySelectorAll('[data-admin-link]').forEach(n=>n.onclick=()=>{
