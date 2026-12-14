@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -69,63 +68,44 @@ progress {
   accent-color: #16845b;
 }
 
-/* COMPACT ALIGNED PREPARATION ROWS */
-
+/* Aligned preparation rows and horizontal service information */
+.task-list { overflow-x: auto; }
 .task {
   display: grid;
-  grid-template-columns:
-    110px 125px minmax(170px, 1fr)
-    minmax(160px, 2fr) 70px;
-  gap: 10px;
-  align-items: center;
+  grid-template-columns: 110px 125px 190px minmax(160px, 1fr) 70px;
+  min-width: 695px;
+  gap: 4px 10px;
+  align-items: start;
   border-top: 1px solid #e2e8f0;
   padding: 7px 0;
 }
-
-.task > * {
-  min-width: 0;
+.task > * { min-width: 0; }
+.task > strong { grid-column: 1; grid-row: 1; padding-top: 9px; font-size: 13px; }
+.task > select { grid-column: 2; grid-row: 1; }
+.task > .date, .task > .empty { grid-column: 3; grid-row: 1; }
+.task > .notes { grid-column: 4; grid-row: 1; }
+.task > button { grid-column: 5; grid-row: 1; }
+.task input, .task select, .task button {
+  width: 100%; height: 34px; margin: 0; padding: 6px 8px; font-size: 13px;
 }
-
-.task input,
-.task select,
-.task button {
-  width: 100%;
-  font-size: 13px;
-  padding: 7px 8px;
-}
-
-.task > strong {
-  font-size: 13px;
-}
-
-.task .date {
+.task .date { display: flex; flex-direction: column; gap: 3px; font-size: 11px; line-height: 1.25; }
+.task .date strong { font-size: 11px; }
+.task .date input { width: 100%; height: 34px; }
+.service-strip {
+  grid-column: 1 / 5;
+  grid-row: 2;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  font-size: 12px;
-  line-height: 1.25;
-  padding: 0;
-  margin: 0;
-}
-
-.task .date strong {
-  font-size: 12px;
-  margin: 0;
-}
-
-.task .date span {
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
   font-size: 11px;
-  color: #64748b;
+  line-height: 1.3;
+  background: #f1f5f9;
+  padding: 4px 8px;
+  border-radius: 5px;
 }
-
-.task .date input {
-  width: 100%;
-  max-width: 155px;
-  min-height: 28px;
-  padding: 3px 6px;
-  margin-top: 2px;
-}
+.service-strip span:last-child { color: #64748b; }
 
 .damage {
   padding: 10px;
@@ -182,39 +162,6 @@ progress {
 
   section, article {
     padding: 14px;
-  }
-
-  .task {
-    grid-template-columns:
-      minmax(0,1fr) minmax(0,1fr);
-    gap: 6px;
-    padding: 9px 0;
-  }
-
-  .task > strong {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .task > select {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .task .date {
-    grid-column: 1 / -1;
-  }
-
-  .task .notes {
-    grid-column: 1 / -1;
-  }
-
-  .task button {
-    grid-column: 2;
-  }
-
-  .task .empty {
-    display: none;
   }
 
   .photos {
@@ -523,82 +470,46 @@ function dateControl(v, n, row) {
 
   const d = v[key];
 
-  const label = el(
-    'strong',
-    (mot ? 'MOT expiry: ' : 'Last service: ')
-      + fmt(d),
-    box
-  );
-
-  if (!d) {
-    label.style.color = '#64748b';
+  let input = null;
+  if (currentStaff.role === 'admin') {
+    input = el('input', '', box);
+    input.type = 'date';
+    input.value = d || '';
+    input.setAttribute('aria-label', mot ? 'MOT expiry date' : 'Last service date');
+    if (!mot) input.max = today();
   }
 
-  // MOT COLOUR WARNINGS
-
-  if (mot && d) {
-    const days =
-      (Date.parse(d) - Date.parse(today()))
-      / 86400000;
-
-    label.style.color =
-      days < 0 ? '#b42318' :
-      days <= 30 ? '#a16207' :
-      '#16845b';
-
-    if (days < 0) {
-      label.textContent += ' — EXPIRED';
-    } else if (days <= 30) {
-      label.textContent +=
-        ' — ' + days + ' days remaining';
+  if (mot) {
+    const label = el('strong', 'MOT expiry: ' + fmt(d), box);
+    if (!d) label.style.color = '#64748b';
+    if (d) {
+      const days = (Date.parse(d) - Date.parse(today())) / 86400000;
+      label.style.color = days < 0 ? '#b42318' : days <= 30 ? '#a16207' : '#16845b';
+      if (days < 0) label.textContent += ' — EXPIRED';
+      else if (days <= 30) label.textContent += ' — ' + days + ' days remaining';
     }
+  } else if (!input) {
+    el('strong', fmt(d), box);
   }
 
-  // SERVICE WARNING AND THRESHOLD
+  return input ? { input, key, mot } : null;
+}
 
-  if (!mot && d) {
+function serviceStrip(v, row) {
+  row.querySelector('.service-strip')?.remove();
+  const strip = el('div', '', row);
+  strip.className = 'service-strip';
+  const d = v.last_service_date;
+  el('span', 'Last service: ' + fmt(d), strip);
+  if (d) {
     const due = addMonths(d, 7);
     const overdue = today() > due;
-
-    label.style.color =
-      overdue ? '#b42318' : '#16845b';
-
-    const warning = el(
-      'strong',
-      overdue
-        ? 'SERVICE DUE'
-        : 'Service within 7 months',
-      box
-    );
-
-    warning.style.color =
-      overdue ? '#b42318' : '#16845b';
-
-    el(
-      'span',
-      '7-month threshold: ' + fmt(due),
-      box
-    );
+    const warning = el('strong', overdue ? 'SERVICE DUE' : 'Service within 7 months', strip);
+    warning.style.color = overdue ? '#b42318' : '#16845b';
+    el('span', '7-month threshold: ' + fmt(due), strip);
+  } else {
+    el('span', '7-month threshold: Not recorded', strip);
   }
-
-  // ADMIN ONLY DATE EDITING
-
-  if (currentStaff.role !== 'admin') {
-    return null;
-  }
-
-  const input = el('input', '', box);
-  input.type = 'date';
-  input.value = d || '';
-
-  input.setAttribute(
-    'aria-label',
-    mot ? 'MOT expiry date' : 'Last service date'
-  );
-
-  if (!mot) input.max = today();
-
-  return { input, key, mot };
 }
 
 // DAMAGE PHOTO GALLERY
@@ -919,6 +830,9 @@ function render() {
 
     updateProgress();
 
+    const list = el('div', '', card);
+    list.className = 'task-list';
+
     for (const stage of stages) {
       const t = vt.find(
         item => name(item) === stage
@@ -927,7 +841,7 @@ function render() {
       if (!t) continue;
 
       const n = name(t);
-      const row = el('div', '', card);
+      const row = el('div', '', list);
       row.className = 'task';
 
       el('strong', n, row);
@@ -1036,14 +950,14 @@ function render() {
         if (date && replacement) {
           date.input = replacement.input;
         }
+        if (n === 'Service') serviceStrip(v, row);
       });
 
-      // BODYWORK AT THE BOTTOM
-
-      if (n === 'Bodywork') {
-        damage(v, card);
-      }
+      if (n === 'Service') serviceStrip(v, row);
     }
+
+    // BODYWORK AT THE BOTTOM
+    if (vt.some(t => name(t) === 'Bodywork')) damage(v, card);
 
     if (
       currentStaff.role === 'admin' &&
