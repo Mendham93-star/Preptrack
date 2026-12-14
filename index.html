@@ -339,6 +339,27 @@ input,select,textarea{background:#fff;color:var(--pt-ink)}
 @media(max-width:850px){.vehicle-summary:has(.vehicle-header-actions:not([hidden])) .vehicle-mini-road{grid-row:3}.mini-road-labels span{font-size:10px}.vehicle-mini-road{padding:2px 0}.mini-road-car{width:32px}}
 @media(prefers-reduced-motion:reduce){.mini-road-car{transition:none!important}}
 
+.road-track,.road-lanes{grid-template-columns:repeat(7,minmax(0,1fr));min-width:1330px}
+
+/* Illustrated preparation drive: grass verges, tarmac, road signs and moving car */
+.vehicle-mini-road{padding:8px 0 5px}
+.mini-road-track{height:70px;border-radius:15px;background:linear-gradient(to bottom,#d8edda 0 12%,#91c39c 12% 16%,#e8e9e3 16% 19%,#344454 19% 83%,#e8e9e3 83% 86%,#91c39c 86% 90%,#d8edda 90%);box-shadow:inset 0 0 0 1px #58746b30;margin-bottom:9px}
+.mini-road-track:before{left:0;right:0;top:49%;border-top:2px dashed #fff6c7;opacity:.8}
+.mini-road-points,.mini-road-labels{grid-template-columns:repeat(7,minmax(0,1fr))}
+.mini-road-points{align-items:end;padding-bottom:8px}
+.mini-road-point{width:23px;height:23px;border:2px solid #e2e8f0;background:#526678;box-shadow:0 2px 3px #0003;font-size:12px}
+.mini-road-point.done{background:#16845b;border-color:#d2f9dc}
+.mini-road-point.start{background:#f9df81;border-color:white;color:#24354b}
+.mini-road-car{left:7.142857%;top:6px;width:57px;height:32px;transition:left .8s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 3px 2px #0006)}
+.mini-road-labels span{font-size:11px;line-height:1.25;font-weight:650}
+.mini-road-labels span.done{color:#137548}
+.mini-road-labels span:last-child{color:#174b79}
+.mini-road-labels span:last-child.done{color:#137548}
+.legacy-prep-heading{grid-column:1/-1;margin:16px 0 4px;font-size:13px;color:#52677d;border-top:1px solid #dce5ef;padding-top:12px}
+@media(min-width:601px){.task{grid-template-columns:160px 125px 190px minmax(160px,1fr);min-width:665px}.task>strong{overflow-wrap:anywhere}}
+@media(max-width:600px){.mini-road-track{height:56px}.mini-road-car{width:39px;height:24px;top:5px}.mini-road-point{width:17px;height:17px;font-size:9px}.mini-road-points{padding-bottom:6px}.mini-road-labels span{font-size:9px;padding:0 1px}.vehicle-mini-road{padding:4px 0}}
+@media(prefers-reduced-motion:reduce){.mini-road-car{transition:none!important}}
+
 </style>
 </head>
 
@@ -452,13 +473,8 @@ const $ = id => document.getElementById(id);
 
 // FIVE PREPARATION STAGES
 
-const stages = [
-  'MOT',
-  'Service',
-  'Valeting',
-  'Photos Taken',
-  'Bodywork'
-];
+const stages = ['On Site','Pre Sales Check','Service Requirements','Damage Check','Valeting','Advertised with Pictures'];
+const supportingStages = ['MOT','Photos Taken','Mechanical'];
 
 const bucket = db.storage.from('damage-photos');
 
@@ -548,15 +564,9 @@ function addMonths(date, months) {
 }
 
 function name(t) {
-  const n = String(t.task || '').trim();
-
-  if (n.toLowerCase() === 'photography') {
-    return 'Photos Taken';
-  }
-
-  return stages.find(
-    s => s.toLowerCase() === n.toLowerCase()
-  ) || n;
+  const n=String(t.task||'').trim();
+  const aliases={'photography':'Photos Taken','service':'Service Requirements','bodywork':'Damage Check'};
+  return aliases[n.toLowerCase()]||[...stages,...supportingStages].find(s=>s.toLowerCase()===n.toLowerCase())||n;
 }
 
 // LOAD DASHBOARD
@@ -649,7 +659,7 @@ function dateControl(v, n, row) {
   const box = el('div', '', row);
   box.className = 'date';
 
-  if (n !== 'MOT' && n !== 'Service') {
+  if (n !== 'MOT' && n !== 'Service Requirements') {
     box.className = 'empty';
     return null;
   }
@@ -912,7 +922,7 @@ async function openGallery(v) {
 
   const bodywork = tasks.find(
     t => t.vehicle_id === v.id &&
-    name(t) === 'Bodywork'
+    name(t) === 'Damage Check'
   );
 
   $('galleryNotes').textContent =
@@ -998,14 +1008,7 @@ function damage(v, card) {
 let workspaceView = 'road';
 function vehicleTasks(v) { return tasks.filter(t => t.vehicle_id === v.id); }
 function done(vt, stage) { return vt.some(t => name(t) === stage && t.status === 'Completed'); }
-function roadStage(vt) {
-  if (stages.every(s => done(vt,s))) return 5;
-  if (!vt.some(t => t.status === 'Completed' || String(t.status).toLowerCase() === 'in progress')) return 0;
-  if (!done(vt,'MOT') || !done(vt,'Service')) return 1;
-  if (!done(vt,'Bodywork')) return 2;
-  if (!done(vt,'Valeting')) return 3;
-  return 4;
-}
+function roadStage(vt) {let reached=0;while(reached<stages.length&&done(vt,stages[reached]))reached++;return reached;}
 function setWorkspace(view) {
   workspaceView = view;
   $('roadBoard').hidden = view !== 'road';
@@ -1020,18 +1023,18 @@ function renderRoad() {
   board.replaceChildren();
   const stats = $('roadStats');
   stats.replaceChildren();
-  const ready = vehicles.filter(v => roadStage(vehicleTasks(v)) === 5).length;
+  const ready = vehicles.filter(v => roadStage(vehicleTasks(v)) === stages.length).length;
   const alerts = vehicles.filter(v => (v.mot_expiry_date && v.mot_expiry_date <= addMonths(today(),1)) || (v.last_service_date && today() > addMonths(v.last_service_date,7))).length;
   for (const [label,num] of [['In preparation',vehicles.length-ready],['MOT / service alerts',alerts],['Ready for sale',ready]]) {
     const tile = el('div','',stats); tile.className='road-stat'; el('strong',String(num),tile); el('span',label,tile);
   }
   const track = el('div','',board); track.className='road-track';
-  for(let i=0;i<6;i++) { const m=el('span',i===5?'✓':String(i+1),track);m.className='road-marker'; }
+  for(let i=0;i<=stages.length;i++) { const m=el('span',i===stages.length?'✓':String(i+1),track);m.className='road-marker'; }
   const lanes=el('div','',board);lanes.className='road-lanes';
   const q=$('search').value.trim().toLowerCase();
   const filtered=vehicles.filter(v=>[v.registration,v.make,v.model,v.stock_number].join(' ').toLowerCase().includes(q));
-  const titles=['Booked in','MOT & Service','Bodywork','Valeting','Photos Taken','Ready for sale'];
-  const descriptions=['Waiting for work to start','Mechanical preparation','Repairs and paintwork','Cleaning and finishing','Photography','All five tasks completed'];
+  const titles=[...stages,'Ready for sale'];
+  const descriptions=['Confirm vehicle arrival','Complete pre-sales checks','Identify and complete service requirements','Inspect damage and record repairs','Clean and finish vehicle','Confirm advertisement and pictures','All six stages completed'];
   titles.forEach((title,i)=>{
     const lane=el('div','',lanes);lane.className='road-lane';
     const cars=filtered.filter(v=>roadStage(vehicleTasks(v))===i);
@@ -1049,7 +1052,7 @@ function renderRoad() {
       el('span',[v.make,v.model].filter(Boolean).join(' '),b).className='road-model';
       const tags=el('span','',b);tags.className='road-tags';
       for(const stage of stages){const tag=el('span',(done(vt,stage)?'✓ ':'· ')+stage,tags);tag.className='road-tag '+(done(vt,stage)?'done':'pending');}
-      el('span',stages.filter(s=>done(vt,s)).length*20+'% ready',b);
+      el('span',Math.round(stages.filter(s=>done(vt,s)).length/stages.length*100)+'% ready',b);
       b.onclick=()=>{
         expandedVehicles.add(v.id);
         setWorkspace('list');
@@ -1264,7 +1267,7 @@ function render() {
 
     const vt = tasks.filter(t =>
       t.vehicle_id === v.id &&
-      stages.includes(name(t))
+      [...stages,...supportingStages].includes(name(t))
     );
 
     // FIVE STAGE PROGRESS
@@ -1281,13 +1284,13 @@ function render() {
     const track=el('div','',miniRoad);track.className='mini-road-track';
     const points=el('div','',track);points.className='mini-road-points';points.setAttribute('aria-hidden','true');
     const car=el('span','',track);car.className='mini-road-car';car.setAttribute('aria-hidden','true');
-    car.innerHTML='<svg viewBox="0 0 48 26" xmlns="http://www.w3.org/2000/svg"><path d="M3 17v-5l7-2 7-7h17l7 8 5 3v8H3z" fill="#5eb3ff" stroke="#102943" stroke-width="1.5" stroke-linejoin="round"/><path d="m15 10 5-5h12l5 5z" fill="#e7f5ff"/><circle cx="12" cy="21" r="4.5" fill="#172b42" stroke="#dce8f4"/><circle cx="37" cy="21" r="4.5" fill="#172b42" stroke="#dce8f4"/><path d="M42 14h4" stroke="#fff1a8" stroke-width="2.5"/></svg>';
+    car.innerHTML='<svg viewBox="0 0 72 40" xmlns="http://www.w3.org/2000/svg"><path d="M4 27V18Q4 15 9 14L19 5Q22 3 27 3H45Q48 3 51 7L60 17L67 20Q70 21 70 25V33H4Z" fill="#2588d7" stroke="#0c3557" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 16L24 7H34V16ZM38 7H45Q47 7 49 10L54 16H38Z" fill="#d5f2ff" stroke="#133e61" stroke-width="1"/><path d="M36 17V29M10 21H25M43 21H48" stroke="#11588a" stroke-width="1.3" stroke-linecap="round"/><path d="M62 22H68V25H62Z" fill="#fff3a0"/><path d="M5 22H10V25H5Z" fill="#fa7668"/><path d="M5 30H69" stroke="#c0deef" stroke-width="1.8"/><circle cx="17" cy="33" r="7" fill="#172b42" stroke="#c7d3df"/><circle cx="17" cy="33" r="3" fill="#a3b9cb"/><circle cx="56" cy="33" r="7" fill="#172b42" stroke="#c7d3df"/><circle cx="56" cy="33" r="3" fill="#a3b9cb"/></svg>';
     const roadLabels=el('div','',miniRoad);roadLabels.className='mini-road-labels';
     const startDot=el('span','•',points);startDot.className='mini-road-point start';
     el('span','Start',roadLabels);
     const checkpoints=stages.map(stage=>{
       const point=el('span','',points);point.className='mini-road-point';
-      const label=el('span',stage==='Photos Taken'?'Photos':stage,roadLabels);
+      const label=el('span',stage,roadLabels);
       return {stage,point,label};
     });
     let roadInitialized=false;
@@ -1329,7 +1332,8 @@ function render() {
     list.className = 'task-list';
     const stageEditors = [];
 
-    for (const stage of stages) {
+    for (const stage of [...stages,...supportingStages]) {
+      if(stage==='MOT' && vt.some(t=>supportingStages.includes(name(t))))el('h4','Supporting records — MOT, photography and mechanical (not counted in the road)',list).className='legacy-prep-heading';
       const t = vt.find(
         item => name(item) === stage
       );
@@ -1346,12 +1350,12 @@ function render() {
 
       for (const s of [
         'Pending',
-        'in Progress',
+        'In Progress',
         'Completed'
       ]) {
         el(
           'option',
-          s === 'in Progress' ? 'In Progress' : s,
+          s === 'In Progress' ? 'In Progress' : s,
           status
         ).value = s;
       }
@@ -1363,7 +1367,7 @@ function render() {
       const notes = el('input', '', row);
       notes.className = 'notes';
 
-      notes.placeholder = n === 'Bodywork'
+      notes.placeholder = n === 'Damage Check'
         ? 'Damaged area / preparation notes'
         : 'Preparation notes';
 
@@ -1371,7 +1375,7 @@ function render() {
 
       stageEditors.push({t,n,row,status,notes,date,originalStatus:t.status,originalNotes:t.notes||'',originalDate:date?(v[date.key]||null):null});
 
-      if (n === 'Service') serviceStrip(v, row);
+      if (n === 'Service Requirements') serviceStrip(v, row);
         if (n === 'MOT') motStrip(v, row);
     }
 
@@ -1406,7 +1410,7 @@ function render() {
           throw e;
         }finally{
           updateProgress();
-          for(const e of stageEditors){if(e.n==='Service')serviceStrip(v,e.row);if(e.n==='MOT')motStrip(v,e.row);}
+          for(const e of stageEditors){if(e.n==='Service Requirements')serviceStrip(v,e.row);if(e.n==='MOT')motStrip(v,e.row);}
           renderRoad();
         }
       });
@@ -1415,7 +1419,7 @@ function render() {
     }
 
     // BODYWORK AT THE BOTTOM
-    if (vt.some(t => name(t) === 'Bodywork')) damage(v, card);
+    if (vt.some(t => name(t) === 'Damage Check')) damage(v, card);
 
     if (
       currentStaff.role === 'admin' &&
