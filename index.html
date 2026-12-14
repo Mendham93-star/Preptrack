@@ -588,7 +588,7 @@ header.winter-header{padding-top:28px;padding-bottom:28px}
   </div>
 </section>
 
-<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><article id="staffManagement" class="ac-card" hidden><div class="ac-heading"><div><h3>Staff & accounts</h3><p>Manage login accounts and permissions. Existing passwords cannot be recovered.</p></div><button id="staffReload" type="button">Refresh users</button></div><details id="staffAdd"><summary>Add a new user</summary><form id="staffCreate" class="staff-form"><label>Full name<input name="name" required maxlength="100" autocomplete="off"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label><label>Access level<select name="role"><option value="staff">Staff — view stock and update preparation</option><option value="admin">Administrator — manage stock and settings</option></select></label><label>Initial password<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label><div class="staff-actions"><button type="button" id="staffGenerate">Generate password</button><button type="button" id="staffReveal">Show password</button><button type="submit">Create account</button></div></form><p class="ac-note">Only share the initial password securely with the intended person. It is not stored in PrepTrack as readable text.</p></details><p id="staffStatus" role="status"></p><div id="staffList"></div></article><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Cold-white fairy lights with a subtle sparkle.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎅 Santa flyover</strong><small>Santa and reindeer fly across the screen every ten minutes.</small></span><input type="checkbox" data-pref="santa_flyover" role="switch"></label><button id="santaPreview" type="button">Preview Santa</button> <button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
+<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><article id="staffManagement" class="ac-card" hidden><div class="ac-heading"><div><h3>Staff & accounts</h3><p>Manage login accounts and permissions. Existing passwords cannot be recovered.</p></div><button id="staffReload" type="button">Refresh users</button></div><details id="staffAdd"><summary>Add a new user</summary><form id="staffCreate" class="staff-form"><label>Full name<input name="name" required maxlength="100" autocomplete="off"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label><label>Access level<select name="role"><option value="staff">Staff — view stock and update preparation</option><option value="admin">Administrator — manage stock and settings</option></select></label><label>Initial password<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label><div class="staff-actions"><button type="button" id="staffGenerate">Generate password</button><button type="button" id="staffReveal">Show password</button><button type="submit">Create account</button></div></form><p class="ac-note">Only share the initial password securely with the intended person. It is not stored in PrepTrack as readable text.</p></details><p id="staffStatus" role="status"></p><div id="staffList"></div></article><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Cold-white fairy lights with a subtle sparkle.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎅 Santa flyover</strong><small>Santa and reindeer fly across the screen every ten minutes.</small></span><input type="checkbox" data-pref="santa_flyover" role="switch"></label><label class="ac-setting"><span><strong>♫ Christmas background music</strong><small>Quiet instrumental Jingle Bells. Starts after a click; pauses when the tab is hidden.</small></span><input type="checkbox" data-pref="christmas_jingle" role="switch"></label><button id="santaPreview" type="button">Preview Santa</button> <button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
 <section id="admin" hidden>
 
   <h2>Add New Vehicle</h2>
@@ -782,8 +782,8 @@ function applySnow(enabled){
   flake.style.setProperty('--opacity',(.35+Math.random()*.45).toFixed(2));
  }
 }
-const prefKeys=["santa_flyover","santa_voice","winter_header","festive_sound","snow_enabled","snowmen_enabled","christmas_lights","festive_banner","road_animation","compact_grid"];
-let currentPrefs={santa_flyover:false,santa_voice:false,winter_header:false,festive_sound:false,snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,road_animation:true,compact_grid:true};
+const prefKeys=["christmas_jingle","santa_flyover","santa_voice","winter_header","festive_sound","snow_enabled","snowmen_enabled","christmas_lights","festive_banner","road_animation","compact_grid"];
+let currentPrefs={christmas_jingle:false,santa_flyover:false,santa_voice:false,winter_header:false,festive_sound:false,snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,road_animation:true,compact_grid:true};
 function toggleDecoration(id,on,build){
  let node=document.getElementById(id);
  if(!on){node?.remove();return;}
@@ -855,12 +855,57 @@ function showSanta(preview=false){
 }
 $('santaPreview').onclick=()=>{if(currentStaff?.role==='admin')showSanta(true);};
 function applySantaPreferences(){if(!currentPrefs.santa_flyover)clearSanta();else scheduleSanta();if(!currentPrefs.santa_voice&&santaSpeech){window.speechSynthesis?.cancel();santaSpeech=null;}}
+// Public-domain Jingle Bells (James Lord Pierpont, 1857), soft bell arrangement.
+let jingleContext=null,jingleBus=null,jingleTimer=null,jingleNext=0,jingleIndex=0,jingleVoices=new Set(),jingleUnlocking=false;
+const jingleBeat=.37;
+const jingleNotes=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[67,1],[67,1],[65,1],[62,1],[60,4],[0,4]];
+function jingleAllowed(){return !!currentPrefs.christmas_jingle&&$('login').hidden&&!document.hidden;}
+function stopJingle(){
+ clearInterval(jingleTimer);jingleTimer=null;jingleIndex=0;
+ if(jingleBus&&jingleContext){jingleBus.gain.cancelScheduledValues(jingleContext.currentTime);jingleBus.gain.setValueAtTime(0,jingleContext.currentTime);}
+ for(const o of jingleVoices){try{o.stop();}catch(e){}}jingleVoices.clear();
+}
+function jingleTone(note,time,duration){
+ const ctx=jingleContext,frequency=440*2**((note-69)/12);
+ for(const [ratio,level,decay] of [[1,.22,.95],[2,.055,.48],[3.01,.018,.25]]){
+ const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=frequency*ratio;
+ g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(level,time+.018);
+ const end=time+Math.min(1.7,Math.max(.22,duration*.7+decay*.4));
+ g.gain.exponentialRampToValueAtTime(.0001,end);o.connect(g);g.connect(jingleBus);
+ jingleVoices.add(o);o.onended=()=>{jingleVoices.delete(o);o.disconnect();g.disconnect();};o.start(time);o.stop(end+.02);
+ }
+}
+function tickJingle(){
+ if(!jingleAllowed()||jingleContext?.state!=='running'){stopJingle();return;}
+ const now=jingleContext.currentTime;if(jingleNext<now)jingleNext=now+.05;
+ while(jingleNext<now+.25){const [note,beats]=jingleNotes[jingleIndex];if(note)jingleTone(note,jingleNext,beats*jingleBeat);jingleNext+=beats*jingleBeat;jingleIndex=(jingleIndex+1)%jingleNotes.length;}
+}
+function syncJingle(){
+ if(!jingleAllowed()){stopJingle();return;}
+ if(jingleTimer||jingleContext?.state!=='running')return;
+ jingleBus.gain.setValueAtTime(.13,jingleContext.currentTime);jingleNext=jingleContext.currentTime+.08;
+ jingleTimer=setInterval(tickJingle,100);tickJingle();
+}
+async function unlockJingle(){
+ if(jingleUnlocking||document.hidden||!$('login').hidden)return;
+ const control=document.querySelector('[data-pref="christmas_jingle"]');
+ if(!currentPrefs.christmas_jingle&&!control?.checked)return;
+ jingleUnlocking=true;
+ try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+ if(!jingleContext){jingleContext=new Audio();jingleBus=jingleContext.createGain();jingleBus.gain.value=0;jingleBus.connect(jingleContext.destination);}
+ if(jingleContext.state!=='running')await jingleContext.resume();syncJingle();
+ }catch(e){}finally{jingleUnlocking=false;}
+}
+document.addEventListener('click',unlockJingle);
+document.addEventListener('keydown',unlockJingle);
+document.addEventListener('visibilitychange',syncJingle);
 function applyPreferences(p){
  currentPrefs={...currentPrefs,...p};
  applySnow(currentPrefs.snow_enabled);
  applyWinterHeader(currentPrefs.winter_header);
  setSnowmanShow(currentPrefs.snowmen_enabled);
  applySantaPreferences();
+ syncJingle();
  toggleDecoration('festiveLights',currentPrefs.christmas_lights,root=>{
  const strand=el('div','',root);strand.className='pt-festive-strand';
  const count=Math.max(7,Math.min(48,Math.round(window.innerWidth/46)));
@@ -898,8 +943,8 @@ async function savePreferences(patch){
  finally{snowSaving=false;$('snowToggle').disabled=false;$('festiveAllOff').disabled=false;document.querySelectorAll('[data-pref]').forEach(n=>n.disabled=false);}
 }
 $('snowToggle').onclick=()=>savePreferences({snow_enabled:!currentPrefs.snow_enabled});
-document.querySelectorAll('[data-pref]').forEach(n=>n.onchange=()=>savePreferences({[n.dataset.pref]:n.checked}));
-$('festiveAllOff').onclick=()=>savePreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false});
+document.querySelectorAll('[data-pref]').forEach(n=>n.onchange=()=>{if(n.dataset.pref==='christmas_jingle'&&n.checked)unlockJingle();savePreferences({[n.dataset.pref]:n.checked});});
+$('festiveAllOff').onclick=()=>savePreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false,christmas_jingle:false});
 const primaryAdminId='b4df5031-5c35-432d-ab31-291325a0dc91';
 let staffListVersion=0,staffBusy=false;
 const canManageStaff=()=>currentStaff?.id===primaryAdminId&&currentStaff?.role==='admin';
@@ -2035,7 +2080,7 @@ $('refresh').onclick = () =>
   load().catch(report);
 
 $('logout').onclick = async () => {clearStaffUI();
-  snowReadVersion++;applyPreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
+  snowReadVersion++;applyPreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false,christmas_jingle:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
 
   try {
     check(await db.auth.signOut());
