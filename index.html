@@ -403,6 +403,19 @@ main:has(#vehicles:not([hidden])){max-width:1840px}
 @media(max-width:740px){#vehicles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#vehicles .vehicle-card:not([open])>.vehicle-summary{padding:8px}#vehicles .vehicle-card:not([open]) .stock-summary-thumb{height:85px}#vehicles .vehicle-card[open] .vehicle-details{padding:10px}}
 @media(max-width:360px){#vehicles{grid-template-columns:minmax(0,1fr)}}
 
+
+.mini-road-track:before{border:0;height:2px;background:repeating-linear-gradient(90deg,#fff6c7 0 9px,transparent 9px 17px);background-size:17px 2px}
+.mini-road-track.driving:before{animation:ptRoadDrive .55s linear infinite}
+.mini-road-track.driving .mini-road-car svg{animation:ptCarDrive .24s ease-in-out infinite alternate}
+.mini-road-car{transition:none}
+.mini-road-point.current{box-shadow:0 0 0 2px #78b9f288}
+@keyframes ptRoadDrive{to{background-position:-17px 0}}
+@keyframes ptCarDrive{from{transform:translateY(0)}to{transform:translateY(-1.4px)}}
+.vehicle-management{display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px}
+.vehicle-management button{font-size:12px;min-height:32px;padding:6px 12px}
+.archive-action{background:#e8eef5;color:#334155}
+.delete-vehicle-action{background:#fee2e2;color:#991b1b}
+@media(prefers-reduced-motion:reduce){.mini-road-track.driving:before,.mini-road-track.driving .mini-road-car svg{animation:none!important}}
 </style>
 </head>
 
@@ -438,6 +451,7 @@ main:has(#vehicles:not([hidden])){max-width:1840px}
     <button id="logout">Sign Out</button>
     <button id="refresh">Refresh</button><button id="auditOpen" type="button" hidden>Audit log</button><button id="stockOpen" type="button" hidden>Stock import trial</button>
 
+    <select id="recordScope" aria-label="Vehicle records view"><option value="active">Active stock</option><option value="archived">Archived</option><option value="deleted">Deleted / recycle bin</option></select>
     <input id="search"
       placeholder="Search vehicles">
   </div>
@@ -522,6 +536,9 @@ const supportingStages = ['MOT','Photos Taken','Mechanical'];
 const bucket = db.storage.from('damage-photos');
 
 let vehicles = [];
+function activeVehicle(v){return !v.archived_at&&!v.deleted_at;}
+function visibleRecord(v){const scope=$('recordScope').value;return scope==='archived'?!!v.archived_at&&!v.deleted_at:scope==='deleted'?!!v.deleted_at:activeVehicle(v);}
+$('recordScope').onchange=()=>{workspaceView='list';render();};
 let tasks = [];
 let currentStaff;
 let activeGallery = null;
@@ -1066,16 +1083,17 @@ function renderRoad() {
   board.replaceChildren();
   const stats = $('roadStats');
   stats.replaceChildren();
-  const ready = vehicles.filter(v => roadStage(vehicleTasks(v)) === stages.length).length;
-  const alerts = vehicles.filter(v => (v.mot_expiry_date && v.mot_expiry_date <= addMonths(today(),1)) || (v.last_service_date && today() > addMonths(v.last_service_date,7))).length;
-  for (const [label,num] of [['In preparation',vehicles.length-ready],['MOT / service alerts',alerts],['Ready for sale',ready]]) {
+  const activeStock=vehicles.filter(activeVehicle);
+  const ready = activeStock.filter(v => roadStage(vehicleTasks(v)) === stages.length).length;
+  const alerts = activeStock.filter(v => (v.mot_expiry_date && v.mot_expiry_date <= addMonths(today(),1)) || (v.last_service_date && today() > addMonths(v.last_service_date,7))).length;
+  for (const [label,num] of [['In preparation',activeStock.length-ready],['MOT / service alerts',alerts],['Ready for sale',ready]]) {
     const tile = el('div','',stats); tile.className='road-stat'; el('strong',String(num),tile); el('span',label,tile);
   }
   const track = el('div','',board); track.className='road-track';
   for(let i=0;i<=stages.length;i++) { const m=el('span',i===stages.length?'✓':String(i+1),track);m.className='road-marker'; }
   const lanes=el('div','',board);lanes.className='road-lanes';
   const q=$('search').value.trim().toLowerCase();
-  const filtered=vehicles.filter(v=>[v.registration,v.make,v.model,v.stock_number].join(' ').toLowerCase().includes(q));
+  const filtered=activeStock.filter(v=>[v.registration,v.make,v.model,v.stock_number].join(' ').toLowerCase().includes(q));
   const titles=[...stages,'Ready for sale'];
   const descriptions=['Confirm vehicle arrival','Complete pre-sales checks','Identify and complete service requirements','Inspect damage and record repairs','Clean and finish vehicle','Confirm advertisement and pictures','All six stages completed'];
   titles.forEach((title,i)=>{
@@ -1215,7 +1233,7 @@ function render() {
 
   const q = $('search').value.toLowerCase();
 
-  const filtered = vehicles.filter(v =>
+  const filtered = vehicles.filter(v => visibleRecord(v) &&
     [
       v.registration,
       v.make,
@@ -1279,6 +1297,27 @@ function render() {
     arrow.setAttribute('aria-hidden', 'true');
     const card = el('div', '', details);
     card.className = 'vehicle-details';
+    if(currentStaff.role==='admin'){
+      const management=el('div','',card);management.className='vehicle-management';
+      if(v.deleted_at||v.archived_at){
+        action('Restore vehicle',management,async()=>{
+          if(!confirm('Restore '+v.registration+' to active stock?'))return;
+          const updated=check(await db.from('vehicles').update({archived_at:null,deleted_at:null}).eq('id',v.id).select().single());Object.assign(v,updated);expandedVehicles.delete(v.id);render();
+        });
+      }else{
+        const archive=action('Archive',management,async()=>{
+          if(!confirm('Archive '+v.registration+'? Its records and photos will be retained.'))return;
+          const updated=check(await db.from('vehicles').update({archived_at:new Date().toISOString()}).eq('id',v.id).select().single());Object.assign(v,updated);expandedVehicles.delete(v.id);render();
+        });archive.className='archive-action';
+      }
+      if(!v.deleted_at){
+        const del=action('Delete',management,async()=>{
+          if(!confirm('Move '+v.registration+' to the recycle bin? You can restore it later.'))return;
+          const updated=check(await db.from('vehicles').update({deleted_at:new Date().toISOString()}).eq('id',v.id).select().single());Object.assign(v,updated);expandedVehicles.delete(v.id);render();
+        });del.className='delete-vehicle-action';
+      }
+    }
+
     const vehicleArt=el('div','',card);vehicleArt.className='vehicle-art sold-image';
     vehicleArt.innerHTML='<svg viewBox="0 0 100 45" aria-hidden="true"><path d="M8 29L15 16L33 13L43 4H70L84 16L94 22V34H8Z" fill="#59799c"/><path d="M39 13L46 7H68L76 14Z" fill="#dbeafe"/><circle cx="25" cy="33" r="8" fill="#27384b"/><circle cx="78" cy="33" r="8" fill="#27384b"/></svg>';
     prepPhotoLabel(v,vehicleArt,true);
@@ -1335,20 +1374,32 @@ function render() {
       label.dataset.short=({'On Site':'Site','Pre Sales Check':'Check','Service Requirements':'Service','Damage Check':'Damage','Valeting':'Valet','Advertised with Pictures':'Advert'})[stage]||stage;
       return {stage,point,label};
     });
-    let roadInitialized=false;
+    let parkedIndex=null, roadRun=0, movingAnimation=null;
+    const positionAt=i=>((i+.5)/stages.length*100)+'%';
+    function parkAt(i){car.style.left=positionAt(i);parkedIndex=i;checkpoints.forEach((c,j)=>c.point.classList.toggle('current',j===i));}
+    async function driveTo(target){
+      const run=++roadRun;
+      if(movingAnimation){movingAnimation.cancel();movingAnimation=null;}
+      if(parkedIndex===null||window.matchMedia('(prefers-reduced-motion: reduce)').matches||typeof car.animate!=='function'||parkedIndex===target){track.classList.remove('driving');parkAt(target);return;}
+      track.classList.add('driving');
+      try{
+        while(parkedIndex!==target&&run===roadRun&&car.isConnected){
+          const next=parkedIndex+Math.sign(target-parkedIndex);
+          const animation=car.animate([{left:positionAt(parkedIndex)},{left:positionAt(next)}],{duration:700,easing:'ease-in-out',fill:'forwards'});
+          movingAnimation=animation;
+          try{await animation.finished;}catch(e){return;}
+          if(run!==roadRun||!car.isConnected)return;
+          parkAt(next);animation.cancel();movingAnimation=null;
+          if(next!==target)await new Promise(resolve=>setTimeout(resolve,180));
+        }
+      }finally{if(run===roadRun){track.classList.remove('driving');movingAnimation=null;}}
+    }
     function updateMiniRoad(){
       const completed=checkpoints.map(c=>vt.some(t=>name(t)===c.stage&&t.status==='Completed'));
-      checkpoints.forEach((c,i)=>{
-        c.point.classList.toggle('done',completed[i]);c.point.textContent=completed[i]?'✓':'';
-        c.label.classList.toggle('done',completed[i]);
-        c.label.title=c.stage+': '+(completed[i]?'Completed':'Not completed');
-      });
-      // Travel only through consecutive completed checkpoints; later completed stages still show green.
+      checkpoints.forEach((c,i)=>{c.point.classList.toggle('done',completed[i]);c.point.textContent=completed[i]?'✓':'';c.label.classList.toggle('done',completed[i]);c.label.title=c.stage+': '+(completed[i]?'Completed':'Not completed');});
       let reached=0;while(reached<completed.length&&completed[reached])reached++;
-      if(!roadInitialized)car.style.transition='none';
-      car.style.left=((Math.max(0,reached-1)+.5)/stages.length*100)+'%';
       car.classList.toggle('waiting',reached===0);
-      if(!roadInitialized){roadInitialized=true;requestAnimationFrame(()=>requestAnimationFrame(()=>car.style.removeProperty('transition')));}
+      driveTo(Math.max(0,reached-1));
       miniRoad.setAttribute('aria-label','Preparation journey. '+completed.filter(Boolean).length+' of '+stages.length+' stages complete. '+(reached===stages.length?'All checkpoints reached.':'Next checkpoint: '+stages[reached]+'.'));
     }
 
