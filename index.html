@@ -168,6 +168,38 @@ progress {
     grid-template-columns: 1fr;
   }
 }
+
+/* Collapsed vehicle cards */
+.vehicle-card {
+  background: white;
+  border-radius: 10px;
+  margin-bottom: 9px;
+  overflow: hidden;
+}
+.vehicle-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  font-weight: bold;
+  cursor: pointer;
+  list-style: none;
+}
+.vehicle-card > summary::-webkit-details-marker { display: none; }
+.vehicle-card > summary::after {
+  content: '›';
+  font-size: 24px;
+  line-height: 1;
+  color: #1764ae;
+  margin-left: auto;
+  flex-shrink: 0;
+  transform: rotate(90deg);
+}
+.vehicle-card[open] > summary::after { transform: rotate(-90deg); }
+.vehicle-card > summary:focus-visible { outline: 2px solid #1764ae; outline-offset: -3px; }
+.vehicle-card[open] > summary { border-bottom: 1px solid #e2e8f0; }
+.vehicle-card > article { margin: 0; border-radius: 0; min-width: 0; }
+
 </style>
 </head>
 
@@ -779,13 +811,10 @@ function render() {
   );
 
   for (const v of filtered) {
-    const card = el('article', '', root);
-
-    el(
-      'h2',
-      [v.registration, v.make, v.model].join(' '),
-      card
-    );
+    const vehicle = el('details', '', root);
+    vehicle.className = 'vehicle-card';
+    el('summary', [v.registration, v.make, v.model].join(' '), vehicle);
+    const card = el('article', '', vehicle);
 
     el(
       'p',
