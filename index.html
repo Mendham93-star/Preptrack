@@ -381,6 +381,11 @@ main:has(#vehicles:not([hidden])){max-width:1840px}
 .archive-action{background:#e8eef5;color:#334155}
 .delete-vehicle-action{background:#fee2e2;color:#991b1b}
 @media(prefers-reduced-motion:reduce){.mini-road-track:before,.mini-road-car svg{animation:none!important}}
+#festiveSnow{position:fixed;inset:0;pointer-events:none!important;overflow:hidden;z-index:9998;contain:strict}
+#festiveSnow span{position:absolute;top:-12px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;opacity:var(--opacity);box-shadow:0 0 2px #6482a9aa;animation:festiveFall var(--duration) var(--delay) linear infinite;pointer-events:none}
+@keyframes festiveFall{0%{transform:translate3d(0,-15px,0)}100%{transform:translate3d(var(--drift),calc(100vh + 30px),0)}}
+#snowToggle[aria-pressed="true"]{background:#dbeafe;color:#164e83;border-color:#93c5fd}
+@media(prefers-reduced-motion:reduce){#festiveSnow{display:none!important}}
 </style>
 </head>
 
@@ -414,6 +419,7 @@ main:has(#vehicles:not([hidden])){max-width:1840px}
 
   <div class="toolbar">
     <button id="logout">Sign Out</button>
+    <button id="snowToggle" type="button" aria-pressed="false" hidden>❄ Snow: Off</button>
     <button id="refresh">Refresh</button><button id="auditOpen" type="button" hidden>Audit log</button><button id="stockOpen" type="button" hidden>Stock import trial</button>
 
     <select id="recordScope" aria-label="Vehicle records view"><option value="active">Active stock</option><option value="archived">Archived</option><option value="deleted">Deleted / recycle bin</option></select>
@@ -590,6 +596,37 @@ function name(t) {
 
 // LOAD DASHBOARD
 
+let snowEnabled=false,snowPoll=null,snowSaving=false,snowReadVersion=0;
+function applySnow(enabled){
+ snowEnabled=enabled;
+ const toggle=$('snowToggle');toggle.textContent='❄ Snow: '+(enabled?'On':'Off');toggle.setAttribute('aria-pressed',String(enabled));
+ const old=document.getElementById('festiveSnow');
+ if(!enabled){old?.remove();return;}
+ if(old)return;
+ const layer=el('div','',document.body);layer.id='festiveSnow';layer.setAttribute('aria-hidden','true');
+ const count=window.innerWidth<600?22:40;
+ for(let i=0;i<count;i++){
+  const flake=el('span','',layer);
+  flake.style.setProperty('--x',Math.random()*100+'%');
+  flake.style.setProperty('--size',(2+Math.random()*5)+'px');
+  flake.style.setProperty('--duration',(9+Math.random()*14)+'s');
+  flake.style.setProperty('--delay',(-Math.random()*23)+'s');
+  flake.style.setProperty('--drift',(-35+Math.random()*70)+'px');
+  flake.style.setProperty('--opacity',(.35+Math.random()*.45).toFixed(2));
+ }
+}
+async function readSnowSetting(){
+ if(snowSaving)return;
+ const version=++snowReadVersion;
+ try{const data=check(await db.from('preptrack_settings').select('snow_enabled').eq('id',1).single());if(version===snowReadVersion&&!snowSaving&&$('login').hidden)applySnow(data.snow_enabled);}
+ catch(e){console.warn('Festive setting unavailable');}
+}
+$('snowToggle').onclick=async()=>{
+ if(currentStaff?.role!=='admin'||snowSaving)return;
+ snowSaving=true;snowReadVersion++;$('snowToggle').disabled=true;
+ try{const data=check(await db.from('preptrack_settings').update({snow_enabled:!snowEnabled}).eq('id',1).select('snow_enabled').single());applySnow(data.snow_enabled);}
+ catch(e){report(e);}finally{snowSaving=false;$('snowToggle').disabled=false;}
+};
 async function load() {
   const u = check(
     await db.auth.getUser()
@@ -627,6 +664,9 @@ async function load() {
 
   $('admin').hidden =
     currentStaff.role !== 'admin';
+  $('snowToggle').hidden=currentStaff.role!=='admin';
+  await readSnowSetting();
+  if(!snowPoll)snowPoll=setInterval(()=>{if(currentStaff&&!$('login').hidden)return;if(currentStaff&&document.visibilityState==='visible')readSnowSetting();},30000);
 
   $('welcome').textContent =
     'Welcome, ' + currentStaff.name +
@@ -1575,6 +1615,8 @@ $('refresh').onclick = () =>
   load().catch(report);
 
 $('logout').onclick = async () => {
+  snowReadVersion++;applySnow(false);if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
+
   try {
     check(await db.auth.signOut());
     location.reload();
