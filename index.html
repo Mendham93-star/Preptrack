@@ -5,16 +5,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PrepTrack</title>
+
 <style>
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   background: #f1f5f9;
   font: 15px Arial, sans-serif;
   color: #172b42;
 }
+
 header {
   background: #142b45;
   color: white;
@@ -22,17 +25,20 @@ header {
   font-size: 26px;
   font-weight: bold;
 }
+
 main {
   max-width: 1300px;
   margin: auto;
   padding: 20px;
 }
+
 section, article {
   background: white;
   padding: 20px;
   margin-bottom: 16px;
   border-radius: 12px;
 }
+
 input, select, button, textarea {
   padding: 10px;
   border: 1px solid #ccd5df;
@@ -41,36 +47,45 @@ input, select, button, textarea {
   min-width: 0;
   max-width: 100%;
 }
+
 button {
   background: #1764ae;
   color: white;
   cursor: pointer;
 }
+
 button:disabled {
   opacity: .5;
 }
+
 form, .toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
+
 progress {
   width: 100%;
   accent-color: #16845b;
 }
+
 .task {
   display: grid;
-  grid-template-columns: 110px 125px minmax(150px,1fr) minmax(160px,2fr) 70px;
+  grid-template-columns:
+    110px 125px minmax(150px,1fr)
+    minmax(160px,2fr) 70px;
   gap: 10px;
   align-items: center;
   border-top: 1px solid #ddd;
   padding: 12px 0;
 }
+
 .date {
   display: grid;
   gap: 4px;
   font-size: 13px;
 }
+
 .damage {
   padding: 12px;
   background: #f1f5f9;
@@ -78,43 +93,73 @@ progress {
   display: grid;
   gap: 8px;
 }
+
 .photos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit,minmax(230px,1fr));
+  gap: 16px;
+  margin-top: 20px;
 }
+
+.photo-tile {
+  padding: 10px;
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+
 .photos img {
-  width: 110px;
-  height: 85px;
-  object-fit: cover;
-  border-radius: 5px;
+  width: 100%;
+  height: 260px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #e2e8f0;
 }
+
+.delete-button {
+  background: #b42318;
+  display: block;
+  margin-top: 8px;
+}
+
 #message {
   white-space: pre-wrap;
   color: #b42318;
 }
+
 [hidden] {
   display: none !important;
 }
+
 @media(max-width:700px) {
   main {
     padding: 10px;
   }
+
   .task {
     grid-template-columns: 1fr 1fr;
   }
-  .task .date, .task .notes {
+
+  .task .date,
+  .task .notes {
     grid-column: 1/-1;
   }
+
   .task button {
     grid-column: 2;
   }
+
   .task .empty {
     display: none;
+  }
+
+  .photos {
+    grid-template-columns: 1fr;
   }
 }
 </style>
 </head>
+
 <body>
 
 <header>PrepTrack | Vehicle Preparation</header>
@@ -124,46 +169,120 @@ progress {
 <p id="message" role="alert"></p>
 
 <section id="login">
+
   <h2>Staff Login</h2>
+
   <form id="loginForm">
-    <input id="email" type="email" placeholder="Email address" required>
-    <input id="password" type="password" placeholder="Password" required>
+
+    <input
+      id="email"
+      type="email"
+      placeholder="Email address"
+      required
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Password"
+      required
+    >
+
     <button>Sign In</button>
+
   </form>
+
 </section>
 
 <div id="dashboard" hidden>
 
 <section>
+
   <h2>Vehicle Dashboard</h2>
+
   <p id="welcome"></p>
+
   <div class="toolbar">
+
     <button id="logout">Sign Out</button>
+
     <button id="refresh">Refresh</button>
-    <input id="search" placeholder="Search vehicles">
+
+    <input
+      id="search"
+      placeholder="Search vehicles"
+    >
+
   </div>
+
 </section>
 
 <section id="admin" hidden>
+
   <h2>Add New Vehicle</h2>
+
   <form id="vehicleForm">
-    <input name="registration" placeholder="Registration" required>
-    <input name="make" placeholder="Make" required>
-    <input name="model" placeholder="Model" required>
-    <input name="stock_number" placeholder="Stock Number">
-    <input name="notes" placeholder="Notes">
+
+    <input
+      name="registration"
+      placeholder="Registration"
+      required
+    >
+
+    <input
+      name="make"
+      placeholder="Make"
+      required
+    >
+
+    <input
+      name="model"
+      placeholder="Model"
+      required
+    >
+
+    <input
+      name="stock_number"
+      placeholder="Stock Number"
+    >
+
+    <input
+      name="notes"
+      placeholder="Notes"
+    >
+
     <button>Add Vehicle</button>
+
   </form>
+
 </section>
 
 <div id="vehicles"></div>
 
 </div>
+
+<section id="gallery" hidden>
+
+  <button id="backToDashboard">
+    Back to Dashboard
+  </button>
+
+  <h2 id="galleryTitle">Damage Photos</h2>
+
+  <p id="galleryNotes"></p>
+
+  <div id="galleryControls" class="toolbar"></div>
+
+  <div id="galleryPhotos" class="photos"></div>
+
+</section>
+
 </main>
 
 <script type="module">
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient }
+from 'https://esm.sh/@supabase/supabase-js@2';
 
 const db = createClient(
   'https://xckglhggkbhdcwkcqysy.supabase.co',
@@ -172,13 +291,14 @@ const db = createClient(
 
 const $ = id => document.getElementById(id);
 
+// FIVE PREPARATION STAGES
+
 const stages = [
-  'Mechanical',
   'MOT',
   'Service',
-  'Bodywork',
   'Valeting',
-  'Photos Taken'
+  'Photos Taken',
+  'Bodywork'
 ];
 
 const bucket = db.storage.from('damage-photos');
@@ -187,89 +307,194 @@ let vehicles = [];
 let tasks = [];
 let staff = [];
 let currentStaff;
+let activeGallery = null;
+let galleryRequest = 0;
 
 function check(r) {
+
   if (r.error) throw r.error;
+
   return r.data;
+
 }
 
 function report(e) {
-  $('message').textContent = e.message || String(e);
+
+  $('message').textContent =
+    e.message || String(e);
+
 }
 
 function el(tag, text, parent) {
+
   const n = document.createElement(tag);
+
   n.textContent = text;
+
   parent.append(n);
+
   return n;
+
 }
 
 function action(text, parent, fn) {
+
   const b = el('button', text, parent);
+
   b.type = 'button';
 
   b.onclick = async () => {
+
     b.disabled = true;
+
     $('message').textContent = '';
 
     try {
+
       await fn();
+
     } catch (e) {
+
       report(e);
+
     } finally {
+
       b.disabled = false;
+
     }
+
   };
 
   return b;
+
 }
 
 function today() {
+
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/London',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit'
-  }).format(new Date()).split('/').reverse().join('-');
+  })
+  .format(new Date())
+  .split('/')
+  .reverse()
+  .join('-');
+
 }
 
 function fmt(d) {
-  return d ? d.split('-').reverse().join('/') : 'Not recorded';
+
+  return d
+    ? d.split('-').reverse().join('/')
+    : 'Not recorded';
+
+}
+
+// CALENDAR MONTH CALCULATION
+
+function addMonths(date, months) {
+
+  const [year, month, day] =
+    date.split('-').map(Number);
+
+  const target = new Date(
+    Date.UTC(year, month - 1 + months, 1)
+  );
+
+  const lastDay = new Date(
+    Date.UTC(
+      target.getUTCFullYear(),
+      target.getUTCMonth() + 1,
+      0
+    )
+  ).getUTCDate();
+
+  target.setUTCDate(
+    Math.min(day, lastDay)
+  );
+
+  return target.toISOString().slice(0,10);
+
 }
 
 function name(t) {
+
   const n = String(t.task || '').trim();
 
-  return n.toLowerCase() === 'photography'
-    ? 'Photos Taken'
-    : stages.find(s => s.toLowerCase() === n.toLowerCase()) || n;
-}
+  if (n.toLowerCase() === 'photography') {
 
-async function load() {
-  const u = check(await db.auth.getUser()).user;
+    return 'Photos Taken';
 
-  staff = check(await db.from('staff').select('*'));
-
-  currentStaff = staff.find(s => s.id === u.id);
-
-  if (!currentStaff) {
-    throw Error('No staff profile linked to this account.');
   }
 
-  vehicles = check(await db.from('vehicles').select('*'));
-  tasks = check(await db.from('prep_tasks').select('*'));
+  return stages.find(
+    s => s.toLowerCase() === n.toLowerCase()
+  ) || n;
 
-  $('login').hidden = true;
-  $('dashboard').hidden = false;
-  $('admin').hidden = currentStaff.role !== 'admin';
-
-  $('welcome').textContent =
-    'Welcome, ' + currentStaff.name + ' (' + currentStaff.role + ')';
-
-  render();
 }
 
+// LOAD VEHICLES AND STAFF
+
+async function load() {
+
+  const u = check(
+    await db.auth.getUser()
+  ).user;
+
+  staff = check(
+    await db.from('staff').select('*')
+  );
+
+  currentStaff = staff.find(
+    s => s.id === u.id
+  );
+
+  if (!currentStaff) {
+
+    throw Error(
+      'No staff profile linked to this account.'
+    );
+
+  }
+
+  vehicles = check(
+    await db.from('vehicles').select('*')
+  );
+
+  tasks = check(
+    await db.from('prep_tasks').select('*')
+  );
+
+  $('login').hidden = true;
+
+  $('dashboard').hidden = false;
+
+  $('gallery').hidden = true;
+
+  activeGallery = null;
+
+  galleryRequest++;
+
+  $('admin').hidden =
+    currentStaff.role !== 'admin';
+
+  $('welcome').textContent =
+    'Welcome, ' +
+    currentStaff.name +
+    ' (' +
+    currentStaff.role +
+    ')';
+
+  render();
+
+}
+
+// CREATE MISSING STAGES
+
 async function missing(id) {
+
   const existing = check(
     await db.from('prep_tasks')
       .select('*')
@@ -281,6 +506,7 @@ async function missing(id) {
   );
 
   if (absent.length) {
+
     check(
       await db.from('prep_tasks').insert(
         absent.map(task => ({
@@ -290,16 +516,25 @@ async function missing(id) {
         }))
       )
     );
+
   }
+
 }
 
+// MOT AND SERVICE DATES
+
 function dateControl(v, n, row) {
+
   const box = el('div', '', row);
+
   box.className = 'date';
 
   if (n !== 'MOT' && n !== 'Service') {
+
     box.className = 'empty';
+
     return null;
+
   }
 
   const mot = n === 'MOT';
@@ -312,13 +547,24 @@ function dateControl(v, n, row) {
 
   const label = el(
     'strong',
-    (mot ? 'MOT expiry: ' : 'Last service: ') + fmt(d),
+    (mot ? 'MOT expiry: ' : 'Last service: ')
+      + fmt(d),
     box
   );
 
+  if (!d) {
+
+    label.style.color = '#64748b';
+
+  }
+
+  // MOT COLOUR WARNING
+
   if (mot && d) {
+
     const days =
-      (Date.parse(d) - Date.parse(today())) / 86400000;
+      (Date.parse(d) - Date.parse(today()))
+      / 86400000;
 
     label.style.color =
       days < 0 ? '#b42318' :
@@ -326,19 +572,58 @@ function dateControl(v, n, row) {
       '#16845b';
 
     if (days < 0) {
+
       label.textContent += ' — EXPIRED';
+
     } else if (days <= 30) {
-      label.textContent += ' — ' + days + ' days remaining';
+
+      label.textContent +=
+        ' — ' + days + ' days remaining';
+
     }
+
+  }
+
+  // SEVEN MONTH SERVICE WARNING
+
+  if (!mot && d) {
+
+    const due = addMonths(d, 7);
+
+    const overdue = today() > due;
+
+    label.style.color = overdue
+      ? '#b42318'
+      : '#16845b';
+
+    const warning = el(
+      'strong',
+      overdue ? 'SERVICE DUE' : 'Service within 7 months',
+      box
+    );
+
+    warning.style.color = overdue
+      ? '#b42318'
+      : '#16845b';
+
+    el(
+      'span',
+      '7-month threshold: ' + fmt(due),
+      box
+    );
+
   }
 
   if (currentStaff.role !== 'admin') {
+
     return null;
+
   }
 
   const input = el('input', '', box);
 
   input.type = 'date';
+
   input.value = d || '';
 
   input.setAttribute(
@@ -347,25 +632,56 @@ function dateControl(v, n, row) {
   );
 
   if (!mot) {
+
     input.max = today();
+
   }
 
   return { input, key, mot };
+
 }
+
+// SEPARATE DAMAGE PHOTO GALLERY
 
 async function showPhotos(v, root) {
 
+  const request = ++galleryRequest;
+
   root.replaceChildren();
 
-  const files = check(
-    await bucket.list(String(v.id), {
-      limit: 100,
-      sortBy: {
-        column: 'created_at',
-        order: 'desc'
-      }
-    })
-  );
+  el('p', 'Loading photos...', root);
+
+  const files = [];
+
+  let offset = 0;
+
+  while (true) {
+
+    const page = check(
+      await bucket.list(String(v.id), {
+        limit: 100,
+        offset,
+        sortBy: {
+          column: 'name',
+          order: 'asc'
+        }
+      })
+    );
+
+    files.push(...page);
+
+    if (page.length < 100) break;
+
+    offset += 100;
+
+  }
+
+  if (
+    request !== galleryRequest ||
+    activeGallery?.id !== v.id
+  ) return;
+
+  root.replaceChildren();
 
   for (const f of files) {
 
@@ -377,21 +693,32 @@ async function showPhotos(v, root) {
       await bucket.createSignedUrl(path, 3600)
     );
 
+    if (
+      request !== galleryRequest ||
+      activeGallery?.id !== v.id
+    ) return;
+
     const tile = el('div', '', root);
+
+    tile.className = 'photo-tile';
 
     const a = el('a', '', tile);
 
     a.href = signed.signedUrl;
+
     a.target = '_blank';
+
     a.rel = 'noopener noreferrer';
 
     const img = el('img', '', a);
 
     img.src = signed.signedUrl;
+
     img.alt = 'Vehicle damage photo';
+
     img.loading = 'lazy';
 
-    // ADMIN PHOTO DELETION
+    // ADMIN ONLY PHOTO DELETION
 
     if (currentStaff.role === 'admin') {
 
@@ -402,75 +729,100 @@ async function showPhotos(v, root) {
 
           if (!confirm(
             'Permanently delete this damage photo?'
-          )) {
-            return;
+          )) return;
+
+          const removed = check(
+            await bucket.remove([path])
+          );
+
+          if (!removed || !removed.length) {
+
+            throw Error(
+              'Photo deletion was not confirmed. Check permissions.'
+            );
+
           }
 
-          check(await bucket.remove([path]));
+          if (activeGallery?.id === v.id) {
 
-          await showPhotos(v, root);
+            await showPhotos(v, root);
+
+          }
 
         }
       );
 
-      del.style.display = 'block';
-      del.style.background = '#b42318';
-      del.style.fontSize = '12px';
+      del.className = 'delete-button';
 
     }
+
   }
 
   if (!root.children.length) {
-    el('span', 'No damage photos yet.', root);
+
+    el('p', 'No damage photos yet.', root);
+
   }
+
 }
 
-function damage(v, card) {
+// PHOTO UPLOAD CONTROLS
 
-  const box = el('div', '', card);
-  box.className = 'damage';
-
-  el('strong', 'Damaged area / Damage photos', box);
-
-  el(
-    'span',
-    'Describe the damaged area in the Bodywork preparation notes above.',
-    box
-  );
-
-  const photos = el('div', '', box);
-  photos.className = 'photos';
-
-  showPhotos(v, photos).catch(e => {
-    photos.textContent = 'Unable to load photos: ' + e.message;
-  });
-
-  const controls = el('div', '', box);
-  controls.className = 'toolbar';
+function uploadControls(v, controls) {
 
   const camera = el('input', '', controls);
 
   camera.type = 'file';
-  camera.accept = 'image/jpeg,image/png,image/webp';
-  camera.setAttribute('capture', 'environment');
+
+  camera.accept =
+    'image/jpeg,image/png,image/webp';
+
+  camera.setAttribute(
+    'capture',
+    'environment'
+  );
+
   camera.hidden = true;
 
   const picker = el('input', '', controls);
 
   picker.type = 'file';
+
   picker.accept = camera.accept;
+
   picker.multiple = true;
+
   picker.hidden = true;
 
-  action('Take photo', controls, () => camera.click());
+  const take = action(
+    'Take Photo',
+    controls,
+    () => camera.click()
+  );
 
-  action('Choose photos', controls, () => picker.click());
+  const choose = action(
+    'Upload Photos',
+    controls,
+    () => picker.click()
+  );
 
   const upload = async input => {
 
+    const files = Array.from(input.files);
+
+    if (!files.length) return;
+
+    take.disabled = true;
+
+    choose.disabled = true;
+
+    let uploaded = 0;
+
+    $('message').textContent = '';
+
     try {
 
-      for (const f of input.files) {
+      for (const f of files) {
 
         const ext = {
           'image/jpeg': 'jpg',
@@ -479,14 +831,17 @@ function damage(v, card) {
         }[f.type];
 
         if (!ext || f.size > 10485760) {
+
           throw Error(
             'Choose JPEG, PNG or WebP photos up to 10 MB each.'
           );
+
         }
 
         check(
           await bucket.upload(
-            v.id + '/' + crypto.randomUUID() + '.' + ext,
+            v.id + '/' +
+            crypto.randomUUID() + '.' + ext,
             f,
             {
               contentType: f.type,
@@ -494,6 +849,9 @@ function damage(v, card) {
             }
           )
         );
+
+        uploaded++;
+
       }
 
     } catch (e) {
@@ -504,19 +862,113 @@ function damage(v, card) {
 
       input.value = '';
 
-      try {
-        await showPhotos(v, photos);
-      } catch (e) {
-        report(e);
+      take.disabled = false;
+
+      choose.disabled = false;
+
+      if (uploaded > 0) {
+
+        try {
+
+          await openGallery(v);
+
+        } catch (e) {
+
+          report(e);
+
+        }
+
       }
 
     }
+
   };
 
   camera.onchange = () => upload(camera);
+
   picker.onchange = () => upload(picker);
 
 }
+
+// OPEN VEHICLE PHOTO PAGE
+
+async function openGallery(v) {
+
+  activeGallery = v;
+
+  $('dashboard').hidden = true;
+
+  $('gallery').hidden = false;
+
+  $('galleryTitle').textContent =
+    'Damage Photos — ' +
+    [v.registration, v.make, v.model].join(' ');
+
+  const bodywork = tasks.find(
+    t => t.vehicle_id === v.id &&
+    name(t) === 'Bodywork'
+  );
+
+  $('galleryNotes').textContent =
+    'Damage notes: ' +
+    (bodywork?.notes || 'None recorded');
+
+  const controls = $('galleryControls');
+
+  controls.replaceChildren();
+
+  uploadControls(v, controls);
+
+  window.scrollTo(0, 0);
+
+  await showPhotos(
+    v,
+    $('galleryPhotos')
+  );
+
+}
+
+// BACK TO MAIN DASHBOARD
+
+$('backToDashboard').onclick = () => {
+
+  activeGallery = null;
+
+  galleryRequest++;
+
+  $('gallery').hidden = true;
+
+  $('dashboard').hidden = false;
+
+  $('galleryPhotos').replaceChildren();
+
+};
+
+// BODYWORK BUTTONS ON MAIN DASHBOARD
+
+function damage(v, card) {
+
+  const box = el('div', '', card);
+
+  box.className = 'damage';
+
+  el('strong', 'Damage Photos', box);
+
+  const controls = el('div', '', box);
+
+  controls.className = 'toolbar';
+
+  uploadControls(v, controls);
+
+  action(
+    'View Damage Photos',
+    controls,
+    () => openGallery(v)
+  );
+
+}
+
+// MAIN VEHICLE DASHBOARD
 
 function render() {
 
@@ -532,7 +984,10 @@ function render() {
       v.make,
       v.model,
       v.stock_number
-    ].join(' ').toLowerCase().includes(q)
+    ]
+    .join(' ')
+    .toLowerCase()
+    .includes(q)
   );
 
   for (const v of filtered) {
@@ -553,25 +1008,45 @@ function render() {
 
     el('p', v.notes || '', card);
 
-    const vt = tasks.filter(t => t.vehicle_id === v.id);
+    // MECHANICAL IS HIDDEN
+
+    const vt = tasks.filter(t =>
+      t.vehicle_id === v.id &&
+      stages.includes(name(t))
+    );
+
+    // FIVE STAGE PROGRESS
 
     const count = stages.filter(s =>
-      vt.some(t => name(t) === s && t.status === 'Completed')
+      vt.some(t =>
+        name(t) === s &&
+        t.status === 'Completed'
+      )
     ).length;
 
-    el('p', count + ' of 6 tasks completed', card);
+    el(
+      'p',
+      count + ' of ' +
+      stages.length +
+      ' tasks completed — ' +
+      Math.round(count / stages.length * 100) +
+      '%',
+      card
+    );
 
     const bar = el('progress', '', card);
 
-    bar.max = 6;
+    bar.max = stages.length;
+
     bar.value = count;
 
-    const order = t => {
-      const i = stages.indexOf(name(t));
-      return i < 0 ? 99 : i;
-    };
+    for (const stage of stages) {
 
-    for (const t of vt.sort((a,b) => order(a) - order(b))) {
+      const t = vt.find(
+        item => name(item) === stage
+      );
+
+      if (!t) continue;
 
       const n = name(t);
 
@@ -583,11 +1058,17 @@ function render() {
 
       const status = el('select', '', row);
 
-      for (const s of ['Pending', 'in Progress', 'Completed']) {
+      for (const s of [
+        'Pending',
+        'in Progress',
+        'Completed'
+      ]) {
 
         el(
           'option',
-          s === 'in Progress' ? 'In Progress' : s,
+          s === 'in Progress'
+            ? 'In Progress'
+            : s,
           status
         ).value = s;
 
@@ -615,10 +1096,14 @@ function render() {
           !date.mot &&
           date.input.value > today()
         ) {
-          throw Error('Last service date cannot be in the future.');
+
+          throw Error(
+            'Last service date cannot be in the future.'
+          );
+
         }
 
-        check(
+        const saved = check(
           await db.from('prep_tasks')
             .update({
               status: status.value,
@@ -629,9 +1114,12 @@ function render() {
             .single()
         );
 
+        Object.assign(t, saved);
+
         if (
           date &&
-          (date.input.value || null) !== (v[date.key] || null)
+          (date.input.value || null) !==
+          (v[date.key] || null)
         ) {
 
           const patch = {
@@ -639,13 +1127,15 @@ function render() {
           };
 
           if (date.mot) {
+
             patch.mot_date_source =
               date.input.value ? 'manual' : null;
+
           }
 
           try {
 
-            check(
+            const updated = check(
               await db.from('vehicles')
                 .update(patch)
                 .eq('id', v.id)
@@ -653,47 +1143,102 @@ function render() {
                 .single()
             );
 
+            Object.assign(v, updated);
+
           } catch (e) {
 
             throw Error(
-              'Status and notes saved, but date was not saved: ' +
-              e.message
+              'Status and notes saved, but date was not saved: '
+              + e.message
             );
 
           }
+
         }
 
-        await load();
+        // UPDATE THIS ROW WITHOUT LOSING
+        // UNSAVED NOTES IN OTHER ROWS
+
+        const oldDate = row.children[2];
+
+        const temporary =
+          document.createElement('div');
+
+        const replacement =
+          dateControl(v, n, temporary);
+
+        oldDate.replaceWith(
+          temporary.firstElementChild
+        );
+
+        if (date && replacement) {
+
+          date.input = replacement.input;
+
+        }
+
+        const completed = stages.filter(s =>
+          vt.some(item =>
+            name(item) === s &&
+            item.status === 'Completed'
+          )
+        ).length;
+
+        bar.value = completed;
+
+        bar.previousElementSibling.textContent =
+          completed + ' of ' +
+          stages.length +
+          ' tasks completed — ' +
+          Math.round(
+            completed / stages.length * 100
+          ) +
+          '%';
 
       });
 
+      // BODYWORK ALWAYS AT THE BOTTOM
+
       if (n === 'Bodywork') {
+
         damage(v, card);
+
       }
 
     }
 
     if (
       currentStaff.role === 'admin' &&
-      stages.some(s => !vt.some(t => name(t) === s))
+      stages.some(s =>
+        !vt.some(t => name(t) === s)
+      )
     ) {
 
       action(
         'Create missing preparation stages',
         card,
         async () => {
+
           await missing(v.id);
+
           await load();
+
         }
       );
 
     }
+
   }
+
 }
+
+// STAFF LOGIN
 
 $('loginForm').onsubmit = async e => {
 
   e.preventDefault();
+
+  $('message').textContent = '';
 
   try {
 
@@ -713,7 +1258,10 @@ $('loginForm').onsubmit = async e => {
     report(e);
 
   }
+
 };
+
+// ADD NEW VEHICLE
 
 $('vehicleForm').onsubmit = async e => {
 
@@ -727,7 +1275,11 @@ $('vehicleForm').onsubmit = async e => {
 
     const v = check(
       await db.from('vehicles')
-        .insert(Object.fromEntries(new FormData(e.target)))
+        .insert(
+          Object.fromEntries(
+            new FormData(e.target)
+          )
+        )
         .select()
         .single()
     );
@@ -743,8 +1295,8 @@ $('vehicleForm').onsubmit = async e => {
       await load();
 
       throw Error(
-        'Vehicle added; use Create missing preparation stages: ' +
-        err.message
+        'Vehicle added; use Create missing preparation stages: '
+        + err.message
       );
 
     }
@@ -760,11 +1312,13 @@ $('vehicleForm').onsubmit = async e => {
     b.disabled = false;
 
   }
+
 };
 
 $('search').oninput = render;
 
-$('refresh').onclick = () => load().catch(report);
+$('refresh').onclick = () =>
+  load().catch(report);
 
 $('logout').onclick = async () => {
 
@@ -779,16 +1333,20 @@ $('logout').onclick = async () => {
     report(e);
 
   }
+
 };
 
 db.auth.getSession().then(r => {
 
   if (check(r).session) {
+
     return load();
+
   }
 
 }).catch(report);
 
 </script>
+
 </body>
 </html>
