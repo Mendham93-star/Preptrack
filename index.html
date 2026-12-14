@@ -227,7 +227,20 @@ main{max-width:1800px}
 .advertised-photo{width:100%;height:100%;object-fit:contain;display:block}.advertised-meta{display:flex;gap:8px 16px;flex-wrap:wrap;color:#475569;font-size:13px;padding:8px 0}.vehicle-art:has(img){width:180px;height:120px}.stock-summary-thumb{width:80px;height:54px;object-fit:contain;vertical-align:middle;margin-right:8px;border-radius:5px}.road-car-art:has(img){height:105px}
 .vehicle-art:has(img){width:min(100%,420px);height:auto;aspect-ratio:3/2}.stock-full-photo{display:inline-block;color:#1764ae;font-size:12px;margin-bottom:8px}.advertised-photo{min-width:0;min-height:0}
 .awaiting-prep-label{display:inline-block;background:#fff1d6;color:#92400e;border:1px solid #f1c779;border-radius:5px;padding:4px 7px;font:bold 11px Arial;letter-spacing:.3px;margin:4px 6px;vertical-align:middle}.awaiting-prep-image{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;margin:0}.awaiting-prep-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.jlr-service-panel{border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin:14px 0;background:#f8fafc}.jlr-service-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:12px 0}.jlr-service-fields label{display:flex;flex-direction:column;gap:4px;font-size:13px}.jlr-service-fields input,.jlr-service-fields textarea{box-sizing:border-box;width:100%;margin:0;padding:9px}.jlr-wide{grid-column:1/-1}.jlr-service-panel a{color:#1764ae;font-weight:bold}
+.jlr-service-panel{border:1px solid #cbd5e1;border-radius:10px;padding:18px;margin:14px 0;background:#f8fafc}
+.jlr-service-panel h3{margin:0 0 12px}
+.jlr-service-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0;align-items:end}
+.jlr-service-fields label{display:grid;grid-template-rows:1fr auto;gap:6px;align-self:stretch;min-width:0;font-size:13px;font-weight:500}
+.jlr-service-fields label>span{align-self:end;line-height:1.35}
+.jlr-service-fields input,.jlr-service-fields textarea{box-sizing:border-box;width:100%;min-width:0;max-width:none;margin:0;padding:10px 12px;font:inherit;font-weight:400;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#172b42}
+.jlr-service-fields input{height:44px}
+.jlr-service-fields textarea{min-height:120px;resize:vertical}
+.jlr-wide{grid-column:1/-1}
+.jlr-service-panel a{color:#1764ae;font-weight:bold}
+.jlr-service-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.jlr-service-actions button{margin:0;min-height:42px}
+@media(max-width:850px){.jlr-service-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.jlr-service-fields{grid-template-columns:minmax(0,1fr)}.jlr-service-panel{padding:12px}.jlr-service-actions button{flex:1 1 100%}}
 </style>
 </head>
 
@@ -1024,8 +1037,9 @@ function jlrServicePanel(v,card){
  el('p',h.checked_at?'Last recorded: '+new Date(h.checked_at).toLocaleString('en-GB',{timeZone:'Europe/London'}):'Service history not yet verified.',panel);
  function validVin(){const n=vin.value.trim().toUpperCase();if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(n))throw Error('Enter a valid 17-character VIN.');if(v.vin&&v.vin!==n&&v.jlr_service_history)throw Error('Resolve the existing VIN discrepancy first.');return n;}
  if(admin){
- action('Save VIN',panel,async()=>{const updated=check(await db.from('vehicles').update({vin:validVin()}).eq('id',v.id).select().single());Object.assign(v,updated);render();});
- action('Save verified service history',panel,async()=>{
+ const actions=el('div','',panel);actions.className='jlr-service-actions';
+ action('Save VIN',actions,async()=>{const updated=check(await db.from('vehicles').update({vin:validVin()}).eq('id',v.id).select().single());Object.assign(v,updated);render();});
+ action('Save verified service history',actions,async()=>{
  const n=validVin();if(date.value&&date.value>today())throw Error('Last service cannot be in the future.');
  const miles=mileage.value===''?null:Number(mileage.value);if(miles!==null&&(!Number.isSafeInteger(miles)||miles<0))throw Error('Enter a valid mileage.');
  if(!date.value&&!history.value.trim())throw Error('Enter a verified service date or entries first.');
