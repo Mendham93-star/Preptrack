@@ -368,8 +368,10 @@ main:has(#vehicles:not([hidden])){max-width:1840px}
 
 
 .mini-road-track:before{border:0;height:2px;background:repeating-linear-gradient(90deg,#fff6c7 0 9px,transparent 9px 17px);background-size:17px 2px}
-.mini-road-track.driving:before{animation:ptRoadDrive .55s linear infinite}
-.mini-road-track.driving .mini-road-car svg{animation:ptCarDrive .24s ease-in-out infinite alternate}
+.mini-road-track:before{animation:ptRoadDrive 1.35s linear infinite}
+.mini-road-track.driving:before{animation-duration:.55s}
+.mini-road-car svg{animation:ptCarDrive 1.2s ease-in-out infinite alternate}
+.mini-road-track.driving .mini-road-car svg{animation-duration:.24s}
 .mini-road-car{transition:none}
 .mini-road-point.current{box-shadow:0 0 0 2px #78b9f288}
 @keyframes ptRoadDrive{to{background-position:-17px 0}}
@@ -378,7 +380,7 @@ main:has(#vehicles:not([hidden])){max-width:1840px}
 .vehicle-management button{font-size:12px;min-height:32px;padding:6px 12px}
 .archive-action{background:#e8eef5;color:#334155}
 .delete-vehicle-action{background:#fee2e2;color:#991b1b}
-@media(prefers-reduced-motion:reduce){.mini-road-track.driving:before,.mini-road-track.driving .mini-road-car svg{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.mini-road-track:before,.mini-road-car svg{animation:none!important}}
 </style>
 </head>
 
