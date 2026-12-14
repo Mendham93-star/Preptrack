@@ -248,12 +248,65 @@ main{max-width:1800px}
 .vehicle-header-actions .prep-header-action{background:#fff1d6;color:#92400e;border:1px solid #e7bd69}
 .vehicle-header-actions .sold-action{background:#b91c1c;color:white}
 @media(max-width:850px){.vehicle-summary:has(.vehicle-header-actions:not([hidden])){grid-template-columns:minmax(0,1fr) 86px 18px}.vehicle-header-actions{grid-column:1/-1;grid-row:2;justify-content:flex-start}.vehicle-summary .vehicle-progress{grid-column:2;grid-row:1}.vehicle-summary .vehicle-chevron{grid-column:3;grid-row:1}}
+
+/* PrepTrack refresh: restrained motion, readable controls, responsive cards */
+:root{--pt-ink:#142b45;--pt-blue:#1764ae;--pt-muted:#52677d;--pt-line:#dce5ef;--pt-surface:#fff}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(145deg,#e9f0fa 0%,#f6f8fc 48%,#eef5f6 100%) fixed;color:var(--pt-ink);line-height:1.5}
+header{display:flex;align-items:center;gap:12px;background:linear-gradient(115deg,#102943,#174b79);color:white;border:0;padding:22px clamp(16px,4vw,48px);box-shadow:0 4px 18px #10294320;letter-spacing:-.5px}
+header .brand-symbol{display:grid;place-items:center;width:42px;height:42px;flex:none;background:#ffffff1c;border:1px solid #ffffff38;border-radius:13px}
+header .brand-symbol svg{width:26px;height:26px}
+header .brand-copy{display:flex;flex-direction:column;font-size:24px;line-height:1.15}
+header .brand-copy small{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:500;color:#d5e6f7;margin-top:4px}
+main{padding-top:24px}
+section,article{border:1px solid var(--pt-line);border-radius:16px;box-shadow:0 3px 14px #173c7910}
+h2,h3{letter-spacing:-.35px}h2{font-size:21px;margin:0 0 12px}
+#welcome{color:var(--pt-muted);font-size:14px}
+button,input,select,textarea{border-radius:9px;transition:background-color .18s,border-color .18s,box-shadow .18s,transform .18s}
+button{font-weight:600;min-height:40px;border-color:transparent}
+button:not(:disabled):active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #78b9f2;outline-offset:3px}
+input,select,textarea{background:#fff;color:var(--pt-ink)}
+#search{flex:1 1 230px;min-height:44px;background:#f6f9fc;border-color:#cbd9e6}
+#logout,#refresh,#auditOpen,#stockOpen{background:#eaf1f9;color:#174b79;border:1px solid #d2e0ef}
+#login{max-width:620px;margin:28px auto;padding:28px}
+#loginForm input{flex:1 1 200px;min-height:45px}
+#vehicles article{border-radius:16px;margin-bottom:12px;transition:box-shadow .22s,border-color .22s,transform .22s}
+.vehicle-summary{padding:17px 20px;transition:background-color .2s}
+.vehicle-title{letter-spacing:-.2px;line-height:1.45}
+.stock-summary-thumb{width:104px;height:70px;object-fit:cover;border-radius:10px;background:#edf2f7;border:1px solid #dce5ef;margin-right:12px}
+.vehicle-chevron{transition:transform .25s ease;color:#1764ae}
+.vehicle-card[open] .vehicle-summary{background:#f3f8fd}
+.vehicle-card[open] .vehicle-details{animation:ptReveal .23s ease-out}
+.vehicle-details{padding-top:12px}
+.vehicle-progress{font-weight:600;font-variant-numeric:tabular-nums}
+.vehicle-progress progress{appearance:none;-webkit-appearance:none;border:0;border-radius:99px;overflow:hidden;height:10px;background:#e4ebf3}
+.vehicle-progress progress::-webkit-progress-bar{background:#e4ebf3;border-radius:99px}
+.vehicle-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#16845b,#38b88b);border-radius:99px;transition:width .45s cubic-bezier(.22,.8,.3,1)}
+.vehicle-progress progress::-moz-progress-bar{background:linear-gradient(90deg,#16845b,#38b88b);border-radius:99px}
+.vehicle-header-actions button{border-radius:9px;min-height:40px}
+.task{padding:12px 0}
+.task input,.task select,.task button{height:38px}
+.task > strong{font-weight:650}
+.service-strip,.mot-strip{border-radius:8px;padding:8px 10px}
+.advertised-meta{gap:8px;align-items:center}
+.advertised-meta span{background:#eef4fa;border:1px solid #dce7f1;border-radius:7px;padding:4px 8px}
+.jlr-service-panel,.damage{border-radius:12px;background:#f4f8fc}
+.road-stat,.road-car{transition:transform .2s,box-shadow .2s,background .2s}
+.road-lane{border-radius:14px;background:#e5edf5}
+.road-car{border-radius:12px}
+.road-car-art{border-radius:9px}
+.road-stat{border-radius:12px}
+@keyframes ptReveal{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover){#vehicles article:hover{border-color:#aac6e2;box-shadow:0 7px 22px #173c7918}button:not(:disabled):hover{filter:brightness(.96);box-shadow:0 3px 9px #142b451a}.road-car:hover{transform:translateY(-2px);box-shadow:0 6px 15px #142b451a}}
+@media(max-width:600px){header{padding:15px}.stock-summary-thumb{width:72px;height:50px;margin-right:7px}.vehicle-summary{padding:12px;gap:8px}.vehicle-title{font-size:14px}.vehicle-header-actions button{min-height:40px}.task{min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.task>strong{grid-column:1;grid-row:1;padding-top:8px}.task>select{grid-column:2;grid-row:1}.task>.date,.task>.empty{grid-column:1/-1;grid-row:2}.task>.notes{grid-column:1/-1;grid-row:3}.task>button{grid-column:2;grid-row:4}.task>.service-strip,.task>.mot-strip{grid-column:1/-1;grid-row:5}.task>.empty{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 
 <body>
 
-<header>PrepTrack | Vehicle Preparation</header>
+<header><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3l2-5h12l2 5v3M4 12h16M4 15h16v3H4zM7 18v2M17 18v2M7 14h2M15 14h2"/><path d="m10 4 2 2 4-4"/></svg></span><span class="brand-copy">PrepTrack<small>Vehicle preparation</small></span></header>
 
 <main>
 
