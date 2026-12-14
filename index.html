@@ -489,6 +489,11 @@ header.winter-header{background:radial-gradient(ellipse at 90% 0%,#aacde32b,tran
 @keyframes ptSantaBob{0%,100%{transform:translate3d(0,0,0) rotate(-.4deg)}50%{transform:translate3d(0,-5px,0) rotate(.4deg)}}
 @keyframes ptSantaGreeting{0%,100%{opacity:0}30%,80%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#ptSantaFlyover{display:none}.pt-glass-bulb{animation:none!important}}
+/* Centre the brand as a single balanced group */
+header{justify-content:center;text-align:center}
+header .brand-copy{align-items:center;text-align:center}
+header.winter-header{padding-top:28px;padding-bottom:28px}
+@media(max-width:650px){header.winter-header{padding-top:24px;padding-bottom:24px}}
 </style>
 </head>
 
