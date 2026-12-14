@@ -220,6 +220,7 @@ main{max-width:1800px}
 .road-stat strong{display:block;font-size:24px;color:#173c79}
 .road-stat span{font-size:12px;color:#526477}
 @media(max-width:600px){header{padding:14px;font-size:20px}.road-stat{min-width:92px;padding:9px}.road-track,.road-lanes{min-width:1100px}}
+.vehicle-details .toolbar a{display:inline-block;padding:8px 12px;border:1px solid #ccd5df;border-radius:6px;color:#173c79;background:#f8fafc;font-size:13px;text-decoration:none}
 </style>
 </head>
 
@@ -934,6 +935,19 @@ function render() {
     );
 
     el('p', v.notes || '', card);
+    const sources = el('div', '', card);
+    sources.className = 'toolbar';
+    const motLink = el('a', 'Check official MOT history ↗', sources);
+    motLink.href = 'https://www.gov.uk/check-mot-history';
+    motLink.target = '_blank';
+    motLink.rel = 'noopener noreferrer';
+    const registration = el('span', 'Registration: ' + (v.registration || 'Not recorded'), sources);
+    registration.style.alignSelf = 'center';
+    const stockLink = el('a', 'Seacroft advertised stock ↗', sources);
+    stockLink.href = 'https://www.seacroftmablethorpe.co.uk/used-cars/';
+    stockLink.target = '_blank';
+    stockLink.rel = 'noopener noreferrer';
+
 
     // MECHANICAL HIDDEN
 
