@@ -857,7 +857,7 @@ $('santaPreview').onclick=()=>{if(currentStaff?.role==='admin')showSanta(true);}
 function applySantaPreferences(){if(!currentPrefs.santa_flyover)clearSanta();else scheduleSanta();if(!currentPrefs.santa_voice&&santaSpeech){window.speechSynthesis?.cancel();santaSpeech=null;}}
 // Public-domain Jingle Bells: swing-style celesta, warm accompaniment and sleigh bells.
 let jingleContext=null,jingleBus=null,jingleTimer=null,jingleNext=0,jingleIndex=0,jingleVoices=new Set(),jingleUnlocking=false;
-const jingleBeat=60/116;
+const jingleBeat=60/136;
 const jingleBars=[
 [[64,0,1],[64,1,1],[64,2,2]],[[64,0,1],[64,1,1],[64,2,2]],[[64,0,1],[67,1,1],[60,2,1.5],[62,3.5,.5]],[[64,0,4]],
 [[65,0,1],[65,1,1],[65,2,1.5],[65,3.5,.5]],[[65,0,1],[64,1,1],[64,2,1],[64,3,.5],[64,3.5,.5]],[[64,0,1],[62,1,1],[62,2,1],[64,3,1]],[[62,0,2],[67,2,2]],
@@ -891,7 +891,7 @@ function tickJingle(){
  const now=jingleContext.currentTime;if(jingleNext<now)jingleNext=now+.05;
  while(jingleNext<now+.25){
  const bar=jingleIndex%16,t=jingleNext,chord=jingleChords[bar];
- for(const [note,beat,length] of jingleBars[bar])jingleTone(note,t+(beat%1===.5?beat+.12:beat)*jingleBeat,length*jingleBeat,'lead',beat===0?1:.86);
+ for(const [note,beat,length] of jingleBars[bar])jingleTone(note,t+(beat%1===.5?beat+.07:beat)*jingleBeat,length*jingleBeat,'lead',beat===0?1:.86);
  for(let beat=0;beat<4;beat++){
  const when=t+beat*jingleBeat;
  if(beat%2===0)jingleTone(beat===0?chord[0]:chord[1]-12,when,.75*jingleBeat,'bass',.8);
@@ -905,7 +905,7 @@ function tickJingle(){
 function syncJingle(){
  if(!jingleAllowed()){stopJingle();return;}
  if(jingleTimer||jingleContext?.state!=='running')return;
- jingleBus.gain.setValueAtTime(.13,jingleContext.currentTime);jingleNext=jingleContext.currentTime+.08;
+ jingleBus.gain.setValueAtTime(.13,jingleContext.currentTime);jingleNext=jingleContext.currentTime+.035;
  jingleTimer=setInterval(tickJingle,100);tickJingle();
 }
 async function unlockJingle(){
