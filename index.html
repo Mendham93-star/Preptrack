@@ -692,6 +692,28 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 @media(max-width:800px){.workspace-intro{flex-direction:column;align-items:stretch;padding:18px}.workspace-shell>.toolbar{padding:12px}#workspaceSnapshot>div{flex:1;min-width:78px;padding:9px}#workspaceSnapshot strong{font-size:22px}}
 @media(max-width:500px){header .brand-copy{font-size:24px}header .brand-symbol{width:39px;height:39px}#login{padding:23px}.workspace-shell>.toolbar button{font-size:12px;padding:8px 10px}#vehicles .vehicle-card:not([open])>.vehicle-summary{padding:10px;gap:7px}#vehicles .vehicle-card:not([open]) .vehicle-title{font-size:12px}.task-list .task{padding:7px 0}}
 @media(prefers-reduced-motion:reduce){#vehicles>article{transition:none!important}#vehicles>article:hover{transform:none!important}}
+/* Steve assistant */
+#steveLauncher{position:fixed;bottom:22px;right:22px;z-index:10000;display:flex;align-items:center;gap:10px;background:#172b3d;border:1px solid #ffffff30;border-radius:30px;padding:9px 17px 9px 9px;box-shadow:0 7px 24px #10243840;color:#fff;text-align:left}
+#steveLauncher small{display:block;font-size:10px;font-weight:400;color:#c6d9e7}
+.steve-avatar{display:grid;place-items:center;background:#d7f2ed;color:#245b59;font-size:19px;font-weight:800;width:37px;height:37px;border-radius:50%;flex:none}
+#stevePanel{position:fixed;bottom:85px;right:22px;width:min(390px,calc(100vw - 24px));max-height:min(570px,calc(100dvh - 110px));z-index:10001;background:white;color:#172b3d;border:1px solid #d4dfe7;border-radius:17px;box-shadow:0 14px 48px #10243845;overflow:hidden;display:flex;flex-direction:column}
+.steve-head{display:flex;gap:10px;align-items:center;background:#172b3d;color:white;padding:14px}
+.steve-head strong{font-size:17px}.steve-head small{display:block;color:#c7dbe6;font-size:11px}
+#steveClose{margin-left:auto;background:transparent;color:white;font-size:24px;padding:0 8px;min-height:32px;box-shadow:none}
+#steveMessages{min-height:90px;flex:1 1 300px;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px}
+.steve-message{white-space:pre-wrap;overflow-wrap:anywhere;max-width:94%;font-size:13px;line-height:1.5;padding:11px 12px;border-radius:13px;flex:none}
+.steve-message.assistant{background:#eef3f7;align-self:flex-start;border-bottom-left-radius:4px}
+.steve-message.user{background:#254e6c;color:white;align-self:flex-end;border-bottom-right-radius:4px}
+.steve-thinking{color:#637487}
+#steveSuggestions{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 10px}
+#steveSuggestions button{background:#f4f8fb;color:#28516d;border:1px solid #dce6ed;font-size:11px;min-height:30px;padding:5px 8px}
+#steveForm{display:flex;flex-wrap:nowrap;padding:12px;gap:7px;border-top:1px solid #e2e9ef}
+#steveInput{flex:1;min-width:0;font-size:14px}#steveSend{min-width:58px}
+.steve-foot{display:flex;gap:8px;align-items:center;padding:0 12px 10px;color:#617283}
+.steve-foot small{font-size:10px;flex:1}
+#steveClear{background:transparent;color:#385970;box-shadow:none;font-size:10px;min-height:24px;padding:3px}
+.steve-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:500px){#steveLauncher{bottom:12px;right:12px}#stevePanel{bottom:75px;right:12px}}
 </style>
 </head>
 
@@ -790,7 +812,8 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 
 </section>
 
-</main>
+</main><button id="steveLauncher" type="button" hidden aria-expanded="false" aria-controls="stevePanel"><span class="steve-avatar" aria-hidden="true">S</span><span>Ask Steve<small>PrepTrack help</small></span></button>
+<aside id="stevePanel" hidden aria-labelledby="steveTitle"><div class="steve-head"><span class="steve-avatar" aria-hidden="true">S</span><div><strong id="steveTitle">Steve</strong><small>PrepTrack AI assistant</small></div><button id="steveClose" type="button" aria-label="Close Steve">×</button></div><div id="steveMessages" role="log" aria-live="polite" aria-label="Chat messages"></div><div id="steveSuggestions"><button type="button">How do I save preparation?</button><button type="button">What do the road stages mean?</button><button type="button">How do I add damage photos?</button></div><form id="steveForm"><label class="steve-sr" for="steveInput">Ask Steve a question</label><input id="steveInput" required maxlength="1000" placeholder="Ask me about PrepTrack…" autocomplete="off"><button id="steveSend" type="submit">Send</button></form><div class="steve-foot"><small>AI help can be wrong. Do not share passwords or customer information.</small><button id="steveClear" type="button">Clear chat</button></div></aside>
 
 <dialog id="photoQrDialog" aria-labelledby="photoQrTitle"><h2 id="photoQrTitle">Vehicle photo QR code</h2><p id="photoQrVehicle"></p><div id="photoQrImage"></div><p>Scan with your phone camera, sign in if prompted, then take or upload photos for this vehicle.</p><input id="photoQrLink" readonly aria-label="Vehicle photo upload link"><p id="photoQrStatus" role="status"></p><div class="toolbar"><button type="button" id="photoQrCopy">Copy link</button><button type="button" id="photoQrPrint" disabled>Print QR label</button><button type="button" id="photoQrClose">Close</button></div></dialog>
 <script type="module">
@@ -2328,7 +2351,7 @@ $('search').oninput = render;
 $('refresh').onclick = () =>
   load().catch(report);
 
-$('logout').onclick = async () => {clearStaffUI();
+$('logout').onclick = async () => {setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
   snowReadVersion++;applyPreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false,christmas_jingle:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
 
   try {
@@ -2340,6 +2363,29 @@ $('logout').onclick = async () => {clearStaffUI();
   }
 };
 
+// Steve: authenticated, read-only AI help. Conversation is held in memory only.
+let steveHistory=[],steveBusy=false,steveVersion=0,steveAbort=null;
+function steveMessage(role,text){const box=el('div',text,$('steveMessages'));box.className='steve-message '+role;$('steveMessages').scrollTop=$('steveMessages').scrollHeight;return box;}
+function clearSteve(){steveVersion++;steveAbort?.abort();steveAbort=null;steveBusy=false;steveHistory=[];$('steveMessages').replaceChildren();steveMessage('assistant','Hi, I’m Steve! 👋 Stuck with PrepTrack? Ask me how to update a car, save your progress or find something.');$('steveInput').value='';$('steveSend').disabled=false;$('steveSuggestions').hidden=false;}
+function setSteveOpen(open){$('stevePanel').hidden=!open;$('steveLauncher').setAttribute('aria-expanded',String(open));if(open){if(!$('steveMessages').children.length)clearSteve();$('steveInput').focus();}}
+function syncSteve(){const signedIn=$('login').hidden&&!$('dashboard').hidden&&!!currentStaff;$('steveLauncher').hidden=!signedIn;if(!signedIn){setSteveOpen(false);clearSteve();}}
+$('steveLauncher').onclick=()=>setSteveOpen($('stevePanel').hidden);$('steveClose').onclick=()=>{setSteveOpen(false);$('steveLauncher').focus();};$('steveClear').onclick=clearSteve;
+$('stevePanel').addEventListener('keydown',e=>{if(e.key==='Escape'){setSteveOpen(false);$('steveLauncher').focus();}});
+async function askSteve(question){
+ question=question.trim();if(!question||steveBusy||!currentStaff||!$('login').hidden)return;
+ const version=++steveVersion;steveBusy=true;$('steveSend').disabled=true;$('steveInput').value='';$('steveSuggestions').hidden=true;
+ steveMessage('user',question);const waiting=steveMessage('assistant','Thinking…');waiting.classList.add('steve-thinking');
+ try{const session=check(await db.auth.getSession()).session;if(!session)throw Error('Please sign in again.');if(version!==steveVersion)return;
+ steveAbort=new AbortController();const timer=setTimeout(()=>steveAbort?.abort(),25000);
+ let response;try{response=await fetch('https://preptrack-steve.mendham93.workers.dev',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({messages:[...steveHistory.slice(-6),{role:'user',content:question}]}),signal:steveAbort.signal});}finally{clearTimeout(timer);}
+ const data=await response.json();if(!response.ok)throw Error(data.error||'Steve is temporarily unavailable.');if(version!==steveVersion)return;
+ const answer=String(data.answer||'Try asking that another way.');waiting.textContent=answer;waiting.classList.remove('steve-thinking');steveHistory.push({role:'user',content:question},{role:'assistant',content:answer.slice(0,1500)});steveHistory=steveHistory.slice(-6);
+ }catch(e){if(version===steveVersion){waiting.textContent=e.name==='AbortError'?'Steve took too long. Please try again.':e.message;waiting.classList.remove('steve-thinking');}}
+ finally{if(version===steveVersion){steveBusy=false;steveAbort=null;$('steveSend').disabled=false;$('steveMessages').scrollTop=$('steveMessages').scrollHeight;}}
+}
+$('steveForm').onsubmit=e=>{e.preventDefault();askSteve($('steveInput').value);};$('steveSuggestions').querySelectorAll('button').forEach(b=>b.onclick=()=>askSteve(b.textContent));
+new MutationObserver(syncSteve).observe($('dashboard'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(syncSteve).observe($('login'),{attributes:true,attributeFilter:['hidden']});
 // RESTORE EXISTING LOGIN SESSION
 
 db.auth.getSession().then(r => {
