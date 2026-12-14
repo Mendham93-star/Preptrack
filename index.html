@@ -955,7 +955,7 @@ function markPhotoFailed(v){
 }
 function advertisedPhoto(v,host){
  const src=v.advertised_stock?.photo_url;
- if(!src||v.advertised_stock?.physical_photo===false)return;
+ if(!src)return;
  try{
  const fallback=host.querySelector('svg');
  const img=el('img','',host);img.className='advertised-photo';img.alt=[v.make,v.model,v.registration].join(' ');img.loading='lazy';img.referrerPolicy='no-referrer';
@@ -1042,7 +1042,7 @@ function render() {
     summary.className = 'vehicle-summary';
     const title = el('span', [v.registration, v.make, v.model].join(' '), summary);
     title.className = 'vehicle-title';
-    if(v.advertised_stock?.photo_url&&v.advertised_stock?.physical_photo!==false){
+    if(v.advertised_stock?.photo_url){
       const thumb=el('img','',title);thumb.className='stock-summary-thumb';thumb.alt='';thumb.loading='lazy';thumb.referrerPolicy='no-referrer';
       try{const u=new URL(v.advertised_stock.photo_url);if(u.protocol==='https:'&&u.hostname==='images.netdirector.auto'){loadStockImage(thumb,u.href,400,267,()=>{thumb.remove();markPhotoFailed(v);});title.prepend(thumb);}else thumb.remove();}catch(e){thumb.remove();}
     }
@@ -1053,12 +1053,12 @@ function render() {
     headerActions.addEventListener('click',event=>event.stopPropagation());
     if(currentStaff.role==='admin'&&v.advertised_stock?.photo_url){
       const photoControls=headerActions;
-      const prepButton=action(v.advertised_stock.physical_photo===false?'Restore photo':'Awaiting prep',photoControls,async()=>{
+      const prepButton=action(v.advertised_stock.physical_photo===false?'Clear awaiting prep':'Awaiting prep',photoControls,async()=>{
         const next=v.advertised_stock.physical_photo===false;
         const updated=check(await db.from('vehicles').update({advertised_stock:{...v.advertised_stock,physical_photo:next}}).eq('id',v.id).select().single());
         Object.assign(v,updated);failedStockPhotos.delete(String(v.id));render();
       });
-      prepButton.className='prep-header-action';prepButton.title='Mark as awaiting prep (no actual photo) or restore the advertised photograph';
+      prepButton.className='prep-header-action';prepButton.title='Toggle awaiting prep status without hiding photographs or vehicle information';
     }
     if(currentStaff.role==='admin'){
       const soldButton=action(v.sold?'Undo sold':'Mark as sold',headerActions,async()=>{
