@@ -316,6 +316,11 @@ input,select,textarea{background:#fff;color:var(--pt-ink)}
 .road-car-art img.advertised-photo{width:100%;height:100%;object-fit:contain}
 .stock-summary-thumb{object-fit:contain}
 @media(max-width:600px){.vehicle-art img.advertised-photo{max-width:100%;max-height:260px}}
+.vehicle-status-select{min-width:144px;max-width:100%;min-height:40px;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-weight:650;font-size:13px;background:#f1f5f9;color:#334155}
+.vehicle-status-select[data-status="Newly arrived"]{background:#e1effe;color:#174b79;border-color:#b5d3f3}
+.vehicle-status-select[data-status="Awaiting prep"]{background:#fff1d6;color:#92400e;border-color:#e7bd69}
+.vehicle-status-select[data-status="Off site"]{background:#f1e8fc;color:#654099;border-color:#d8c1f0}
+.vehicle-status-select[data-status="Sold"]{background:#fee2e2;color:#991b1b;border-color:#f2b6b6}
 </style>
 </head>
 
@@ -1060,10 +1065,13 @@ function loadStockImage(img,src,width,height,failed){
 }
 // Missing or non-physical advertised photographs are a preparation warning, not a task reset.
 const failedStockPhotos=new Set();
-function awaitingPrep(v){
+function vehicleStatus(v){
+ if(v.sold)return 'Sold';
+ if(v.vehicle_status&&v.vehicle_status!=='Sold')return v.vehicle_status;
  const stock=v.advertised_stock;
- return !v.sold && (!stock?.photo_url || stock.physical_photo===false || failedStockPhotos.has(String(v.id)));
+ return (!stock?.photo_url||stock.physical_photo===false||failedStockPhotos.has(String(v.id)))?'Awaiting prep':'';
 }
+function awaitingPrep(v){return vehicleStatus(v)==='Awaiting prep';}
 function prepPhotoLabel(v,host,image=false){
  const label=el('span','AWAITING PREP',host);
  label.className='awaiting-prep-label'+(image?' awaiting-prep-image':'');
@@ -1174,26 +1182,32 @@ function render() {
     prepPhotoLabel(v,title);
     if(v.sold) el('span','SOLD',title).className='sold-label';
     const headerActions=el('span','',summary);headerActions.className='vehicle-header-actions';
-    headerActions.hidden=currentStaff.role!=='admin';
     headerActions.addEventListener('click',event=>event.stopPropagation());
-    if(currentStaff.role==='admin'&&v.advertised_stock?.photo_url){
-      const photoControls=headerActions;
-      const prepButton=action(v.advertised_stock.physical_photo===false?'Clear awaiting prep':'Awaiting prep',photoControls,async()=>{
-        const next=v.advertised_stock.physical_photo===false;
-        const updated=check(await db.from('vehicles').update({advertised_stock:{...v.advertised_stock,physical_photo:next}}).eq('id',v.id).select().single());
-        Object.assign(v,updated);failedStockPhotos.delete(String(v.id));render();
-      });
-      prepButton.className='prep-header-action';prepButton.title='Toggle awaiting prep status without hiding photographs or vehicle information';
-    }
+    headerActions.addEventListener('keydown',event=>event.stopPropagation());
+    const current=vehicleStatus(v);
     if(currentStaff.role==='admin'){
-      const soldButton=action(v.sold?'Undo sold':'Mark as sold',headerActions,async()=>{
-        if(!confirm((v.sold?'Return to unsold stock: ':'Mark as sold: ')+v.registration+'?'))return;
-        const updated=check(await db.from('vehicles').update({sold:!v.sold,sold_at:v.sold?null:new Date().toISOString()}).eq('id',v.id).select().single());
-        Object.assign(v,updated);render();
-      });
-      soldButton.className='sold-action';
-    }
-    for(const button of headerActions.querySelectorAll('button'))button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();});
+      const dropdown=el('select','',headerActions);
+      dropdown.className='vehicle-status-select';
+      dropdown.setAttribute('aria-label','Vehicle status for '+v.registration);
+      const placeholder=el('option','Select status',dropdown);placeholder.value='';placeholder.disabled=true;
+      for(const label of ['Newly arrived','Awaiting prep','Off site','Sold'])el('option',label,dropdown).value=label;
+      dropdown.value=current;dropdown.dataset.status=current;
+      dropdown.onchange=async()=>{
+        const next=dropdown.value;
+        if(next===current)return;
+        if((next==='Sold'||current==='Sold')&&!confirm((next==='Sold'?'Mark as sold: ':'Return to unsold stock: ')+v.registration+'?')){dropdown.value=current;return;}
+        dropdown.disabled=true;
+        try{
+          const patch={vehicle_status:next,sold:next==='Sold'};
+          if(next==='Sold'&&!v.sold)patch.sold_at=new Date().toISOString();
+          if(next!=='Sold'&&v.sold)patch.sold_at=null;
+          const updated=check(await db.from('vehicles').update(patch).eq('id',v.id).select().single());
+          Object.assign(v,updated);render();
+        }catch(e){dropdown.value=current;report(e);}finally{dropdown.disabled=false;}
+      };
+    }else if(current){
+      const label=el('span',current,headerActions);label.className='vehicle-status-select';label.dataset.status=current;
+    }else headerActions.hidden=true;
     const overview = el('div', '', summary);
     overview.className = 'vehicle-progress';
     const arrow = el('span', '⌄', summary);
