@@ -91,7 +91,7 @@ progress {
 .task .date { display: flex; flex-direction: column; gap: 3px; font-size: 11px; line-height: 1.25; }
 .task .date strong { font-size: 11px; }
 .task .date input { width: 100%; height: 34px; }
-.service-strip {
+.service-strip, .mot-strip {
   grid-column: 1 / 5;
   grid-row: 2;
   display: flex;
@@ -168,38 +168,23 @@ progress {
     grid-template-columns: 1fr;
   }
 }
-
-/* Collapsed vehicle cards */
-.vehicle-card {
-  background: white;
-  border-radius: 10px;
-  margin-bottom: 9px;
-  overflow: hidden;
+/* Collapsible vehicle cards */
+#vehicles article { padding: 0; margin-bottom: 10px; overflow: hidden; }
+.vehicle-summary { display: grid; grid-template-columns: minmax(0,1fr) minmax(100px,180px) 24px; align-items: center; gap: 14px; padding: 16px 20px; cursor: pointer; list-style: none; }
+.vehicle-summary::-webkit-details-marker { display: none; }
+.vehicle-summary:hover { background: #f8fafc; }
+.vehicle-summary:focus-visible { outline: 2px solid #1764ae; outline-offset: -3px; }
+.vehicle-title { font-size: 16px; font-weight: bold; overflow-wrap: anywhere; }
+.vehicle-progress { display: grid; gap: 5px; font-size: 12px; color: #475569; }
+.vehicle-progress progress { height: 8px; }
+.vehicle-chevron { text-align: center; font-size: 20px; color: #1764ae; transition: transform .15s; }
+.vehicle-card[open] .vehicle-chevron { transform: rotate(180deg); }
+.vehicle-details { padding: 0 20px 16px; border-top: 1px solid #e2e8f0; }
+@media(max-width:600px) {
+  .vehicle-summary { grid-template-columns: minmax(0,1fr) 86px 18px; padding: 12px; gap: 8px; }
+  .vehicle-title { font-size: 14px; }
+  .vehicle-details { padding: 0 12px 12px; }
 }
-.vehicle-card > summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 18px;
-  font-weight: bold;
-  cursor: pointer;
-  list-style: none;
-}
-.vehicle-card > summary::-webkit-details-marker { display: none; }
-.vehicle-card > summary::after {
-  content: '›';
-  font-size: 24px;
-  line-height: 1;
-  color: #1764ae;
-  margin-left: auto;
-  flex-shrink: 0;
-  transform: rotate(90deg);
-}
-.vehicle-card[open] > summary::after { transform: rotate(-90deg); }
-.vehicle-card > summary:focus-visible { outline: 2px solid #1764ae; outline-offset: -3px; }
-.vehicle-card[open] > summary { border-bottom: 1px solid #e2e8f0; }
-.vehicle-card > article { margin: 0; border-radius: 0; min-width: 0; }
-
 </style>
 </head>
 
@@ -318,6 +303,7 @@ let vehicles = [];
 let tasks = [];
 let currentStaff;
 let activeGallery = null;
+const expandedVehicles = new Set();
 let galleryRequest = 0;
 
 function check(r) {
@@ -511,20 +497,24 @@ function dateControl(v, n, row) {
     if (!mot) input.max = today();
   }
 
-  if (mot) {
-    const label = el('strong', 'MOT expiry: ' + fmt(d), box);
-    if (!d) label.style.color = '#64748b';
-    if (d) {
-      const days = (Date.parse(d) - Date.parse(today())) / 86400000;
-      label.style.color = days < 0 ? '#b42318' : days <= 30 ? '#a16207' : '#16845b';
-      if (days < 0) label.textContent += ' — EXPIRED';
-      else if (days <= 30) label.textContent += ' — ' + days + ' days remaining';
-    }
-  } else if (!input) {
-    el('strong', fmt(d), box);
-  }
+  if (!input) el('strong', fmt(d), box);
 
   return input ? { input, key, mot } : null;
+}
+
+function motStrip(v, row) {
+  row.querySelector('.mot-strip')?.remove();
+  const strip = el('div', '', row);
+  strip.className = 'mot-strip';
+  const d = v.mot_expiry_date;
+  el('span', 'MOT expiry: ' + fmt(d), strip);
+  const days = d ? (Date.parse(d) - Date.parse(today())) / 86400000 : null;
+  const warning = el('strong', days === null ? 'MOT date not recorded' :
+    days < 0 ? 'MOT EXPIRED' : days <= 30 ? 'MOT EXPIRING SOON' : 'MOT valid', strip);
+  warning.style.color = days === null ? '#64748b' : days < 0 ? '#b42318' : days <= 30 ? '#a16207' : '#16845b';
+  const remaining = el('span', days === null ? '' : days < 0 ?
+    Math.abs(days) + ' days overdue' : days === 0 ? 'Expires today' : days + ' days remaining', strip);
+  remaining.style.color = warning.style.color;
 }
 
 function serviceStrip(v, row) {
@@ -811,10 +801,26 @@ function render() {
   );
 
   for (const v of filtered) {
-    const vehicle = el('details', '', root);
-    vehicle.className = 'vehicle-card';
-    el('summary', [v.registration, v.make, v.model].join(' '), vehicle);
-    const card = el('article', '', vehicle);
+    const article = el('article', '', root);
+    const details = el('details', '', article);
+    details.className = 'vehicle-card';
+    details.open = expandedVehicles.has(v.id);
+    details.addEventListener('toggle', () => {
+      if (!details.isConnected) return;
+      if (details.open) expandedVehicles.add(v.id);
+      else expandedVehicles.delete(v.id);
+    });
+    const summary = el('summary', '', details);
+    summary.className = 'vehicle-summary';
+    const title = el('span', [v.registration, v.make, v.model].join(' '), summary);
+    title.className = 'vehicle-title';
+    const overview = el('div', '', summary);
+    overview.className = 'vehicle-progress';
+    const arrow = el('span', '⌄', summary);
+    arrow.className = 'vehicle-chevron';
+    arrow.setAttribute('aria-hidden', 'true');
+    const card = el('div', '', details);
+    card.className = 'vehicle-details';
 
     el(
       'p',
@@ -841,8 +847,9 @@ function render() {
         )
       ).length;
 
-    const progressLabel = el('p', '', card);
-    const bar = el('progress', '', card);
+    const progressLabel = el('span', '', overview);
+    const bar = el('progress', '', overview);
+    bar.setAttribute('aria-label', 'Preparation progress');
     bar.max = stages.length;
 
     function updateProgress() {
@@ -851,8 +858,7 @@ function render() {
       bar.value = count;
 
       progressLabel.textContent =
-        count + ' of ' + stages.length +
-        ' tasks completed — ' +
+        count + '/' + stages.length + ' ready · ' +
         Math.round(count / stages.length * 100) +
         '%';
     }
@@ -980,9 +986,11 @@ function render() {
           date.input = replacement.input;
         }
         if (n === 'Service') serviceStrip(v, row);
+        if (n === 'MOT') motStrip(v, row);
       });
 
       if (n === 'Service') serviceStrip(v, row);
+        if (n === 'MOT') motStrip(v, row);
     }
 
     // BODYWORK AT THE BOTTOM
