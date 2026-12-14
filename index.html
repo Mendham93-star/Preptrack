@@ -285,6 +285,7 @@ input,select,textarea{background:#fff;color:var(--pt-ink)}
 .vehicle-status-select[data-status="Awaiting prep"]{background:#fff1d6;color:#92400e;border-color:#e7bd69}
 .vehicle-status-select[data-status="Off site"]{background:#f1e8fc;color:#654099;border-color:#d8c1f0}
 .vehicle-status-select[data-status="Sold"]{background:#fee2e2;color:#991b1b;border-color:#f2b6b6}
+.vehicle-status-select[data-status="Prepped"]{background:#dcfce7;color:#166534;border-color:#86d5a1}
 </style>
 </head>
 
@@ -1081,7 +1082,7 @@ function render() {
       dropdown.className='vehicle-status-select';
       dropdown.setAttribute('aria-label','Vehicle status for '+v.registration);
       const placeholder=el('option','Select status',dropdown);placeholder.value='';placeholder.disabled=true;
-      for(const label of ['Newly arrived','Awaiting prep','Off site','Sold'])el('option',label,dropdown).value=label;
+      for(const label of ['Newly arrived','Awaiting prep','Off site','Prepped','Sold'])el('option',label,dropdown).value=label;
       dropdown.value=current;dropdown.dataset.status=current;
       dropdown.onchange=async()=>{
         const next=dropdown.value;
