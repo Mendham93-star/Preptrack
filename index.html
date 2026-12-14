@@ -494,6 +494,8 @@ header.winter-header .brand-copy small{color:#e2f2fc}
 @keyframes ptHeaderSnow{from{transform:translate(0,-5px) rotate(0deg)}to{transform:translate(var(--drift),150px) rotate(150deg)}}
 @media(max-width:650px){header.winter-header{padding-top:24px;padding-bottom:29px}.header-snowbank{height:13px}}
 @media(prefers-reduced-motion:reduce){#winterHeaderSnow>span{display:none}}
+
+#snowToggle{display:none!important}
 </style>
 </head>
 
@@ -536,7 +538,7 @@ header.winter-header .brand-copy small{color:#e2f2fc}
   </div>
 </section>
 
-<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Elegant warm-white and champagne-gold fairy lights.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>🔊 Snow crunch sounds</strong><small>Optional soft crunches during snowman visits. Sound requires a click in each browser.</small></span><input type="checkbox" data-pref="festive_sound" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
+<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>🔊 Snow crunch sounds</strong><small>Optional soft crunches during snowman visits. Sound requires a click in each browser.</small></span><input type="checkbox" data-pref="festive_sound" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
 <section id="admin" hidden>
 
   <h2>Add New Vehicle</h2>
@@ -797,14 +799,7 @@ function applyPreferences(p){
  applySnow(currentPrefs.snow_enabled);
  applyWinterHeader(currentPrefs.winter_header);
  setSnowmanShow(currentPrefs.snowmen_enabled);
- toggleDecoration('festiveLights',currentPrefs.christmas_lights,root=>{
- const strand=el('div','',root);strand.className='festive-light-strand';
- const count=Math.max(8,Math.min(44,Math.round(window.innerWidth/42)));
- for(let i=0;i<count;i++){
- const unit=el('span','',strand);unit.className='festive-light-unit';
- const bulb=el('i','',unit);bulb.style.setProperty('--bulb',['#ffd994','#fff1ce','#d6a34f','#fff5df'][i%4]);bulb.style.setProperty('--delay',(-i*.63)+'s');unit.style.setProperty('--tilt',([-9,5,-4,8][i%4])+'deg');
- }
- });
+ document.getElementById('festiveLights')?.remove();
  let banner=document.getElementById('festiveGreeting');
  if(currentPrefs.festive_banner&&!banner){banner=document.createElement('div');banner.id='festiveGreeting';banner.textContent='🎄 Merry Christmas from PrepTrack! 🎄';$('dashboard').prepend(banner);}
  if(!currentPrefs.festive_banner)banner?.remove();
@@ -886,7 +881,7 @@ async function load() {
 
   $('admin').hidden =
     currentStaff.role !== 'admin';
-  $('snowToggle').hidden=currentStaff.role!=='admin';
+  $('snowToggle').hidden=true;
   $('adminCentreOpen').hidden=currentStaff.role!=='admin';
   if(currentStaff.role!=='admin')closeAdminCentre();
   await readSnowSetting();
