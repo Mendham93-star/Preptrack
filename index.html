@@ -360,6 +360,9 @@ input,select,textarea{background:#fff;color:var(--pt-ink)}
 @media(max-width:600px){.mini-road-track{height:56px}.mini-road-car{width:39px;height:24px;top:5px}.mini-road-point{width:17px;height:17px;font-size:9px}.mini-road-points{padding-bottom:6px}.mini-road-labels span{font-size:9px;padding:0 1px}.vehicle-mini-road{padding:4px 0}}
 @media(prefers-reduced-motion:reduce){.mini-road-car{transition:none!important}}
 
+.mini-road-points,.mini-road-labels{grid-template-columns:repeat(6,minmax(0,1fr))}
+.mini-road-car{left:8.333333%}
+.mini-road-car.waiting{opacity:.72}
 </style>
 </head>
 
@@ -1286,8 +1289,6 @@ function render() {
     const car=el('span','',track);car.className='mini-road-car';car.setAttribute('aria-hidden','true');
     car.innerHTML='<svg viewBox="0 0 72 40" xmlns="http://www.w3.org/2000/svg"><path d="M4 27V18Q4 15 9 14L19 5Q22 3 27 3H45Q48 3 51 7L60 17L67 20Q70 21 70 25V33H4Z" fill="#2588d7" stroke="#0c3557" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 16L24 7H34V16ZM38 7H45Q47 7 49 10L54 16H38Z" fill="#d5f2ff" stroke="#133e61" stroke-width="1"/><path d="M36 17V29M10 21H25M43 21H48" stroke="#11588a" stroke-width="1.3" stroke-linecap="round"/><path d="M62 22H68V25H62Z" fill="#fff3a0"/><path d="M5 22H10V25H5Z" fill="#fa7668"/><path d="M5 30H69" stroke="#c0deef" stroke-width="1.8"/><circle cx="17" cy="33" r="7" fill="#172b42" stroke="#c7d3df"/><circle cx="17" cy="33" r="3" fill="#a3b9cb"/><circle cx="56" cy="33" r="7" fill="#172b42" stroke="#c7d3df"/><circle cx="56" cy="33" r="3" fill="#a3b9cb"/></svg>';
     const roadLabels=el('div','',miniRoad);roadLabels.className='mini-road-labels';
-    const startDot=el('span','•',points);startDot.className='mini-road-point start';
-    el('span','Start',roadLabels);
     const checkpoints=stages.map(stage=>{
       const point=el('span','',points);point.className='mini-road-point';
       const label=el('span',stage,roadLabels);
@@ -1304,7 +1305,8 @@ function render() {
       // Travel only through consecutive completed checkpoints; later completed stages still show green.
       let reached=0;while(reached<completed.length&&completed[reached])reached++;
       if(!roadInitialized)car.style.transition='none';
-      car.style.left=((reached+.5)/(stages.length+1)*100)+'%';
+      car.style.left=((Math.max(0,reached-1)+.5)/stages.length*100)+'%';
+      car.classList.toggle('waiting',reached===0);
       if(!roadInitialized){roadInitialized=true;requestAnimationFrame(()=>requestAnimationFrame(()=>car.style.removeProperty('transition')));}
       miniRoad.setAttribute('aria-label','Preparation journey. '+completed.filter(Boolean).length+' of '+stages.length+' stages complete. '+(reached===stages.length?'All checkpoints reached.':'Next checkpoint: '+stages[reached]+'.'));
     }
