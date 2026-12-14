@@ -518,12 +518,12 @@ header.winter-header{background:radial-gradient(ellipse at 90% 0%,#aacde32b,tran
 .pt-glass-bulb{top:4px;width:6px;height:10px;border:0;background:radial-gradient(ellipse at 40% 25%,#fff 0 25%,#e1f5ff 50%,#b8d6ef 100%);box-shadow:0 0 5px #e2f5ffb0,0 0 12px #a7dcff55;animation:ptIcySparkle 7s var(--phase) ease-in-out infinite}
 .pt-glass-bulb:after{width:1px;height:4px;left:1px;top:2px}
 @keyframes ptIcySparkle{0%,65%,100%{opacity:.82;filter:brightness(1)}75%{opacity:1;filter:brightness(1.25)}}
-#ptSantaFlyover{position:fixed;top:19vh;left:0;width:min(500px,77vw);z-index:9998;pointer-events:none;animation:ptSantaCross 11.5s linear both;filter:drop-shadow(0 4px 5px #10243d55)}
+#ptSantaFlyover{position:fixed;top:19vh;left:0;width:min(500px,77vw);z-index:9998;pointer-events:none;animation:ptSantaCross 11.5s linear both;will-change:transform;filter:drop-shadow(0 4px 5px #10243d55)}
 #ptSantaFlyover svg{display:block;width:100%;overflow:visible}
-.pt-santa-bob{animation:ptSantaBob 1.2s ease-in-out infinite alternate}
+.pt-santa-bob{animation:ptSantaBob 3.2s ease-in-out infinite;transform-origin:center;will-change:transform}
 .pt-santa-greeting{position:absolute;left:14%;top:-12px;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 4px #1c3e55;background:#17364bb0;border-radius:20px;padding:4px 10px;animation:ptSantaGreeting 5s both}
-@keyframes ptSantaCross{from{transform:translate(-110%,-10px)}to{transform:translate(calc(100vw + 20px),-30px)}}
-@keyframes ptSantaBob{from{transform:translateY(-3px)}to{transform:translateY(5px)}}
+@keyframes ptSantaCross{0%{transform:translate3d(-110%,-10px,0)}25%{transform:translate3d(calc(25vw - 82.5% + 5px),-25px,0)}50%{transform:translate3d(calc(50vw - 55% + 10px),-38px,0)}75%{transform:translate3d(calc(75vw - 27.5% + 15px),-25px,0)}100%{transform:translate3d(calc(100vw + 20px),-10px,0)}}
+@keyframes ptSantaBob{0%,100%{transform:translate3d(0,0,0) rotate(-.4deg)}50%{transform:translate3d(0,-5px,0) rotate(.4deg)}}
 @keyframes ptSantaGreeting{0%,100%{opacity:0}30%,80%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#ptSantaFlyover{display:none}.pt-glass-bulb{animation:none!important}}
 </style>
