@@ -241,6 +241,13 @@ main{max-width:1800px}
 .jlr-service-actions button{margin:0;min-height:42px}
 @media(max-width:850px){.jlr-service-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.jlr-service-fields{grid-template-columns:minmax(0,1fr)}.jlr-service-panel{padding:12px}.jlr-service-actions button{flex:1 1 100%}}
+.vehicle-summary:has(.vehicle-header-actions:not([hidden])){grid-template-columns:minmax(0,1fr) auto minmax(100px,180px) 24px}
+.vehicle-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+.vehicle-header-actions[hidden]{display:none}
+.vehicle-header-actions button{font-size:12px;line-height:1.2;padding:9px 12px;min-height:36px;margin:0;white-space:nowrap}
+.vehicle-header-actions .prep-header-action{background:#fff1d6;color:#92400e;border:1px solid #e7bd69}
+.vehicle-header-actions .sold-action{background:#b91c1c;color:white}
+@media(max-width:850px){.vehicle-summary:has(.vehicle-header-actions:not([hidden])){grid-template-columns:minmax(0,1fr) 86px 18px}.vehicle-header-actions{grid-column:1/-1;grid-row:2;justify-content:flex-start}.vehicle-summary .vehicle-progress{grid-column:2;grid-row:1}.vehicle-summary .vehicle-chevron{grid-column:3;grid-row:1}}
 </style>
 </head>
 
@@ -1097,6 +1104,27 @@ function render() {
     }
     prepPhotoLabel(v,title);
     if(v.sold) el('span','SOLD',title).className='sold-label';
+    const headerActions=el('span','',summary);headerActions.className='vehicle-header-actions';
+    headerActions.hidden=currentStaff.role!=='admin';
+    headerActions.addEventListener('click',event=>event.stopPropagation());
+    if(currentStaff.role==='admin'&&v.advertised_stock?.photo_url){
+      const photoControls=headerActions;
+      const prepButton=action(v.advertised_stock.physical_photo===false?'Restore photo':'Awaiting prep',photoControls,async()=>{
+        const next=v.advertised_stock.physical_photo===false;
+        const updated=check(await db.from('vehicles').update({advertised_stock:{...v.advertised_stock,physical_photo:next}}).eq('id',v.id).select().single());
+        Object.assign(v,updated);failedStockPhotos.delete(String(v.id));render();
+      });
+      prepButton.className='prep-header-action';prepButton.title='Mark as awaiting prep (no actual photo) or restore the advertised photograph';
+    }
+    if(currentStaff.role==='admin'){
+      const soldButton=action(v.sold?'Undo sold':'Mark as sold',headerActions,async()=>{
+        if(!confirm((v.sold?'Return to unsold stock: ':'Mark as sold: ')+v.registration+'?'))return;
+        const updated=check(await db.from('vehicles').update({sold:!v.sold,sold_at:v.sold?null:new Date().toISOString()}).eq('id',v.id).select().single());
+        Object.assign(v,updated);render();
+      });
+      soldButton.className='sold-action';
+    }
+    for(const button of headerActions.querySelectorAll('button'))button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();});
     const overview = el('div', '', summary);
     overview.className = 'vehicle-progress';
     const arrow = el('span', '⌄', summary);
@@ -1111,22 +1139,6 @@ function render() {
     if(v.sold) el('span','SOLD',vehicleArt).className='sold-stamp';
     stockDetails(v,card);
     jlrServicePanel(v,card);
-    if(currentStaff.role==='admin'&&v.advertised_stock?.photo_url){
-      const photoControls=el('div','',card);photoControls.className='awaiting-prep-controls';
-      action(v.advertised_stock.physical_photo===false?'Restore advertised photo':'Mark as awaiting prep (no actual photo)',photoControls,async()=>{
-        const next=v.advertised_stock.physical_photo===false;
-        const updated=check(await db.from('vehicles').update({advertised_stock:{...v.advertised_stock,physical_photo:next}}).eq('id',v.id).select().single());
-        Object.assign(v,updated);failedStockPhotos.delete(String(v.id));render();
-      });
-    }
-    if(currentStaff.role==='admin'){
-      const soldButton=action(v.sold?'Undo sold':'Mark as sold',card,async()=>{
-        if(!confirm((v.sold?'Return to unsold stock: ':'Mark as sold: ')+v.registration+'?'))return;
-        const updated=check(await db.from('vehicles').update({sold:!v.sold,sold_at:v.sold?null:new Date().toISOString()}).eq('id',v.id).select().single());
-        Object.assign(v,updated);render();
-      });
-      soldButton.className='sold-action';
-    }
     if(v.sold_at && v.sold)el('p','Sold on '+new Date(v.sold_at).toLocaleDateString('en-GB',{timeZone:'Europe/London'}),card);
 
     el(
