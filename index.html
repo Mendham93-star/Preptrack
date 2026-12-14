@@ -307,6 +307,15 @@ input,select,textarea{background:#fff;color:var(--pt-ink)}
 .prep-save-footer span{font-size:13px;color:#52677d}
 .prep-save-button{background:#16845b;min-height:44px;padding:10px 20px}
 @media(max-width:600px){.prep-save-button{width:100%}.task>.service-strip,.task>.mot-strip{grid-row:4}}
+/* Photo frame: no placeholder overlap, no stretching or forced cropping. */
+.vehicle-art:has(img){display:block;width:fit-content;max-width:100%;height:auto;aspect-ratio:auto;background:#eef2f6}
+.vehicle-art:has(img)>svg,.road-car-art:has(img)>svg{display:none!important}
+.vehicle-art img.advertised-photo{display:block;width:auto;height:auto;max-width:min(100%,420px);max-height:300px;object-fit:contain;aspect-ratio:auto}
+.vehicle-art{max-width:100%}
+.road-car-art:has(img){display:flex;align-items:center;justify-content:center;overflow:hidden}
+.road-car-art img.advertised-photo{width:100%;height:100%;object-fit:contain}
+.stock-summary-thumb{object-fit:contain}
+@media(max-width:600px){.vehicle-art img.advertised-photo{max-width:100%;max-height:260px}}
 </style>
 </head>
 
@@ -1036,7 +1045,8 @@ function stockImageUrl(src,width,height){
   const raw=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   const options=JSON.parse(new TextDecoder().decode(raw));
   if(!options.key||!options.bucket||!options.edits?.resize)return u.href;
-  options.edits.resize.width=width;options.edits.resize.height=height;
+  options.edits.resize={width,height,fit:'inside',withoutEnlargement:true};
+  if(options.edits.jpeg)options.edits.jpeg={...options.edits.jpeg,quality:90};
   const bytes=new TextEncoder().encode(JSON.stringify(options));
   const base64=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''));
   return u.origin+'/'+encodeURIComponent(base64);
@@ -1074,7 +1084,7 @@ function advertisedPhoto(v,host){
  const fallback=host.querySelector('svg');
  const img=el('img','',host);img.className='advertised-photo';img.alt=[v.make,v.model,v.registration].join(' ');img.loading='lazy';img.referrerPolicy='no-referrer';
  const expanded=host.classList.contains('vehicle-art');
- loadStockImage(img,src,expanded?1200:400,expanded?800:267,()=>{img.remove();if(fallback)fallback.hidden=false;markPhotoFailed(v);});
+ loadStockImage(img,src,expanded?1200:400,expanded?800:267,()=>{img.remove();if(fallback){fallback.hidden=false;fallback.removeAttribute('aria-hidden');}markPhotoFailed(v);});
  if(fallback)fallback.hidden=true;
  if(expanded){
   const full=el('a','View larger photo',host.parentElement);
