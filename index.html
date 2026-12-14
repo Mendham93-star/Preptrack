@@ -531,6 +531,21 @@ header{justify-content:center;text-align:center}
 header .brand-copy{align-items:center;text-align:center}
 header.winter-header{padding-top:28px;padding-bottom:28px}
 @media(max-width:650px){header.winter-header{padding-top:24px;padding-bottom:24px}}
+/* Staff administration */
+#staffManagement{margin:0 0 14px;padding:18px}
+#staffManagement[hidden]{display:none!important}
+#staffManagement h3{font-size:17px;margin:0}
+#staffAdd,.staff-account{border:1px solid #d9e2ec;border-radius:10px;margin:10px 0;padding:12px;background:#f8fafc}
+#staffManagement summary{cursor:pointer;font-weight:650;color:#173c79}
+.staff-account summary small{display:block;font-size:12px;font-weight:400;color:#64748b;margin:4px 0}
+.staff-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.staff-form label,.staff-reset label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#34485d;min-width:0}
+.staff-form input,.staff-form select,.staff-reset input{width:100%;min-width:0;box-sizing:border-box}
+.staff-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.staff-reset{margin-top:12px;border-top:1px solid #dae2eb;padding-top:12px}
+.staff-reset label{margin:8px 0}
+#staffStatus{font-size:13px;color:#173c79;min-height:18px}
+@media(max-width:650px){.staff-form{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -573,7 +588,7 @@ header.winter-header{padding-top:28px;padding-bottom:28px}
   </div>
 </section>
 
-<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Cold-white fairy lights with a subtle sparkle.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎅 Santa flyover</strong><small>Santa and reindeer fly across the screen every ten minutes.</small></span><input type="checkbox" data-pref="santa_flyover" role="switch"></label><button id="santaPreview" type="button">Preview Santa</button> <button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
+<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><article id="staffManagement" class="ac-card" hidden><div class="ac-heading"><div><h3>Staff & accounts</h3><p>Manage login accounts and permissions. Existing passwords cannot be recovered.</p></div><button id="staffReload" type="button">Refresh users</button></div><details id="staffAdd"><summary>Add a new user</summary><form id="staffCreate" class="staff-form"><label>Full name<input name="name" required maxlength="100" autocomplete="off"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label><label>Access level<select name="role"><option value="staff">Staff — view stock and update preparation</option><option value="admin">Administrator — manage stock and settings</option></select></label><label>Initial password<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label><div class="staff-actions"><button type="button" id="staffGenerate">Generate password</button><button type="button" id="staffReveal">Show password</button><button type="submit">Create account</button></div></form><p class="ac-note">Only share the initial password securely with the intended person. It is not stored in PrepTrack as readable text.</p></details><p id="staffStatus" role="status"></p><div id="staffList"></div></article><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Cold-white fairy lights with a subtle sparkle.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎅 Santa flyover</strong><small>Santa and reindeer fly across the screen every ten minutes.</small></span><input type="checkbox" data-pref="santa_flyover" role="switch"></label><button id="santaPreview" type="button">Preview Santa</button> <button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
 <section id="admin" hidden>
 
   <h2>Add New Vehicle</h2>
@@ -885,12 +900,67 @@ async function savePreferences(patch){
 $('snowToggle').onclick=()=>savePreferences({snow_enabled:!currentPrefs.snow_enabled});
 document.querySelectorAll('[data-pref]').forEach(n=>n.onchange=()=>savePreferences({[n.dataset.pref]:n.checked}));
 $('festiveAllOff').onclick=()=>savePreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false});
-function closeAdminCentre(){ $('adminCentre').hidden=true;$('dashboard').classList.remove('admin-centre-mode');}
+const primaryAdminId='b4df5031-5c35-432d-ab31-291325a0dc91';
+let staffListVersion=0,staffBusy=false;
+const canManageStaff=()=>currentStaff?.id===primaryAdminId&&currentStaff?.role==='admin';
+function generatedStaffPassword(){const bytes=crypto.getRandomValues(new Uint8Array(18));return Array.from(bytes,x=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'[x%('ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'.length)]).join('')+'!7a';}
+async function staffRequest(body){
+ const result=await db.functions.invoke('preptrack-staff-admin',{body});
+ if(result.error){let message='Account service unavailable. Please sign in again or retry.';try{const error=await result.error.context?.json();if(error?.error)message=error.error;}catch(e){}throw Error(message);}
+ if(result.data?.error)throw Error(result.data.error);return result.data;
+}
+function staffField(parent,label,type,value=''){
+ const box=el('label',label,parent);const input=el('input','',box);input.type=type;input.value=value;input.autocomplete=type==='password'?'new-password':'off';return input;
+}
+function staffButton(parent,label,fn){const b=el('button',label,parent);b.type='button';b.onclick=fn;return b;}
+async function staffMutation(button,request,success){
+ if(!canManageStaff()||staffBusy)return;staffBusy=true;button.disabled=true;$('staffStatus').textContent='Saving…';
+ try{await staffRequest(request);$('staffStatus').textContent=success;return true;}
+ catch(e){$('staffStatus').textContent=e.message;return false;}
+ finally{staffBusy=false;button.disabled=false;}
+}
+async function refreshStaff(){
+ if(!canManageStaff())return;
+ const version=++staffListVersion;$('staffReload').disabled=true;
+ try{
+ const data=await staffRequest({action:'list'});if(version!==staffListVersion||!canManageStaff()||$('adminCentre').hidden)return;
+ const list=$('staffList');list.replaceChildren();
+ for(const account of data.accounts){
+ const row=el('details','',list);row.className='staff-account';const summary=el('summary','',row);
+ el('strong',account.name,summary);el('small',account.email+' · '+(account.owner?'Primary administrator':account.role==='admin'?'Administrator':'Staff'),summary);
+ if(account.owner){el('p','Your primary administrator account is protected from staff password resets and role changes.',row);continue;}
+ const form=el('div','',row);form.className='staff-form';
+ const name=staffField(form,'Full name','text',account.name);name.maxLength=100;name.required=true;
+ const roleLabel=el('label','Access level',form);const role=el('select','',roleLabel);for(const [value,label] of [['staff','Staff'],['admin','Administrator']]){const o=el('option',label,role);o.value=value;}role.value=account.role;
+ const buttons=el('div','',form);buttons.className='staff-actions';
+ const save=staffButton(buttons,'Save permissions',async()=>{if(!name.value.trim()){ $('staffStatus').textContent='Enter a name.';return;}if(role.value==='admin'&&account.role!=='admin'&&!confirm('Grant this person administrator access to stock and settings?'))return;
+ if(await staffMutation(save,{action:'edit',id:account.id,name:name.value,role:role.value},'User settings saved.'))await refreshStaff();});
+ const reset=el('div','',row);reset.className='staff-reset';el('strong','Reset password',reset);const pass=staffField(reset,'New password','password');pass.minLength=12;pass.maxLength=64;
+ const actions=el('div','',reset);actions.className='staff-actions';
+ staffButton(actions,'Generate password',()=>{pass.value=generatedStaffPassword();pass.type='text';});
+ const show=staffButton(actions,'Show password',()=>{pass.type=pass.type==='password'?'text':'password';show.textContent=pass.type==='password'?'Show password':'Hide password';});
+ const apply=staffButton(actions,'Reset password',async()=>{if(pass.value.length<12){$('staffStatus').textContent='Use at least 12 characters.';return;}if(!confirm('Replace the password for '+account.name+'?'))return;if(await staffMutation(apply,{action:'reset',id:account.id,password:pass.value},'Password reset. Share the new password securely; it cannot be recovered later.')){pass.type='text';apply.disabled=true;pass.readOnly=true;}});
+ row.addEventListener('toggle',()=>{if(!row.open){pass.value='';pass.type='password';pass.readOnly=false;apply.disabled=false;show.textContent='Show password';}});
+ }
+ }catch(e){if(version===staffListVersion)$('staffStatus').textContent=e.message;}
+ finally{$('staffReload').disabled=false;}
+}
+$('staffReload').onclick=refreshStaff;
+$('staffGenerate').onclick=()=>{const pass=$('staffCreate').elements.password;pass.value=generatedStaffPassword();pass.type='text';$('staffReveal').textContent='Hide password';};
+$('staffReveal').onclick=()=>{const pass=$('staffCreate').elements.password;pass.type=pass.type==='password'?'text':'password';$('staffReveal').textContent=pass.type==='password'?'Show password':'Hide password';};
+$('staffCreate').onsubmit=async(e)=>{
+ e.preventDefault();const form=e.currentTarget,fields=form.elements,button=form.querySelector('[type=submit]');
+ if(fields.role.value==='admin'&&!confirm('Grant this new user administrator access to stock and settings?'))return;
+ if(await staffMutation(button,{action:'create',name:fields.name.value,email:fields.email.value,role:fields.role.value,password:fields.password.value},'Account created. Share the password securely before clearing this form.')){fields.password.type='text';fields.password.readOnly=true;button.disabled=true;await refreshStaff();}
+};
+$('staffAdd').addEventListener('toggle',()=>{if(!$('staffAdd').open){const form=$('staffCreate');form.reset();form.elements.password.type='password';form.elements.password.readOnly=false;form.querySelector('[type=submit]').disabled=false;$('staffReveal').textContent='Show password';}});
+function clearStaffUI(){staffListVersion++;$('staffList').replaceChildren();$('staffAdd').open=false;$('staffCreate').reset();$('staffCreate').elements.password.readOnly=false;$('staffCreate').elements.password.type='password';$('staffCreate').querySelector('[type=submit]').disabled=false;$('staffReveal').textContent='Show password';$('staffStatus').textContent='';$('staffManagement').hidden=true;}
+function closeAdminCentre(){clearStaffUI(); $('adminCentre').hidden=true;$('dashboard').classList.remove('admin-centre-mode');}
 $('adminCentreOpen').onclick=()=>{
  if(currentStaff?.role!=='admin')return;
  const counts=$('adminCounts');counts.replaceChildren();
  for(const [label,total] of [['Active stock',vehicles.filter(activeVehicle).length],['Archived',vehicles.filter(v=>v.archived_at&&!v.deleted_at).length],['Recycle bin',vehicles.filter(v=>v.deleted_at).length]]){const item=el('div','',counts);el('strong',String(total),item);el('small',label,item);}
- $('adminCentre').hidden=false;$('dashboard').classList.add('admin-centre-mode');readSnowSetting();$('adminCentre').scrollIntoView({block:'start'});
+ $('adminCentre').hidden=false;$('staffManagement').hidden=!canManageStaff();if(canManageStaff())refreshStaff();$('dashboard').classList.add('admin-centre-mode');readSnowSetting();$('adminCentre').scrollIntoView({block:'start'});
 };
 $('adminCentreClose').onclick=closeAdminCentre;
 document.querySelectorAll('[data-admin-link]').forEach(n=>n.onclick=()=>{
@@ -1964,7 +2034,7 @@ $('search').oninput = render;
 $('refresh').onclick = () =>
   load().catch(report);
 
-$('logout').onclick = async () => {
+$('logout').onclick = async () => {clearStaffUI();
   snowReadVersion++;applyPreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
 
   try {
