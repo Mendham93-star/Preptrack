@@ -496,6 +496,18 @@ header.winter-header .brand-copy small{color:#e2f2fc}
 @media(prefers-reduced-motion:reduce){#winterHeaderSnow>span{display:none}}
 
 #snowToggle{display:none!important}
+/* Traditional glass Christmas lights, mounted on a continuous curved cable */
+#festiveLights{height:44px;overflow:hidden;pointer-events:none}
+.pt-festive-strand{position:relative;width:100%;height:44px}
+.pt-light-wire{position:absolute;top:0;left:0;width:100%;height:16px;filter:drop-shadow(0 1px 1px #0008)}
+.pt-festive-bulbs{position:absolute;inset:9px 0 auto;display:flex;justify-content:space-around;align-items:flex-start}
+.pt-bulb-socket{display:block;width:11px;height:26px;position:relative;transform:rotate(var(--tilt));transform-origin:50% 0}
+.pt-bulb-socket:before{content:"";position:absolute;top:0;left:2px;width:7px;height:7px;border-radius:2px;background:repeating-linear-gradient(0deg,#263b30 0 2px,#567060 2px 3px);box-shadow:0 1px 1px #0008}
+.pt-glass-bulb{position:absolute;top:6px;left:0;width:11px;height:17px;border-radius:45% 45% 58% 58%;background:radial-gradient(ellipse at 33% 20%,#fff8 0 7%,transparent 24%),radial-gradient(ellipse at 50% 40%,var(--glow) 0 25%,var(--glass) 95%);border:1px solid #ffffff36;box-shadow:0 0 6px var(--glow),0 0 13px var(--glow);animation:ptGlassGlow 5s var(--phase) ease-in-out infinite alternate}
+.pt-glass-bulb:after{content:"";position:absolute;top:3px;left:2px;width:2px;height:8px;border-radius:50%;background:#fffc}
+@keyframes ptGlassGlow{0%,25%{opacity:.72;filter:brightness(.9)}80%,100%{opacity:1;filter:brightness(1.18)}}
+@media(max-width:650px){.pt-bulb-socket{transform:scale(.85) rotate(var(--tilt));transform-origin:50% 0}}
+@media(prefers-reduced-motion:reduce){.pt-glass-bulb{animation:none!important}}
 </style>
 </head>
 
@@ -538,7 +550,7 @@ header.winter-header .brand-copy small{color:#e2f2fc}
   </div>
 </section>
 
-<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>🔊 Snow crunch sounds</strong><small>Optional soft crunches during snowman visits. Sound requires a click in each browser.</small></span><input type="checkbox" data-pref="festive_sound" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
+<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>🔊 Snow crunch sounds</strong><small>Optional soft crunches during snowman visits. Sound requires a click in each browser.</small></span><input type="checkbox" data-pref="festive_sound" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Realistic coloured glass bulbs on a curved cable.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
 <section id="admin" hidden>
 
   <h2>Add New Vehicle</h2>
@@ -749,11 +761,26 @@ document.addEventListener('pointerdown',unlockFestiveAudio,{passive:true});
 document.addEventListener('keydown',unlockFestiveAudio);
 function snowCrunch(){
  if(!currentPrefs.festive_sound||!festiveAudio||festiveAudio.state!=='running'||document.hidden)return;
- const ctx=festiveAudio;
- const dur=.19,buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*dur),ctx.sampleRate),samples=buffer.getChannelData(0);
- let last=0;
- for(let i=0;i<samples.length;i++){last=.55*last+.45*(Math.random()*2-1);const t=i/samples.length;samples[i]=last*Math.pow(1-t,2)*(.55+.45*Math.sin(i*.12)**2);}
- const src=ctx.createBufferSource();src.buffer=buffer;const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=1150;filter.Q.value=.65;const gain=ctx.createGain();gain.gain.value=.10;src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start();
+ try{
+ const ctx=festiveAudio,rate=ctx.sampleRate,dur=.38+Math.random()*.12;
+ const buffer=ctx.createBuffer(1,Math.floor(rate*dur),rate),samples=buffer.getChannelData(0);
+ let slow=0,mid=0,prev=0,grain=0;
+ for(let i=0;i<samples.length;i++){
+  const t=i/rate,u=t/dur,white=Math.random()*2-1;
+  slow+=.055*(white-slow);mid+=.32*(white-mid);
+  const high=white-prev;prev=white;
+  if(Math.random()<.026)grain=.4+Math.random()*.6;
+  grain*=.88;
+  const pressure=Math.sin(Math.PI*Math.min(1,u*1.1))**1.6;
+  const crush=(.42*Math.exp(-((u-.22)**2)/.015)+.38*Math.exp(-((u-.51)**2)/.022)+.16*Math.exp(-((u-.76)**2)/.012));
+  samples[i]=(slow*.72*pressure+(mid-slow)*.85*crush+high*grain*.15*crush)*Math.min(1,t/.015)*Math.min(1,(dur-t)/.045);
+ }
+ const src=ctx.createBufferSource();src.buffer=buffer;src.playbackRate.value=.9+Math.random()*.2;
+ const low=ctx.createBiquadFilter();low.type='highpass';low.frequency.value=115;
+ const high=ctx.createBiquadFilter();high.type='lowpass';high.frequency.value=4200;high.Q.value=.5;
+ const gain=ctx.createGain();gain.gain.value=.23;
+ src.connect(low);low.connect(high);high.connect(gain);gain.connect(ctx.destination);src.start();
+ }catch(e){}
 }
 function clearSnowman(){
  clearTimeout(snowmanTimer);snowmanTimer=null;clearTimeout(snowmanEnd);snowmanEnd=null;crunchTimers.forEach(clearTimeout);crunchTimers=[];
@@ -771,7 +798,7 @@ function showSnowman(preview=false){
  const n=el('div','',root);n.className='festive-snowman';
  n.innerHTML='<svg viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="109" rx="38" ry="5" fill="#b9d7e8" opacity=".6"/><g class="snowman-wobble"><circle cx="50" cy="79" r="29" fill="#f8fdff" stroke="#aac8d9" stroke-width="1.5"/><circle cx="50" cy="47" r="22" fill="#fff" stroke="#aac8d9" stroke-width="1.5"/><path d="M30 55q20 12 40 0l-2 10q-18 7-35-1z" fill="#ce303d"/><path d="M61 62l9 24 9-3-10-24" fill="#ce303d"/><path d="M33 27l4-20h28l4 20z" fill="#26313c"/><rect x="29" y="24" width="44" height="7" rx="3" fill="#26313c"/><path d="M36 20h30v5H36z" fill="#d84148"/><circle cx="43" cy="42" r="2.6" fill="#243447"/><circle cx="57" cy="42" r="2.6" fill="#243447"/><path d="M49 47l19 3-19 5z" fill="#f08b29"/><path d="M42 55q7 6 14 0" stroke="#334155" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="50" cy="74" r="3" fill="#26313c"/><circle cx="50" cy="86" r="3" fill="#26313c"/><path d="M25 72L10 58m5 5-5-12M75 72l15-14m-5 5 5-12" stroke="#8e6044" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>';
  for(let i=0;i<7;i++){const p=el('i','',root);p.className='snow-puff';p.style.setProperty('--i',i);}
- for(let i=0;i<6;i++)crunchTimers.push(setTimeout(snowCrunch,700+i*450));
+ for(let i=0;i<10;i++)crunchTimers.push(setTimeout(snowCrunch,650+i*690+Math.random()*100));
  snowmanEnd=setTimeout(()=>{root.remove();snowmanEnd=null;crunchTimers=[];scheduleSnowman();},8500);
 }
 function setSnowmanShow(on){if(!on)clearSnowman();else scheduleSnowman(5000);}
@@ -799,7 +826,18 @@ function applyPreferences(p){
  applySnow(currentPrefs.snow_enabled);
  applyWinterHeader(currentPrefs.winter_header);
  setSnowmanShow(currentPrefs.snowmen_enabled);
- document.getElementById('festiveLights')?.remove();
+ toggleDecoration('festiveLights',currentPrefs.christmas_lights,root=>{
+ const strand=el('div','',root);strand.className='pt-festive-strand';
+ const count=Math.max(7,Math.min(48,Math.round(window.innerWidth/46)));
+ const ns='http://www.w3.org/2000/svg',wire=document.createElementNS(ns,'svg');wire.setAttribute('viewBox','0 0 '+count*100+' 28');wire.setAttribute('preserveAspectRatio','none');wire.classList.add('pt-light-wire');
+ const path=document.createElementNS(ns,'path');let d='M0 2';for(let i=0;i<count;i++)d+=' Q'+(i*100+50)+' 23 '+((i+1)*100)+' 2';path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#293d34');path.setAttribute('stroke-width','3');path.setAttribute('vector-effect','non-scaling-stroke');wire.append(path);strand.append(wire);
+ const bulbs=el('div','',strand);bulbs.className='pt-festive-bulbs';
+ const colors=[['#ef7165','#a72d31'],['#ffd88a','#b98538'],['#79d9ae','#267857'],['#93c9fa','#3e74b7']];
+ for(let i=0;i<count;i++){
+ const socket=el('span','',bulbs);socket.className='pt-bulb-socket';socket.style.setProperty('--tilt',([-7,5,-3,8][i%4])+'deg');
+ const bulb=el('span','',socket);bulb.className='pt-glass-bulb';const c=colors[i%4];bulb.style.setProperty('--glow',c[0]);bulb.style.setProperty('--glass',c[1]);bulb.style.setProperty('--phase',(-i*.71)+'s');
+ }
+ });
  let banner=document.getElementById('festiveGreeting');
  if(currentPrefs.festive_banner&&!banner){banner=document.createElement('div');banner.id='festiveGreeting';banner.textContent='🎄 Merry Christmas from PrepTrack! 🎄';$('dashboard').prepend(banner);}
  if(!currentPrefs.festive_banner)banner?.remove();
