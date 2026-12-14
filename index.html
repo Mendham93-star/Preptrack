@@ -6,215 +6,789 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PrepTrack</title>
 <style>
-* { box-sizing: border-box; }
-body { margin: 0; background: #f1f5f9; font-family: Arial, sans-serif; color: #172b42; }
-header { background: #142b45; color: white; padding: 24px; font-size: 26px; font-weight: bold; }
-main { max-width: 1200px; margin: auto; padding: 20px; }
-section, article { background: white; padding: 20px; margin-bottom: 16px; border-radius: 12px; }
-input, select, button { padding: 12px; margin: 5px; border: 1px solid #ccd5df; border-radius: 6px; font-size: 15px; max-width: 100%; }
-button { background: #1764ae; color: white; cursor: pointer; }
-progress { width: 100%; accent-color: #16845b; }
-.task { border-top: 1px solid #ddd; padding: 12px 0; }
-#message { color: #b42318; }
-[hidden] { display: none !important; }
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f1f5f9;
+  font: 15px Arial, sans-serif;
+  color: #172b42;
+}
+header {
+  background: #142b45;
+  color: white;
+  padding: 24px;
+  font-size: 26px;
+  font-weight: bold;
+}
+main {
+  max-width: 1300px;
+  margin: auto;
+  padding: 20px;
+}
+section, article {
+  background: white;
+  padding: 20px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+}
+input, select, button, textarea {
+  padding: 10px;
+  border: 1px solid #ccd5df;
+  border-radius: 6px;
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+button {
+  background: #1764ae;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: .5;
+}
+form, .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+progress {
+  width: 100%;
+  accent-color: #16845b;
+}
+.task {
+  display: grid;
+  grid-template-columns: 110px 125px minmax(150px,1fr) minmax(160px,2fr) 70px;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid #ddd;
+  padding: 12px 0;
+}
+.date {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.damage {
+  padding: 12px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+}
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.photos img {
+  width: 110px;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+#message {
+  white-space: pre-wrap;
+  color: #b42318;
+}
+[hidden] {
+  display: none !important;
+}
+@media(max-width:700px) {
+  main {
+    padding: 10px;
+  }
+  .task {
+    grid-template-columns: 1fr 1fr;
+  }
+  .task .date, .task .notes {
+    grid-column: 1/-1;
+  }
+  .task button {
+    grid-column: 2;
+  }
+  .task .empty {
+    display: none;
+  }
+}
 </style>
 </head>
 <body>
+
 <header>PrepTrack | Vehicle Preparation</header>
+
 <main>
+
 <p id="message" role="alert"></p>
+
 <section id="login">
-<h2>Staff Login</h2>
-<form id="loginForm">
-<input id="email" type="email" placeholder="Email address" required>
-<input id="password" type="password" placeholder="Password" required>
-<button>Sign In</button>
-</form>
+  <h2>Staff Login</h2>
+  <form id="loginForm">
+    <input id="email" type="email" placeholder="Email address" required>
+    <input id="password" type="password" placeholder="Password" required>
+    <button>Sign In</button>
+  </form>
 </section>
+
 <div id="dashboard" hidden>
+
 <section>
-<h2>Vehicle Dashboard</h2>
-<p id="welcome"></p>
-<button id="logout">Sign Out</button>
-<button id="refresh">Refresh</button>
-<input id="search" placeholder="Search vehicles">
+  <h2>Vehicle Dashboard</h2>
+  <p id="welcome"></p>
+  <div class="toolbar">
+    <button id="logout">Sign Out</button>
+    <button id="refresh">Refresh</button>
+    <input id="search" placeholder="Search vehicles">
+  </div>
 </section>
+
 <section id="admin" hidden>
-<h2>Add New Vehicle</h2>
-<form id="vehicleForm">
-<input name="registration" placeholder="Registration" required>
-<input name="make" placeholder="Make" required>
-<input name="model" placeholder="Model" required>
-<input name="stock_number" placeholder="Stock Number">
-<input name="notes" placeholder="Notes">
-<button>Add Vehicle</button>
-</form>
+  <h2>Add New Vehicle</h2>
+  <form id="vehicleForm">
+    <input name="registration" placeholder="Registration" required>
+    <input name="make" placeholder="Make" required>
+    <input name="model" placeholder="Model" required>
+    <input name="stock_number" placeholder="Stock Number">
+    <input name="notes" placeholder="Notes">
+    <button>Add Vehicle</button>
+  </form>
 </section>
+
 <div id="vehicles"></div>
+
 </div>
 </main>
+
 <script type="module">
+
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
 const db = createClient(
   'https://xckglhggkbhdcwkcqysy.supabase.co',
   'sb_publishable_rFCs4W9XQ5iWKfQnjoRReA_yK72VO91'
 );
+
 const $ = id => document.getElementById(id);
-const stages = ['Mechanical', 'MOT', 'Bodywork', 'Valeting', 'Photography'];
-let vehicles = [], tasks = [], staff = [], currentStaff;
-function check(result) {
-  if (result.error) throw result.error;
-  return result.data;
+
+const stages = [
+  'Mechanical',
+  'MOT',
+  'Service',
+  'Bodywork',
+  'Valeting',
+  'Photos Taken'
+];
+
+const bucket = db.storage.from('damage-photos');
+
+let vehicles = [];
+let tasks = [];
+let staff = [];
+let currentStaff;
+
+function check(r) {
+  if (r.error) throw r.error;
+  return r.data;
 }
-function report(error) {
-  $('message').textContent = error.message || String(error);
+
+function report(e) {
+  $('message').textContent = e.message || String(e);
 }
-function element(tag, text, parent) {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  parent.appendChild(node);
-  return node;
+
+function el(tag, text, parent) {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  parent.append(n);
+  return n;
 }
-function action(text, parent, handler) {
-  const button = element('button', text, parent);
-  button.onclick = () => Promise.resolve().then(handler).catch(report);
-  return button;
+
+function action(text, parent, fn) {
+  const b = el('button', text, parent);
+  b.type = 'button';
+
+  b.onclick = async () => {
+    b.disabled = true;
+    $('message').textContent = '';
+
+    try {
+      await fn();
+    } catch (e) {
+      report(e);
+    } finally {
+      b.disabled = false;
+    }
+  };
+
+  return b;
 }
-async function loadDashboard() {
-  $('message').textContent = '';
-  const user = check(await db.auth.getUser()).user;
+
+function today() {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(new Date()).split('/').reverse().join('-');
+}
+
+function fmt(d) {
+  return d ? d.split('-').reverse().join('/') : 'Not recorded';
+}
+
+function name(t) {
+  const n = String(t.task || '').trim();
+
+  return n.toLowerCase() === 'photography'
+    ? 'Photos Taken'
+    : stages.find(s => s.toLowerCase() === n.toLowerCase()) || n;
+}
+
+async function load() {
+  const u = check(await db.auth.getUser()).user;
+
   staff = check(await db.from('staff').select('*'));
-  currentStaff = staff.find(s => s.id === user.id);
-  if (!currentStaff) throw new Error('No staff profile linked to this account.');
+
+  currentStaff = staff.find(s => s.id === u.id);
+
+  if (!currentStaff) {
+    throw Error('No staff profile linked to this account.');
+  }
+
   vehicles = check(await db.from('vehicles').select('*'));
   tasks = check(await db.from('prep_tasks').select('*'));
+
   $('login').hidden = true;
   $('dashboard').hidden = false;
   $('admin').hidden = currentStaff.role !== 'admin';
-  $('welcome').textContent = 'Welcome, ' + currentStaff.name + ' (' + currentStaff.role + ')';
-  renderVehicles();
+
+  $('welcome').textContent =
+    'Welcome, ' + currentStaff.name + ' (' + currentStaff.role + ')';
+
+  render();
 }
-function renderMot(vehicle, card) {
-  const date = vehicle.mot_expiry_date;
-  const mot = element('span', 'MOT expiry: ' + (date ? date.split('-').reverse().join('/') : 'Not recorded'), card);
-  mot.style.fontWeight = 'bold';
-  mot.style.marginLeft = '12px';
-  if (date) {
-    const today = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit'
-    }).format(new Date()).split('/').reverse().join('-');
-    const days = (Date.parse(date) - Date.parse(today)) / 86400000;
+
+async function missing(id) {
+  const existing = check(
+    await db.from('prep_tasks')
+      .select('*')
+      .eq('vehicle_id', id)
+  );
+
+  const absent = stages.filter(
+    s => !existing.some(t => name(t) === s)
+  );
+
+  if (absent.length) {
+    check(
+      await db.from('prep_tasks').insert(
+        absent.map(task => ({
+          vehicle_id: id,
+          task,
+          status: 'Pending'
+        }))
+      )
+    );
+  }
+}
+
+function dateControl(v, n, row) {
+  const box = el('div', '', row);
+  box.className = 'date';
+
+  if (n !== 'MOT' && n !== 'Service') {
+    box.className = 'empty';
+    return null;
+  }
+
+  const mot = n === 'MOT';
+
+  const key = mot
+    ? 'mot_expiry_date'
+    : 'last_service_date';
+
+  const d = v[key];
+
+  const label = el(
+    'strong',
+    (mot ? 'MOT expiry: ' : 'Last service: ') + fmt(d),
+    box
+  );
+
+  if (mot && d) {
+    const days =
+      (Date.parse(d) - Date.parse(today())) / 86400000;
+
+    label.style.color =
+      days < 0 ? '#b42318' :
+      days <= 30 ? '#a16207' :
+      '#16845b';
+
     if (days < 0) {
-      mot.style.color = '#b42318';
-      mot.textContent += ' — EXPIRED';
+      label.textContent += ' — EXPIRED';
     } else if (days <= 30) {
-      mot.style.color = '#a16207';
-      mot.textContent += ' — ' + (days === 0 ? 'DUE TODAY' : 'DUE SOON (' + days + ' days)');
-    } else {
-      mot.style.color = '#16845b';
+      label.textContent += ' — ' + days + ' days remaining';
     }
-    mot.textContent += vehicle.mot_date_source === 'manual' ? ' (Manual)' :
-      vehicle.mot_date_source === 'dvsa' ? ' (DVSA)' : ' (Source unverified)';
   }
-  if (currentStaff.role === 'admin') {
-    const input = element('input', '', card);
-    input.type = 'date';
-    input.value = date || '';
-    input.setAttribute('aria-label', 'Edit MOT expiry date for ' + vehicle.registration);
-    action('Save MOT Date', card, async () => {
-      if ((input.value || null) === (date || null)) return;
-      check(await db.from('vehicles').update({
-        mot_expiry_date: input.value || null,
-        mot_date_source: input.value ? 'manual' : null
-      }).eq('id', vehicle.id).select().single());
-      await loadDashboard();
-    });
+
+  if (currentStaff.role !== 'admin') {
+    return null;
   }
+
+  const input = el('input', '', box);
+
+  input.type = 'date';
+  input.value = d || '';
+
+  input.setAttribute(
+    'aria-label',
+    mot ? 'MOT expiry date' : 'Last service date'
+  );
+
+  if (!mot) {
+    input.max = today();
+  }
+
+  return { input, key, mot };
 }
-function renderVehicles() {
-  const root = $('vehicles');
+
+async function showPhotos(v, root) {
+
   root.replaceChildren();
-  const query = $('search').value.toLowerCase();
-  const filtered = vehicles.filter(v =>
-    [v.registration, v.make, v.model, v.stock_number].join(' ').toLowerCase().includes(query));
-  for (const vehicle of filtered) {
-    const card = element('article', '', root);
-    element('h2', [vehicle.registration, vehicle.make, vehicle.model].join(' '), card);
-    element('p', 'Stock number: ' + (vehicle.stock_number || '—'), card);
-    element('p', vehicle.notes || '', card);
-    const vehicleTasks = tasks.filter(t => t.vehicle_id === vehicle.id);
-    const completed = vehicleTasks.filter(t => t.status === 'Completed').length;
-    element('p', completed + ' of ' + vehicleTasks.length + ' tasks completed', card);
-    const progress = element('progress', '', card);
-    progress.max = vehicleTasks.length || 1;
-    progress.value = completed;
-    for (const task of vehicleTasks) {
-      const row = element('div', '', card);
-      row.className = 'task';
-      element('strong', task.task || task.tasks || '', row);
-      const status = element('select', '', row);
-      for (const value of ['Pending', 'in Progress', 'Completed']) {
-        element('option', value === 'in Progress' ? 'In Progress' : value, status).value = value;
+
+  const files = check(
+    await bucket.list(String(v.id), {
+      limit: 100,
+      sortBy: {
+        column: 'created_at',
+        order: 'desc'
       }
-      status.value = task.status;
-      const assigned = element('select', '', row);
-      element('option', 'Unassigned', assigned).value = '';
-      for (const person of staff) element('option', person.name, assigned).value = person.id;
-      assigned.value = task.assigned_to || '';
-      assigned.style.display = 'none';
-      const notes = element('input', '', row);
-      notes.placeholder = 'Preparation notes';
-      notes.value = task.notes || '';
-      action('Save', row, async () => {
-        check(await db.from('prep_tasks').update({
-          status: status.value,
-          assigned_to: assigned.value || null,
-          notes: notes.value
-        }).eq('id', task.id).select().single());
-        await loadDashboard();
-      });
-      if (String(task.task || task.tasks || '').trim().toUpperCase() === 'MOT') {
-        renderMot(vehicle, row);
-      }
+    })
+  );
+
+  for (const f of files) {
+
+    if (!f.id) continue;
+
+    const path = v.id + '/' + f.name;
+
+    const signed = check(
+      await bucket.createSignedUrl(path, 3600)
+    );
+
+    const tile = el('div', '', root);
+
+    const a = el('a', '', tile);
+
+    a.href = signed.signedUrl;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+
+    const img = el('img', '', a);
+
+    img.src = signed.signedUrl;
+    img.alt = 'Vehicle damage photo';
+    img.loading = 'lazy';
+
+    // ADMIN PHOTO DELETION
+
+    if (currentStaff.role === 'admin') {
+
+      const del = action(
+        'Delete photo',
+        tile,
+        async () => {
+
+          if (!confirm(
+            'Permanently delete this damage photo?'
+          )) {
+            return;
+          }
+
+          check(await bucket.remove([path]));
+
+          await showPhotos(v, root);
+
+        }
+      );
+
+      del.style.display = 'block';
+      del.style.background = '#b42318';
+      del.style.fontSize = '12px';
+
     }
-    if (currentStaff.role === 'admin' && vehicleTasks.length === 0) {
-      action('Create Preparation Checklist', card, async () => {
-        check(await db.from('prep_tasks').insert(stages.map(task => ({
-          vehicle_id: vehicle.id, task: task, status: 'Pending'
-        }))));
-        await loadDashboard();
+  }
+
+  if (!root.children.length) {
+    el('span', 'No damage photos yet.', root);
+  }
+}
+
+function damage(v, card) {
+
+  const box = el('div', '', card);
+  box.className = 'damage';
+
+  el('strong', 'Damaged area / Damage photos', box);
+
+  el(
+    'span',
+    'Describe the damaged area in the Bodywork preparation notes above.',
+    box
+  );
+
+  const photos = el('div', '', box);
+  photos.className = 'photos';
+
+  showPhotos(v, photos).catch(e => {
+    photos.textContent = 'Unable to load photos: ' + e.message;
+  });
+
+  const controls = el('div', '', box);
+  controls.className = 'toolbar';
+
+  const camera = el('input', '', controls);
+
+  camera.type = 'file';
+  camera.accept = 'image/jpeg,image/png,image/webp';
+  camera.setAttribute('capture', 'environment');
+  camera.hidden = true;
+
+  const picker = el('input', '', controls);
+
+  picker.type = 'file';
+  picker.accept = camera.accept;
+  picker.multiple = true;
+  picker.hidden = true;
+
+  action('Take photo', controls, () => camera.click());
+
+  action('Choose photos', controls, () => picker.click());
+
+  const upload = async input => {
+
+    try {
+
+      for (const f of input.files) {
+
+        const ext = {
+          'image/jpeg': 'jpg',
+          'image/png': 'png',
+          'image/webp': 'webp'
+        }[f.type];
+
+        if (!ext || f.size > 10485760) {
+          throw Error(
+            'Choose JPEG, PNG or WebP photos up to 10 MB each.'
+          );
+        }
+
+        check(
+          await bucket.upload(
+            v.id + '/' + crypto.randomUUID() + '.' + ext,
+            f,
+            {
+              contentType: f.type,
+              upsert: false
+            }
+          )
+        );
+      }
+
+    } catch (e) {
+
+      report(e);
+
+    } finally {
+
+      input.value = '';
+
+      try {
+        await showPhotos(v, photos);
+      } catch (e) {
+        report(e);
+      }
+
+    }
+  };
+
+  camera.onchange = () => upload(camera);
+  picker.onchange = () => upload(picker);
+
+}
+
+function render() {
+
+  const root = $('vehicles');
+
+  root.replaceChildren();
+
+  const q = $('search').value.toLowerCase();
+
+  const filtered = vehicles.filter(v =>
+    [
+      v.registration,
+      v.make,
+      v.model,
+      v.stock_number
+    ].join(' ').toLowerCase().includes(q)
+  );
+
+  for (const v of filtered) {
+
+    const card = el('article', '', root);
+
+    el(
+      'h2',
+      [v.registration, v.make, v.model].join(' '),
+      card
+    );
+
+    el(
+      'p',
+      'Stock number: ' + (v.stock_number || '—'),
+      card
+    );
+
+    el('p', v.notes || '', card);
+
+    const vt = tasks.filter(t => t.vehicle_id === v.id);
+
+    const count = stages.filter(s =>
+      vt.some(t => name(t) === s && t.status === 'Completed')
+    ).length;
+
+    el('p', count + ' of 6 tasks completed', card);
+
+    const bar = el('progress', '', card);
+
+    bar.max = 6;
+    bar.value = count;
+
+    const order = t => {
+      const i = stages.indexOf(name(t));
+      return i < 0 ? 99 : i;
+    };
+
+    for (const t of vt.sort((a,b) => order(a) - order(b))) {
+
+      const n = name(t);
+
+      const row = el('div', '', card);
+
+      row.className = 'task';
+
+      el('strong', n, row);
+
+      const status = el('select', '', row);
+
+      for (const s of ['Pending', 'in Progress', 'Completed']) {
+
+        el(
+          'option',
+          s === 'in Progress' ? 'In Progress' : s,
+          status
+        ).value = s;
+
+      }
+
+      status.value = t.status;
+
+      const date = dateControl(v, n, row);
+
+      const notes = el('input', '', row);
+
+      notes.className = 'notes';
+
+      notes.placeholder = n === 'Bodywork'
+        ? 'Damaged area / preparation notes'
+        : 'Preparation notes';
+
+      notes.value = t.notes || '';
+
+      action('Save', row, async () => {
+
+        if (
+          date &&
+          date.input.value &&
+          !date.mot &&
+          date.input.value > today()
+        ) {
+          throw Error('Last service date cannot be in the future.');
+        }
+
+        check(
+          await db.from('prep_tasks')
+            .update({
+              status: status.value,
+              notes: notes.value
+            })
+            .eq('id', t.id)
+            .select()
+            .single()
+        );
+
+        if (
+          date &&
+          (date.input.value || null) !== (v[date.key] || null)
+        ) {
+
+          const patch = {
+            [date.key]: date.input.value || null
+          };
+
+          if (date.mot) {
+            patch.mot_date_source =
+              date.input.value ? 'manual' : null;
+          }
+
+          try {
+
+            check(
+              await db.from('vehicles')
+                .update(patch)
+                .eq('id', v.id)
+                .select()
+                .single()
+            );
+
+          } catch (e) {
+
+            throw Error(
+              'Status and notes saved, but date was not saved: ' +
+              e.message
+            );
+
+          }
+        }
+
+        await load();
+
       });
+
+      if (n === 'Bodywork') {
+        damage(v, card);
+      }
+
+    }
+
+    if (
+      currentStaff.role === 'admin' &&
+      stages.some(s => !vt.some(t => name(t) === s))
+    ) {
+
+      action(
+        'Create missing preparation stages',
+        card,
+        async () => {
+          await missing(v.id);
+          await load();
+        }
+      );
+
     }
   }
 }
-$('loginForm').onsubmit = async event => {
-  event.preventDefault();
+
+$('loginForm').onsubmit = async e => {
+
+  e.preventDefault();
+
   try {
-    check(await db.auth.signInWithPassword({email: $('email').value, password: $('password').value}));
+
+    check(
+      await db.auth.signInWithPassword({
+        email: $('email').value,
+        password: $('password').value
+      })
+    );
+
     $('password').value = '';
-    await loadDashboard();
-  } catch (error) { report(error); }
+
+    await load();
+
+  } catch (e) {
+
+    report(e);
+
+  }
 };
-$('vehicleForm').onsubmit = async event => {
-  event.preventDefault();
+
+$('vehicleForm').onsubmit = async e => {
+
+  e.preventDefault();
+
+  const b = e.target.querySelector('button');
+
+  b.disabled = true;
+
   try {
-    const data = Object.fromEntries(new FormData(event.target));
-    check(await db.from('vehicles').insert(data));
-    event.target.reset();
-    await loadDashboard();
-  } catch (error) { report(error); }
+
+    const v = check(
+      await db.from('vehicles')
+        .insert(Object.fromEntries(new FormData(e.target)))
+        .select()
+        .single()
+    );
+
+    e.target.reset();
+
+    try {
+
+      await missing(v.id);
+
+    } catch (err) {
+
+      await load();
+
+      throw Error(
+        'Vehicle added; use Create missing preparation stages: ' +
+        err.message
+      );
+
+    }
+
+    await load();
+
+  } catch (err) {
+
+    report(err);
+
+  } finally {
+
+    b.disabled = false;
+
+  }
 };
-$('search').oninput = renderVehicles;
-$('refresh').onclick = () => loadDashboard().catch(report);
+
+$('search').oninput = render;
+
+$('refresh').onclick = () => load().catch(report);
+
 $('logout').onclick = async () => {
+
   try {
+
     check(await db.auth.signOut());
+
     location.reload();
-  } catch (error) { report(error); }
+
+  } catch (e) {
+
+    report(e);
+
+  }
 };
-db.auth.getSession().then(result => {
-  if (check(result).session) loadDashboard().catch(report);
+
+db.auth.getSession().then(r => {
+
+  if (check(r).session) {
+    return load();
+  }
+
 }).catch(report);
+
 </script>
 </body>
 </html>
