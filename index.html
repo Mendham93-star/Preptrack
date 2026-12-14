@@ -185,6 +185,41 @@ progress {
   .vehicle-title { font-size: 14px; }
   .vehicle-details { padding: 0 12px 12px; }
 }
+
+/* Road-to-sale workspace */
+body{background:#eaf0f4}
+header{background:white;color:#173c79;border-bottom:3px solid #173c79;padding:18px 24px;font-size:24px}
+main{max-width:1800px}
+#dashboard > section:first-child{padding:16px 20px;border:1px solid #dbe3eb}
+#workspaceNav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#workspaceNav button{background:#e7edf6;color:#173c79;font-weight:bold}
+#workspaceNav button[aria-pressed="true"]{background:#173c79;color:white}
+#roadBoard{overflow-x:auto;padding-bottom:10px}
+.road-track{min-width:1140px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;position:relative;margin:22px 0 10px;background:#30363c;border-radius:22px;padding:7px 0}
+.road-track:before{content:"";position:absolute;left:16px;right:16px;top:50%;border-top:2px dashed white}
+.road-marker{position:relative;z-index:1;justify-self:center;border:3px solid #30363c;background:white;color:#173c79;font-weight:bold;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.road-lanes{min-width:1140px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:start}
+.road-lane{background:#dfe6ee;border-radius:12px;padding:10px;min-height:230px}
+.road-lane:last-child{background:#d8ece1}
+.road-lane h3{margin:2px 0 4px;font-size:16px;color:#172b42}
+.road-lane small{display:block;color:#526477;min-height:32px}
+.road-car{display:block;width:100%;text-align:left;background:white;color:#172b42;border:1px solid #d4dde6;border-left:4px solid #173c79;border-radius:9px;margin-top:8px;padding:10px;box-shadow:0 2px 5px #172b420b}
+.road-car:hover{background:#f8fafc}
+.road-car:focus-visible{outline:3px solid #1764ae}
+.road-car-art{display:grid;place-items:center;height:65px;background:#eef2f6;border-radius:6px;margin-bottom:9px}
+.road-car-art svg{width:80px;height:40px}
+.road-plate{display:inline-block;background:#f9cf38;color:#171717;border:1px solid #333;border-radius:4px;font:bold 15px Arial;padding:4px 6px;letter-spacing:.7px}
+.road-model{display:block;font-weight:bold;margin:8px 0}
+.road-tags{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.road-tag{font-size:10px;border:1px solid #dbe3eb;border-radius:4px;padding:3px 5px}
+.road-tag.done{color:#17623e;background:#e9f5ed}
+.road-tag.pending{color:#805b13;background:#fff6dd}
+.road-empty{color:#64748b;text-align:center;border:1px dashed #b9c5d2;border-radius:6px;padding:14px 3px;font-size:12px}
+.road-stats{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.road-stat{background:white;border:1px solid #dbe3eb;border-radius:8px;padding:12px 18px;min-width:125px}
+.road-stat strong{display:block;font-size:24px;color:#173c79}
+.road-stat span{font-size:12px;color:#526477}
+@media(max-width:600px){header{padding:14px;font-size:20px}.road-stat{min-width:92px;padding:9px}.road-track,.road-lanes{min-width:1100px}}
 </style>
 </head>
 
@@ -251,7 +286,13 @@ progress {
   </form>
 </section>
 
-<div id="vehicles"></div>
+<nav id="workspaceNav" aria-label="Dashboard view">
+<button id="roadView" type="button" aria-pressed="true">Road to sale</button>
+<button id="listView" type="button" aria-pressed="false">Vehicle records</button>
+</nav>
+<div id="roadStats" class="road-stats"></div>
+<div id="roadBoard"></div>
+<div id="vehicles" hidden></div>
 
 </div>
 
@@ -783,6 +824,69 @@ function damage(v, card) {
   );
 }
 
+// ROAD VIEW: derived from existing saved task statuses, no database changes.
+let workspaceView = 'road';
+function vehicleTasks(v) { return tasks.filter(t => t.vehicle_id === v.id); }
+function done(vt, stage) { return vt.some(t => name(t) === stage && t.status === 'Completed'); }
+function roadStage(vt) {
+  if (stages.every(s => done(vt,s))) return 5;
+  if (!vt.some(t => t.status === 'Completed' || String(t.status).toLowerCase() === 'in progress')) return 0;
+  if (!done(vt,'MOT') || !done(vt,'Service')) return 1;
+  if (!done(vt,'Bodywork')) return 2;
+  if (!done(vt,'Valeting')) return 3;
+  return 4;
+}
+function setWorkspace(view) {
+  workspaceView = view;
+  $('roadBoard').hidden = view !== 'road';
+  $('vehicles').hidden = view !== 'list';
+  $('roadView').setAttribute('aria-pressed',String(view === 'road'));
+  $('listView').setAttribute('aria-pressed',String(view === 'list'));
+}
+$('roadView').onclick = () => { setWorkspace('road'); renderRoad(); };
+$('listView').onclick = () => setWorkspace('list');
+function renderRoad() {
+  const board = $('roadBoard');
+  board.replaceChildren();
+  const stats = $('roadStats');
+  stats.replaceChildren();
+  const ready = vehicles.filter(v => roadStage(vehicleTasks(v)) === 5).length;
+  const alerts = vehicles.filter(v => (v.mot_expiry_date && v.mot_expiry_date <= addMonths(today(),1)) || (v.last_service_date && today() > addMonths(v.last_service_date,7))).length;
+  for (const [label,num] of [['In preparation',vehicles.length-ready],['MOT / service alerts',alerts],['Ready for sale',ready]]) {
+    const tile = el('div','',stats); tile.className='road-stat'; el('strong',String(num),tile); el('span',label,tile);
+  }
+  const track = el('div','',board); track.className='road-track';
+  for(let i=0;i<6;i++) { const m=el('span',i===5?'✓':String(i+1),track);m.className='road-marker'; }
+  const lanes=el('div','',board);lanes.className='road-lanes';
+  const q=$('search').value.trim().toLowerCase();
+  const filtered=vehicles.filter(v=>[v.registration,v.make,v.model,v.stock_number].join(' ').toLowerCase().includes(q));
+  const titles=['Booked in','MOT & Service','Bodywork','Valeting','Photos Taken','Ready for sale'];
+  const descriptions=['Waiting for work to start','Mechanical preparation','Repairs and paintwork','Cleaning and finishing','Photography','All five tasks completed'];
+  titles.forEach((title,i)=>{
+    const lane=el('div','',lanes);lane.className='road-lane';
+    const cars=filtered.filter(v=>roadStage(vehicleTasks(v))===i);
+    el('h3',title+' · '+cars.length,lane);el('small',descriptions[i],lane);
+    if(!cars.length){el('div','No cars here',lane).className='road-empty';return;}
+    for(const v of cars){
+      const vt=vehicleTasks(v);
+      const b=el('button','',lane);b.type='button';b.className='road-car';
+      const art=el('span','',b);art.className='road-car-art';
+      art.innerHTML='<svg viewBox="0 0 100 45" aria-hidden="true"><path d="M8 29L15 16L33 13L43 4H70L84 16L94 22V34H8Z" fill="#59799c"/><path d="M39 13L46 7H68L76 14Z" fill="#dbeafe"/><circle cx="25" cy="33" r="8" fill="#27384b"/><circle cx="78" cy="33" r="8" fill="#27384b"/></svg>';
+      el('span',v.registration||'No registration',b).className='road-plate';
+      el('span',[v.make,v.model].filter(Boolean).join(' '),b).className='road-model';
+      const tags=el('span','',b);tags.className='road-tags';
+      for(const stage of stages){const tag=el('span',(done(vt,stage)?'✓ ':'· ')+stage,tags);tag.className='road-tag '+(done(vt,stage)?'done':'pending');}
+      el('span',stages.filter(s=>done(vt,s)).length*20+'% ready',b);
+      b.onclick=()=>{
+        expandedVehicles.add(v.id);
+        setWorkspace('list');
+        const detail=Array.from($('vehicles').querySelectorAll('details')).find(d=>d.dataset.vehicleId===String(v.id));
+        if(detail){detail.open=true;detail.scrollIntoView({block:'start'});detail.querySelector('summary')?.focus();}
+      };
+    }
+  });
+}
+
 // MAIN VEHICLE DASHBOARD
 
 function render() {
@@ -804,6 +908,7 @@ function render() {
     const article = el('article', '', root);
     const details = el('details', '', article);
     details.className = 'vehicle-card';
+    details.dataset.vehicleId = String(v.id);
     details.open = expandedVehicles.has(v.id);
     details.addEventListener('toggle', () => {
       if (!details.isConnected) return;
@@ -933,6 +1038,7 @@ function render() {
 
         Object.assign(t, saved);
         updateProgress();
+        renderRoad();
 
         if (
           date &&
@@ -987,6 +1093,7 @@ function render() {
         }
         if (n === 'Service') serviceStrip(v, row);
         if (n === 'MOT') motStrip(v, row);
+        renderRoad();
       });
 
       if (n === 'Service') serviceStrip(v, row);
@@ -1012,6 +1119,8 @@ function render() {
       );
     }
   }
+  renderRoad();
+  setWorkspace(workspaceView);
 }
 
 // STAFF LOGIN
