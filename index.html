@@ -186,6 +186,7 @@ progress {
   .vehicle-details { padding: 0 12px 12px; }
 }
 #auditRows article{border:1px solid #dbe3eb;padding:12px;margin:8px 0;overflow-wrap:anywhere}#auditRows dl{margin:8px 0}#auditRows dt{font-weight:bold}#auditRows dd{margin:4px 0 10px;white-space:pre-wrap}#auditPanel .toolbar{flex-wrap:wrap}
+.sold-stamp{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-15deg);border:3px solid #b91c1c;color:#b91c1c;background:#fffffff0;border-radius:5px;padding:2px 10px;font:bold 26px Arial;letter-spacing:3px;pointer-events:none;white-space:nowrap}.sold-image{position:relative;overflow:hidden;display:grid;place-items:center}.vehicle-art{width:150px;height:86px;background:#eef2f6;border-radius:8px;margin:10px 0}.vehicle-art svg{width:100px;height:50px}.sold-label{color:#b91c1c;font-weight:bold;margin-left:8px}.sold-action{background:#b91c1c;margin:8px 0}.sold-image img{display:block;width:100%;object-fit:contain}
 </style>
 </head>
 
@@ -604,6 +605,7 @@ async function showPhotos(v, root) {
     img.src = signed.signedUrl;
     img.alt = 'Vehicle damage photo';
     img.loading = 'lazy';
+    if(v.sold){a.classList.add('sold-image');el('span','SOLD',a).className='sold-stamp';}
 
     // ADMIN ONLY PHOTO DELETION
 
@@ -822,6 +824,7 @@ function render() {
     summary.className = 'vehicle-summary';
     const title = el('span', [v.registration, v.make, v.model].join(' '), summary);
     title.className = 'vehicle-title';
+    if(v.sold) el('span','SOLD',title).className='sold-label';
     const overview = el('div', '', summary);
     overview.className = 'vehicle-progress';
     const arrow = el('span', '⌄', summary);
@@ -829,6 +832,18 @@ function render() {
     arrow.setAttribute('aria-hidden', 'true');
     const card = el('div', '', details);
     card.className = 'vehicle-details';
+    const vehicleArt=el('div','',card);vehicleArt.className='vehicle-art sold-image';
+    vehicleArt.innerHTML='<svg viewBox="0 0 100 45" aria-hidden="true"><path d="M8 29L15 16L33 13L43 4H70L84 16L94 22V34H8Z" fill="#59799c"/><path d="M39 13L46 7H68L76 14Z" fill="#dbeafe"/><circle cx="25" cy="33" r="8" fill="#27384b"/><circle cx="78" cy="33" r="8" fill="#27384b"/></svg>';
+    if(v.sold) el('span','SOLD',vehicleArt).className='sold-stamp';
+    if(currentStaff.role==='admin'){
+      const soldButton=action(v.sold?'Undo sold':'Mark as sold',card,async()=>{
+        if(!confirm((v.sold?'Return to unsold stock: ':'Mark as sold: ')+v.registration+'?'))return;
+        const updated=check(await db.from('vehicles').update({sold:!v.sold,sold_at:v.sold?null:new Date().toISOString()}).eq('id',v.id).select().single());
+        Object.assign(v,updated);render();
+      });
+      soldButton.className='sold-action';
+    }
+    if(v.sold_at && v.sold)el('p','Sold on '+new Date(v.sold_at).toLocaleDateString('en-GB',{timeZone:'Europe/London'}),card);
 
     el(
       'p',
@@ -1058,7 +1073,7 @@ $('auditNext').onclick=()=>loadAudit(auditPage+1);
 
 // REVIEWED STOCK IMPORT — no automatic writes from unverified listings
 const stockSample=[
- {make:'Volvo',model:'XC40',year:2025,price:28995,miles:'13k'},
+ {make:'Volvo',model:'XC60',year:2023,price:null,miles:'39,168',registration:'WT73 FBF'},
  {make:'Suzuki',model:'Vitara',year:2023,price:17495,miles:'29k'},
  {make:'Peugeot',model:'2008',year:2020,price:12995,miles:'33k'}
 ];
@@ -1080,8 +1095,8 @@ $('stockOpen').onclick=()=>{
  for(const car of stockSample){
   const item=el('article','',root);
   el('strong',car.year+' '+car.make+' '+car.model,item);
-  el('p','Indexed price £'+car.price.toLocaleString('en-GB')+' · '+car.miles+' miles · registration not provided',item);
-  const reg=el('input','',item);reg.placeholder='Confirm full registration';reg.setAttribute('aria-label','Registration for '+car.make+' '+car.model);
+  el('p',(car.price===null?'Price not confirmed':'Indexed price £'+car.price.toLocaleString('en-GB'))+' · '+car.miles+' miles · '+(car.registration||'registration not provided'),item);
+  const reg=el('input','',item);reg.placeholder='Confirm full registration';reg.value=car.registration||'';reg.setAttribute('aria-label','Registration for '+car.make+' '+car.model);
   action('Import confirmed vehicle',item,async()=>{
    if(!confirm('Confirm this vehicle and full registration are correct?'))return;
    const result=await importConfirmedStock(reg.value,car.make,car.model);await load();$('stockOpen').click();$('stockResult').textContent=result;
