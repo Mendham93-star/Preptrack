@@ -89,6 +89,9 @@ progress {
 <input name="make" placeholder="Make" required>
 <input name="model" placeholder="Model" required>
 <input name="stock_number" placeholder="Stock Number">
+<label for="mot_expiry_date">MOT Expiry Date</label>
+<input type="date" id="mot_expiry_date" name="mot_expiry_date">
+  
 <input name="notes" placeholder="Notes">
 <button>Add Vehicle</button>
 </form>
@@ -200,7 +203,7 @@ function renderVehicles() {
     );
 
     const completed = vehicleTasks.filter(
-      t => t.status === 'complete'
+      t => t.status === 'Completed'
     ).length;
 
     element('p',
@@ -295,7 +298,8 @@ $('vehicleForm').onsubmit = async event => {
     const data = Object.fromEntries(
       new FormData(event.target)
     );
-
+data.mot_expiry_date = data.mot_expiry_date || null;
+data.mot_date_source = data.mot_expiry_date ? 'manual' : null;
     check(await db.from('vehicles').insert(data));
 
     event.target.reset();
