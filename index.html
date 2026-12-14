@@ -650,7 +650,7 @@ async function missing(id) {
       .eq('vehicle_id', id)
   );
 
-  const absent = stages.filter(
+  const absent = [...stages,'MOT'].filter(
     s => !existing.some(t => name(t) === s)
   );
 
@@ -673,12 +673,12 @@ function dateControl(v, n, row) {
   const box = el('div', '', row);
   box.className = 'date';
 
-  if (n !== 'Pre Sales Check' && n !== 'Service Requirements') {
+  if (n !== 'MOT' && n !== 'Service Requirements') {
     box.className = 'empty';
     return null;
   }
 
-  const mot = n === 'Pre Sales Check';
+  const mot = n === 'MOT';
 
   const key = mot
     ? 'mot_expiry_date'
@@ -1345,7 +1345,7 @@ function render() {
     list.className = 'task-list';
     const stageEditors = [];
 
-    for (const stage of stages) {
+    for (const stage of ['On Site','Pre Sales Check','MOT','Service Requirements','Damage Check','Valeting','Advertised with Pictures']) {
       const t = vt.find(
         item => name(item) === stage
       );
@@ -1356,7 +1356,7 @@ function render() {
       const row = el('div', '', list);
       row.className = 'task';
 
-      el('strong', n, row);
+      el('strong', n==='Service Requirements'?'Service':n, row);
 
       const status = el('select', '', row);
 
@@ -1375,7 +1375,7 @@ function render() {
       status.value = t.status;
 
       const date = dateControl(v, n, row);
-      row.classList.toggle('task-with-date',n==='Pre Sales Check'||n==='Service Requirements');
+      row.classList.toggle('task-with-date',n==='MOT'||n==='Service Requirements');
 
       const notes = el('input', '', row);
       notes.className = 'notes';
@@ -1389,7 +1389,7 @@ function render() {
       stageEditors.push({t,n,row,status,notes,date,originalStatus:t.status,originalNotes:t.notes||'',originalDate:date?(v[date.key]||null):null});
 
       if (n === 'Service Requirements') serviceStrip(v, row);
-        if (n === 'Pre Sales Check') motStrip(v, row);
+        if (n === 'MOT') motStrip(v, row);
     }
 
     if(stageEditors.length){
@@ -1423,7 +1423,7 @@ function render() {
           throw e;
         }finally{
           updateProgress();
-          for(const e of stageEditors){if(e.n==='Service Requirements')serviceStrip(v,e.row);if(e.n==='Pre Sales Check')motStrip(v,e.row);}
+          for(const e of stageEditors){if(e.n==='Service Requirements')serviceStrip(v,e.row);if(e.n==='MOT')motStrip(v,e.row);}
           renderRoad();
         }
       });
@@ -1436,7 +1436,7 @@ function render() {
 
     if (
       currentStaff.role === 'admin' &&
-      stages.some(
+      [...stages,'MOT'].some(
         s => !vt.some(t => name(t) === s)
       )
     ) {
