@@ -255,7 +255,7 @@ main{max-width:1800px}
 
   <div class="toolbar">
     <button id="logout">Sign Out</button>
-    <button id="refresh">Refresh</button><button id="auditOpen" type="button" hidden>Audit log</button>
+    <button id="refresh">Refresh</button><button id="auditOpen" type="button" hidden>Audit log</button><button id="stockOpen" type="button" hidden>Stock import trial</button>
 
     <input id="search"
       placeholder="Search vehicles">
@@ -294,6 +294,7 @@ main{max-width:1800px}
 </nav>
 <div id="roadStats" class="road-stats"></div>
 <div id="roadBoard"></div>
+<section id="stockPanel" hidden><h2>Seacroft stock import trial</h2><p>These are a small sample of publicly indexed Regit listings, not a live feed. Prices and mileage may have changed. Confirm the full registration and vehicle before importing. No existing preparation record will be overwritten.</p><button id="stockClose" type="button">Close</button><div id="stockCandidates"></div><h3>Import additional stock</h3><p>Paste one vehicle per line: registration, make, model (tab separated). Existing registrations are skipped.</p><textarea id="stockPaste" rows="5" style="width:100%;font:inherit" placeholder="AB12 CDE&#9;Ford&#9;Focus"></textarea><button id="stockBulk" type="button">Import confirmed rows</button><p id="stockResult" role="status"></p></section>
 <section id="auditPanel" hidden><h2>Admin audit log</h2><p>Read-only history of saved vehicle, preparation and staff changes. Latest 100 entries per page.</p><div class="toolbar"><button type="button" id="auditRefresh">Refresh log</button><button type="button" id="auditPrev">Previous</button><button type="button" id="auditNext">Next</button><button type="button" id="auditClose">Close log</button></div><p id="auditStatus" role="status"></p><div id="auditRows"></div></section>
 <div id="vehicles" hidden></div>
 
@@ -484,6 +485,8 @@ async function load() {
     'Welcome, ' + currentStaff.name +
     ' (' + currentStaff.role + ')';
 
+  $('stockOpen').hidden = currentStaff.role !== 'admin';
+  $('stockPanel').hidden = true;
   $('auditOpen').hidden = currentStaff.role !== 'admin';
   $('auditPanel').hidden = true;
   $('auditRows').replaceChildren();
@@ -1172,6 +1175,53 @@ $('auditClose').onclick=()=>{auditRequest++;$('auditPanel').hidden=true;$('audit
 $('auditRefresh').onclick=()=>loadAudit(auditPage);
 $('auditPrev').onclick=()=>loadAudit(Math.max(0,auditPage-1));
 $('auditNext').onclick=()=>loadAudit(auditPage+1);
+
+// REVIEWED STOCK IMPORT — no automatic writes from unverified listings
+const stockSample=[
+ {make:'Volvo',model:'XC40',year:2025,price:28995,miles:'13k'},
+ {make:'Suzuki',model:'Vitara',year:2023,price:17495,miles:'29k'},
+ {make:'Peugeot',model:'2008',year:2020,price:12995,miles:'33k'}
+];
+function stockReg(reg){return String(reg).toUpperCase().replace(/\s+/g,'');}
+async function importConfirmedStock(reg,make,model){
+ if(currentStaff?.role!=='admin')throw Error('Admin only.');
+ reg=stockReg(reg); make=make.trim();model=model.trim();
+ if(!/^[A-Z0-9]{2,8}$/.test(reg)||!make||!model)throw Error('Enter a full registration, make and model.');
+ const existing=check(await db.from('vehicles').select('id,registration'));
+ if(existing.some(v=>stockReg(v.registration)===reg))return 'Already exists: '+reg;
+ const v=check(await db.from('vehicles').insert({registration:reg,make,model}).select().single());
+ try{await missing(v.id);}catch(e){return 'Added '+reg+'; use Create missing preparation stages to finish setup.';}
+ return 'Imported '+reg;
+}
+$('stockOpen').onclick=()=>{
+ if(currentStaff?.role!=='admin')return;
+ $('stockPanel').hidden=false;$('stockResult').textContent='';
+ const root=$('stockCandidates');root.replaceChildren();
+ for(const car of stockSample){
+  const item=el('article','',root);
+  el('strong',car.year+' '+car.make+' '+car.model,item);
+  el('p','Indexed price £'+car.price.toLocaleString('en-GB')+' · '+car.miles+' miles · registration not provided',item);
+  const reg=el('input','',item);reg.placeholder='Confirm full registration';reg.setAttribute('aria-label','Registration for '+car.make+' '+car.model);
+  action('Import confirmed vehicle',item,async()=>{
+   if(!confirm('Confirm this vehicle and full registration are correct?'))return;
+   const result=await importConfirmedStock(reg.value,car.make,car.model);await load();$('stockOpen').click();$('stockResult').textContent=result;
+  });
+ }
+ $('stockPanel').scrollIntoView({block:'start'});
+};
+$('stockClose').onclick=()=>{$('stockPanel').hidden=true;};
+$('stockBulk').onclick=async()=>{
+ if(currentStaff?.role!=='admin')return;
+ const lines=$('stockPaste').value.trim().split(/\r?\n/).filter(Boolean);
+ if(!lines.length||lines.length>100){$('stockResult').textContent='Enter 1–100 rows.';return;}
+ const rows=lines.map(l=>l.split('\t'));
+ if(rows.some(r=>r.length!==3||!r[0].trim()||!r[1].trim()||!r[2].trim())){$('stockResult').textContent='Each row needs registration, make and model separated by tabs.';return;}
+ if(!confirm('Import '+rows.length+' confirmed stock rows? Existing registrations will be skipped.'))return;
+ $('stockBulk').disabled=true;
+ const results=[];
+ try{for(const row of rows){try{results.push(await importConfirmedStock(...row));}catch(e){results.push(row[0]+': '+e.message);}}await load();$('stockOpen').click();$('stockResult').textContent=results.join(' · ');}
+ catch(e){report(e);}finally{$('stockBulk').disabled=false;}
+};
 
 // STAFF LOGIN
 
