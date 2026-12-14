@@ -326,6 +326,17 @@ input,select,textarea{background:#fff;color:var(--pt-ink)}
 .mini-road-points,.mini-road-labels{grid-template-columns:repeat(6,minmax(0,1fr))}
 .mini-road-car{left:8.333333%}
 .mini-road-car.waiting{opacity:.72}
+/* Compact six-stage preparation list */
+.task-list .task{padding:5px 0;gap:4px 8px;align-items:center}
+.task-list .task>strong{padding-top:0;font-size:12px;line-height:1.25}
+.task-list .task input,.task-list .task select{height:30px;min-height:30px;padding:4px 8px;font-size:12px;line-height:1.2;border-radius:6px}
+.task-list .task .date{gap:0}
+.task-list .task .empty{display:none}
+.task-list .service-strip,.task-list .mot-strip{padding:4px 7px;gap:3px 8px;font-size:10px;line-height:1.25}
+.prep-save-footer{padding:8px 0;gap:8px}
+.prep-save-button{min-height:36px;padding:7px 14px;font-size:13px}
+@media(min-width:601px){.task-list .task{grid-template-columns:160px 116px 150px minmax(120px,1fr);min-width:570px}.task-list .task:not(.task-with-date)>.notes{grid-column:3/-1}}
+@media(max-width:600px){.task-list .task{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 7px}.task-list .task>.notes{grid-row:2;grid-column:1/-1}.task-list .task.task-with-date>.date{grid-row:2;grid-column:1/-1}.task-list .task.task-with-date>.notes{grid-row:3}.task-list .task>.service-strip,.task-list .task>.mot-strip{grid-row:4}}
 </style>
 </head>
 
@@ -619,12 +630,12 @@ function dateControl(v, n, row) {
   const box = el('div', '', row);
   box.className = 'date';
 
-  if (n !== 'MOT' && n !== 'Service Requirements') {
+  if (n !== 'Pre Sales Check' && n !== 'Service Requirements') {
     box.className = 'empty';
     return null;
   }
 
-  const mot = n === 'MOT';
+  const mot = n === 'Pre Sales Check';
 
   const key = mot
     ? 'mot_expiry_date'
@@ -1221,8 +1232,7 @@ function render() {
     list.className = 'task-list';
     const stageEditors = [];
 
-    for (const stage of [...stages,...supportingStages]) {
-      if(stage==='MOT' && vt.some(t=>supportingStages.includes(name(t))))el('h4','Supporting records — MOT, photography and mechanical (not counted in the road)',list).className='legacy-prep-heading';
+    for (const stage of stages) {
       const t = vt.find(
         item => name(item) === stage
       );
@@ -1252,6 +1262,7 @@ function render() {
       status.value = t.status;
 
       const date = dateControl(v, n, row);
+      row.classList.toggle('task-with-date',n==='Pre Sales Check'||n==='Service Requirements');
 
       const notes = el('input', '', row);
       notes.className = 'notes';
@@ -1265,7 +1276,7 @@ function render() {
       stageEditors.push({t,n,row,status,notes,date,originalStatus:t.status,originalNotes:t.notes||'',originalDate:date?(v[date.key]||null):null});
 
       if (n === 'Service Requirements') serviceStrip(v, row);
-        if (n === 'MOT') motStrip(v, row);
+        if (n === 'Pre Sales Check') motStrip(v, row);
     }
 
     if(stageEditors.length){
@@ -1299,7 +1310,7 @@ function render() {
           throw e;
         }finally{
           updateProgress();
-          for(const e of stageEditors){if(e.n==='Service Requirements')serviceStrip(v,e.row);if(e.n==='MOT')motStrip(v,e.row);}
+          for(const e of stageEditors){if(e.n==='Service Requirements')serviceStrip(v,e.row);if(e.n==='Pre Sales Check')motStrip(v,e.row);}
           
         }
       });
