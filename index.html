@@ -583,6 +583,78 @@ header.winter-header{padding-top:28px;padding-bottom:28px}
 .analytics-table-wrap tbody tr:hover{background:#eaf3fa}
 .analytics-reg{background:#e8f1f9;color:#245376;border:0;border-radius:6px;font-weight:700}
 @media(max-width:650px){#prepAnalytics>.ac-heading{align-items:flex-start;padding:16px}.analytics-metrics>div{padding:13px;min-height:110px}.analytics-ring{right:12px;top:12px}.analytics-panel{padding:13px}.analytics-nav button{padding:8px 10px}}
+/* Unified contemporary PrepTrack workspace */
+:root{--pt-ink:#182534;--pt-muted:#536475;--pt-line:#dbe1e8;--pt-blue:#254e6c;--pt-surface:#fff}
+body{background:#d1d5db;color:var(--pt-ink);font-size:14px;line-height:1.5}
+header .brand-copy{font-size:27px;letter-spacing:-.9px;font-weight:740}
+header .brand-copy small{font-size:10px;letter-spacing:2px}
+header .brand-symbol{width:46px;height:46px;border-radius:14px}
+main{padding:clamp(12px,2.3vw,30px)}
+#message:empty{display:none}#message:not(:empty){background:#fff5f4;border:1px solid #f2c9c4;border-radius:10px;padding:12px}
+section,article{border-color:#dce2e9;box-shadow:0 3px 12px #172b4209}
+h2,h3{color:#172b3d;letter-spacing:-.6px}
+button{background:#213e55;border:1px solid transparent;border-radius:9px;font-weight:650;font-size:13px;box-shadow:0 2px 4px #1024380a}
+button:not(:disabled):hover{filter:brightness(1.05)}
+input:not([type=checkbox]),select,textarea{border:1px solid #cfd9e2;border-radius:9px;background-color:#fff;color:#182534}
+input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c9}
+.workspace-shell{padding:0;overflow:hidden;border-radius:19px}
+.workspace-intro{display:flex;justify-content:space-between;align-items:center;gap:22px;padding:24px;background:linear-gradient(115deg,#172532,#273e50);color:#fff}
+.workspace-eyebrow{font-size:10px;font-weight:750;letter-spacing:.15em;color:#5b7990}
+.workspace-intro .workspace-eyebrow{color:#a9c8dc}
+.workspace-intro h2{font-size:clamp(22px,2.5vw,32px);margin:6px 0 3px;color:white;letter-spacing:-.8px}
+.workspace-intro #welcome{color:#d2e0eb;margin:0;font-size:13px}
+#workspaceSnapshot{display:flex;gap:8px;flex-wrap:wrap}
+#workspaceSnapshot>div{padding:10px 14px;background:#ffffff0e;border:1px solid #ffffff24;border-radius:11px;min-width:94px}
+#workspaceSnapshot strong{display:block;font-size:25px;font-weight:720;line-height:1.2;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+#workspaceSnapshot small{font-size:10px;color:#d2e0eb}
+.workspace-shell>.toolbar{padding:13px 18px;align-items:center;gap:8px;background:#fff}
+.workspace-shell #search{min-height:42px;background:#f2f5f8;border:1px solid #d6e0e8}
+.workspace-shell #recordScope{min-height:42px;font-size:13px}
+#adminCentreOpen{background:#213e55;color:white}
+#logout,#refresh,#auditOpen,#stockOpen{background:#eef2f6;color:#29455b;border:1px solid #dbe3eb}
+#login{max-width:440px;margin:clamp(30px,8vh,90px) auto;padding:32px;border-radius:22px;box-shadow:0 16px 45px #172b421c}
+#login h2{font-size:26px;margin:10px 0 5px}
+.login-intro{color:#64748b;font-size:13px;margin:0 0 22px}
+#loginForm{display:grid;grid-template-columns:1fr;gap:12px}
+#loginForm input{min-height:48px;background:#f7f9fb}
+#loginForm button{min-height:46px;background:#213e55}
+#vehicles{gap:14px}
+#vehicles>article{border:1px solid #dbe2e9;border-radius:16px;box-shadow:0 4px 14px #172b4210;margin-bottom:0}
+@media(hover:hover){#vehicles>article:has(>.vehicle-card:not([open])):hover{box-shadow:0 9px 22px #172b421c;border-color:#9cb2c3;transform:translateY(-2px)}}
+#vehicles .vehicle-card:not([open])>.vehicle-summary{padding:13px;gap:9px}
+#vehicles .vehicle-card:not([open]) .vehicle-title{font-size:14px;font-weight:700;color:#172b3d;line-height:1.35;gap:8px}
+#vehicles .vehicle-card:not([open]) .stock-summary-thumb{background:#eef1f4;border-color:#e2e7ec;border-radius:10px}
+#vehicles .vehicle-card:not([open]) .vehicle-status-select{border-radius:8px;font-weight:650}
+#vehicles .vehicle-card:not([open]) .vehicle-progress{color:#526475}
+.vehicle-card[open] .vehicle-summary{background:#f1f5f8}
+.vehicle-card[open] .vehicle-details{background:#fff}
+.vehicle-chevron{color:#3c607a}
+.mini-road-track{box-shadow:inset 0 0 0 1px #40596a35}
+.task-list .task{border-top:1px solid #e3e9ee;padding:8px 0}
+.task-list .task>strong{color:#263e52}
+.task-list .task input,.task-list .task select{border-color:#d4dfe7}
+.service-strip,.mot-strip{background:#f0f4f7;border:1px solid #e1e8ed}
+.advertised-meta span{background:#f0f4f7;border-color:#e1e8ed;color:#3f5367}
+.jlr-service-panel,.damage,.photo-tile{background:#f3f6f8;border:1px solid #e0e7ed}
+#adminCentre{background:#e8edf2;border-color:#d4dde6;border-radius:20px;padding:clamp(12px,2vw,24px)}
+#adminCentre>.ac-heading{align-items:center;padding:18px 20px;background:#fff;border:1px solid #dce4eb;border-radius:14px;margin-bottom:12px}
+#adminCentre>.ac-heading h2{font-size:25px}
+.ac-counts>div{border-radius:13px;box-shadow:0 3px 8px #172b4207}
+.ac-counts strong{color:#233f55}
+.ac-grid{gap:14px}
+.ac-grid>.ac-card,#staffManagement{border-radius:14px;box-shadow:0 3px 9px #172b4208;padding:18px}
+.ac-grid>.ac-card h3,#staffManagement h3{color:#243d52}
+.ac-setting{padding:13px 0}
+.ac-setting small{color:#607183}
+.ac-actions button{background:#edf3f7;color:#29475f;border:1px solid #d5e0e8}
+#adminCentreClose{background:#213e55;color:white}
+#gallery,#auditPanel,#stockPanel,#admin{border-radius:16px}
+.road-lane{background:#c2c7ce;border-radius:14px}
+.road-lane:last-child{background:#d8ece1}
+.road-car{background:#fff;border-radius:12px;box-shadow:0 3px 10px #172b4210}
+@media(max-width:800px){.workspace-intro{flex-direction:column;align-items:stretch;padding:18px}.workspace-shell>.toolbar{padding:12px}#workspaceSnapshot>div{flex:1;min-width:78px;padding:9px}#workspaceSnapshot strong{font-size:22px}}
+@media(max-width:500px){header .brand-copy{font-size:24px}header .brand-symbol{width:39px;height:39px}#login{padding:23px}.workspace-shell>.toolbar button{font-size:12px;padding:8px 10px}#vehicles .vehicle-card:not([open])>.vehicle-summary{padding:10px;gap:7px}#vehicles .vehicle-card:not([open]) .vehicle-title{font-size:12px}.task-list .task{padding:7px 0}}
+@media(prefers-reduced-motion:reduce){#vehicles>article{transition:none!important}#vehicles>article:hover{transform:none!important}}
 </style>
 </head>
 
@@ -595,13 +667,13 @@ header.winter-header{padding-top:28px;padding-bottom:28px}
 <p id="message" role="alert"></p>
 
 <section id="login">
-  <h2>Staff Login</h2>
+  <small class="workspace-eyebrow">SECURE STAFF ACCESS</small><h2>Welcome to PrepTrack</h2><p class="login-intro">Sign in to manage your vehicle preparation workspace.</p>
 
   <form id="loginForm">
-    <input id="email" type="email"
+    <input id="email" type="email" autocomplete="username" aria-label="Email address"
       placeholder="Email address" required>
 
-    <input id="password" type="password"
+    <input id="password" type="password" autocomplete="current-password" aria-label="Password"
       placeholder="Password" required>
 
     <button>Sign In</button>
@@ -610,9 +682,8 @@ header.winter-header{padding-top:28px;padding-bottom:28px}
 
 <div id="dashboard" hidden>
 
-<section>
-  <h2>Vehicle Dashboard</h2>
-  <p id="welcome"></p>
+<section class="workspace-shell">
+  <div class="workspace-intro"><div><small class="workspace-eyebrow">PREPTRACK / WORKSPACE</small><h2>Vehicle Dashboard</h2><p id="welcome"></p></div><div id="workspaceSnapshot" aria-label="Stock overview"></div></div>
 
   <div class="toolbar">
     <button id="logout">Sign Out</button>
@@ -621,7 +692,7 @@ header.winter-header{padding-top:28px;padding-bottom:28px}
 
     <select id="recordScope" aria-label="Vehicle records view"><option value="active">Active stock</option><option value="archived">Archived</option><option value="deleted">Deleted / recycle bin</option></select>
     <input id="search"
-      placeholder="Search vehicles">
+      placeholder="Search registration, make or model" aria-label="Search vehicles">
   </div>
 </section>
 
@@ -1685,7 +1756,15 @@ function stockDetails(v,card){
 }
 // MAIN VEHICLE DASHBOARD
 
+function updateWorkspaceSnapshot(){
+ const host=$('workspaceSnapshot');if(!host)return;host.replaceChildren();
+ const active=vehicles.filter(activeVehicle),stock=active.filter(v=>!v.sold&&v.vehicle_status!=='Sold');
+ const completed=new Map();for(const t of tasks){if(t.status==='Completed'&&stages.includes(name(t))){if(!completed.has(t.vehicle_id))completed.set(t.vehicle_id,new Set());completed.get(t.vehicle_id).add(name(t));}}
+ const ready=stock.filter(v=>completed.get(v.id)?.size===stages.length).length;
+ for(const [label,value] of [['In stock',stock.length],['In preparation',stock.length-ready],['Road stages complete',ready]]){const card=el('div','',host);el('strong',String(value),card);el('small',label,card);}
+}
 function render() {
+ updateWorkspaceSnapshot();
   const root = $('vehicles');
   root.replaceChildren();
 
