@@ -677,6 +677,7 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 #steveClear{background:transparent;color:#385970;box-shadow:none;font-size:10px;min-height:24px;padding:3px}
 .steve-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:500px){#steveLauncher{bottom:12px;right:12px}#stevePanel{bottom:75px;right:12px}}
+.prep-save-footer .prep-complete-all{background:#e5f4eb;color:#17643d;border:1px solid #b8dec7;font-weight:700;min-height:40px}.prep-save-footer .prep-complete-all:disabled{opacity:.65;cursor:default}.prep-save-footer .prep-complete-all:not(:disabled):hover{background:#d3eddf}
 </style>
 </head>
 
@@ -2052,12 +2053,43 @@ function render() {
           feedback.textContent=savedCount?'Some stages saved. Retry to save remaining changes.':'Could not finish saving. Retry to save remaining changes.';
           throw e;
         }finally{
-          updateProgress();
+          updateProgress();updateWorkspaceSnapshot();
           for(const e of stageEditors){if(e.n==='Service Requirements')serviceStrip(v,e.row);if(e.n==='MOT')motStrip(v,e.row);}
           
         }
       });
       save.className='prep-save-button';
+      if(activeVehicle(v)&&!v.sold&&v.vehicle_status!=='Sold'){
+        const bulk=el('button','✓ Mark all jobs complete',footer);
+        bulk.type='button';bulk.className='prep-complete-all';
+        footer.insertBefore(bulk,save);
+        const required=[...stages,'MOT'];
+        function syncBulk(){const outstanding=stageEditors.filter(e=>e.originalStatus!=='Completed').length;bulk.disabled=!outstanding||save.disabled||required.some(n=>!stageEditors.some(e=>e.n===n));bulk.textContent=outstanding?'✓ Mark all jobs complete ('+outstanding+')':'✓ All jobs complete';}
+        syncBulk();
+        bulk.onclick=async()=>{
+          if(bulk.disabled||save.disabled)return;
+          const outstanding=stageEditors.filter(e=>e.originalStatus!=='Completed');
+          if(!outstanding.length)return;
+          if(!confirm('Mark '+outstanding.length+' outstanding preparation jobs as completed for '+v.registration+' only? Confirm all listed work, including any outstanding MOT, service and damage checks, has actually been completed. Existing notes and dates will not be changed.'))return;
+          bulk.disabled=true;save.disabled=true;
+          const controls=stageEditors.flatMap(e=>[e.status,e.notes,e.date?.input].filter(Boolean));const wasDisabled=controls.map(c=>c.disabled);controls.forEach(c=>c.disabled=true);
+          feedback.textContent='Completing outstanding jobs…';
+          try{
+            const ids=outstanding.map(e=>e.t.id);
+            check(await db.from('prep_tasks').update({status:'Completed'}).eq('vehicle_id',v.id).in('id',ids).neq('status','Completed').select('id,status'));
+            const fresh=check(await db.from('prep_tasks').select('id,status').eq('vehicle_id',v.id).in('id',stageEditors.map(e=>e.t.id)));
+            const recorded=new Map(fresh.map(t=>[t.id,t.status]));
+            for(const e of stageEditors){if(!recorded.has(e.t.id))continue;e.t.status=recorded.get(e.t.id);e.originalStatus=e.t.status;e.status.value=e.t.status;}
+            const all=stageEditors.every(e=>recorded.get(e.t.id)==='Completed');
+            const unsaved=stageEditors.some(e=>e.notes.value!==e.originalNotes||(e.date&&(e.date.input.value||null)!==e.originalDate));
+            feedback.textContent=all?'All preparation jobs complete ✓'+(unsaved?' · Notes or dates still unsaved':''):'Some jobs remain incomplete. Refresh and retry.';
+          }catch(e){feedback.textContent='Could not verify completion. Refresh to check saved progress before retrying.';report(e);}
+          finally{
+            controls.forEach((c,i)=>c.disabled=wasDisabled[i]);save.disabled=false;updateProgress();updateWorkspaceSnapshot();syncBulk();
+          }
+        };
+        new MutationObserver(syncBulk).observe(save,{attributes:true,attributeFilter:['disabled']});
+      }
       for(const e of stageEditors)for(const input of [e.status,e.notes,e.date?.input].filter(Boolean))input.addEventListener('input',()=>{feedback.textContent='Unsaved changes';});
     }
 
