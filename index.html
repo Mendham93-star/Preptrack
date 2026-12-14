@@ -237,7 +237,7 @@ function renderVehicles() {
       }
 
       assigned.value = task.assigned_to || '';
-
+assigned.style.display = 'none';
       const notes = element('input', '', row);
       notes.placeholder = 'Preparation notes';
       notes.value = task.notes || '';
