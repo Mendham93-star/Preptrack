@@ -301,6 +301,12 @@ input,select,textarea{background:#fff;color:var(--pt-ink)}
 @media(max-width:600px){header{padding:15px}.stock-summary-thumb{width:72px;height:50px;margin-right:7px}.vehicle-summary{padding:12px;gap:8px}.vehicle-title{font-size:14px}.vehicle-header-actions button{min-height:40px}.task{min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.task>strong{grid-column:1;grid-row:1;padding-top:8px}.task>select{grid-column:2;grid-row:1}.task>.date,.task>.empty{grid-column:1/-1;grid-row:2}.task>.notes{grid-column:1/-1;grid-row:3}.task>button{grid-column:2;grid-row:4}.task>.service-strip,.task>.mot-strip{grid-column:1/-1;grid-row:5}.task>.empty{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+/* Single preparation save action */
+@media(min-width:601px){.task{grid-template-columns:110px 125px 190px minmax(160px,1fr);min-width:615px}}
+.prep-save-footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;padding:14px 0;border-top:1px solid #dce5ef}
+.prep-save-footer span{font-size:13px;color:#52677d}
+.prep-save-button{background:#16845b;min-height:44px;padding:10px 20px}
+@media(max-width:600px){.prep-save-button{width:100%}.task>.service-strip,.task>.mot-strip{grid-row:4}}
 </style>
 </head>
 
@@ -1249,6 +1255,7 @@ function render() {
 
     const list = el('div', '', card);
     list.className = 'task-list';
+    const stageEditors = [];
 
     for (const stage of stages) {
       const t = vt.find(
@@ -1290,91 +1297,49 @@ function render() {
 
       notes.value = t.notes || '';
 
-      action('Save', row, async () => {
-        if (
-          date &&
-          date.input.value &&
-          !date.mot &&
-          date.input.value > today()
-        ) {
-          throw Error(
-            'Last service date cannot be in the future.'
-          );
-        }
-
-        const saved = check(
-          await db.from('prep_tasks')
-            .update({
-              status: status.value,
-              notes: notes.value
-            })
-            .eq('id', t.id)
-            .select()
-            .single()
-        );
-
-        Object.assign(t, saved);
-        updateProgress();
-        renderRoad();
-
-        if (
-          date &&
-          (date.input.value || null) !==
-          (v[date.key] || null)
-        ) {
-          const patch = {
-            [date.key]: date.input.value || null
-          };
-
-          if (date.mot) {
-            patch.mot_date_source =
-              date.input.value ? 'manual' : null;
-          }
-
-          try {
-            const updated = check(
-              await db.from('vehicles')
-                .update(patch)
-                .eq('id', v.id)
-                .select()
-                .single()
-            );
-
-            Object.assign(v, updated);
-
-          } catch (e) {
-            throw Error(
-              'Status and notes saved, but date was not saved: ' +
-              e.message
-            );
-          }
-        }
-
-        // REFRESH DATE DISPLAY WITHOUT
-        // LOSING OTHER UNSAVED NOTES
-
-        const oldDate = row.children[2];
-
-        const temporary =
-          document.createElement('div');
-
-        const replacement =
-          dateControl(v, n, temporary);
-
-        oldDate.replaceWith(
-          temporary.firstElementChild
-        );
-
-        if (date && replacement) {
-          date.input = replacement.input;
-        }
-        if (n === 'Service') serviceStrip(v, row);
-        if (n === 'MOT') motStrip(v, row);
-        renderRoad();
-      });
+      stageEditors.push({t,n,row,status,notes,date,originalStatus:t.status,originalNotes:t.notes||'',originalDate:date?(v[date.key]||null):null});
 
       if (n === 'Service') serviceStrip(v, row);
         if (n === 'MOT') motStrip(v, row);
+    }
+
+    if(stageEditors.length){
+      const footer=el('div','',card);footer.className='prep-save-footer';
+      const feedback=el('span','',footer);feedback.setAttribute('role','status');
+      const save=action('Save Preparation',footer,async()=>{
+        const edits=stageEditors.map(e=>({e,status:e.status.value,notes:e.notes.value,date:e.date?(e.date.input.value||null):null}));
+        for(const x of edits){
+          if(x.e.date&&!x.e.date.mot&&x.date&&x.date>today())throw Error('Last service date cannot be in the future.');
+        }
+        const changed=edits.filter(x=>x.status!==x.e.originalStatus||x.notes!==x.e.originalNotes);
+        const dateChanges=edits.filter(x=>x.e.date&&x.date!==x.e.originalDate);
+        if(!changed.length&&!dateChanges.length){feedback.textContent='No changes to save.';return;}
+        feedback.textContent='Saving preparation…';
+        let savedCount=0;
+        try{
+          for(const x of changed){
+            const patch={};if(x.status!==x.e.originalStatus)patch.status=x.status;if(x.notes!==x.e.originalNotes)patch.notes=x.notes;
+            const saved=check(await db.from('prep_tasks').update(patch).eq('id',x.e.t.id).select().single());
+            Object.assign(x.e.t,saved);x.e.originalStatus=x.status;x.e.originalNotes=x.notes;savedCount++;
+          }
+          if(dateChanges.length){
+            const patch={};
+            for(const x of dateChanges){patch[x.e.date.key]=x.date;if(x.e.date.mot)patch.mot_date_source=x.date?'manual':null;}
+            const updated=check(await db.from('vehicles').update(patch).eq('id',v.id).select().single());
+            Object.assign(v,updated);for(const x of dateChanges)x.e.originalDate=x.date;
+          }
+          feedback.textContent='Preparation saved ✓';
+        }catch(e){
+          feedback.textContent=savedCount?'Some stages saved. Retry to save remaining changes.':'Could not finish saving. Retry to save remaining changes.';
+          throw e;
+        }finally{
+          updateProgress();
+          for(const e of stageEditors){if(e.n==='Service')serviceStrip(v,e.row);if(e.n==='MOT')motStrip(v,e.row);}
+          renderRoad();
+        }
+      });
+      save.className='prep-save-button';
+      for(const e of stageEditors)for(const input of [e.status,e.notes,e.date?.input].filter(Boolean))input.addEventListener('input',()=>{feedback.textContent='Unsaved changes';});
     }
 
     // BODYWORK AT THE BOTTOM
