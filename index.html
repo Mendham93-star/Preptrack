@@ -337,6 +337,35 @@ input,select,textarea{background:#fff;color:var(--pt-ink)}
 .prep-save-button{min-height:36px;padding:7px 14px;font-size:13px}
 @media(min-width:601px){.task-list .task{grid-template-columns:160px 116px 150px minmax(120px,1fr);min-width:570px}.task-list .task:not(.task-with-date)>.notes{grid-column:3/-1}}
 @media(max-width:600px){.task-list .task{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 7px}.task-list .task>.notes{grid-row:2;grid-column:1/-1}.task-list .task.task-with-date>.date{grid-row:2;grid-column:1/-1}.task-list .task.task-with-date>.notes{grid-row:3}.task-list .task>.service-strip,.task-list .task>.mot-strip{grid-row:4}}
+
+/* Vehicle records: compact stock grid, full-width open record. */
+main:has(#vehicles:not([hidden])){max-width:1840px}
+#vehicles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+#vehicles>article{margin:0;min-width:0;border-radius:13px}
+#vehicles>article:has(>.vehicle-card[open]){grid-column:1/-1}
+#vehicles .vehicle-card:not([open])>.vehicle-summary{display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:7px 8px;padding:11px;align-items:center}
+#vehicles .vehicle-card:not([open]) .vehicle-title{grid-column:1/-1;grid-row:1;display:flex;flex-direction:column;gap:5px;min-width:0;font-size:13px;line-height:1.3}
+#vehicles .vehicle-card:not([open]) .stock-summary-thumb{width:100%;height:104px;object-fit:contain;margin:0;background:#f1f5f9;border-radius:8px}
+#vehicles .vehicle-card:not([open]) .vehicle-title .awaiting-prep-label,#vehicles .vehicle-card:not([open]) .vehicle-title .sold-label{align-self:flex-start;margin:0;font-size:10px}
+#vehicles .vehicle-card:not([open]) .vehicle-header-actions{grid-column:1/-1;grid-row:2;justify-content:stretch}
+#vehicles .vehicle-card:not([open]) .vehicle-status-select{width:100%;min-width:0;min-height:32px;padding:5px 8px;font-size:12px}
+#vehicles .vehicle-card:not([open]) .vehicle-progress{grid-column:1;grid-row:3;font-size:11px;gap:3px}
+#vehicles .vehicle-card:not([open]) .vehicle-progress progress{height:6px}
+#vehicles .vehicle-card:not([open]) .vehicle-chevron{grid-column:2;grid-row:3;font-size:17px}
+#vehicles .vehicle-card:not([open]) .vehicle-mini-road{grid-column:1/-1;grid-row:4;padding:0}
+#vehicles .vehicle-card:not([open]) .mini-road-track{height:37px;margin-bottom:4px;border-radius:8px}
+#vehicles .vehicle-card:not([open]) .mini-road-car{width:27px;height:17px;top:2px}
+#vehicles .vehicle-card:not([open]) .mini-road-points{padding-bottom:3px}
+#vehicles .vehicle-card:not([open]) .mini-road-point{width:12px;height:12px;font-size:8px;border-width:1px}
+#vehicles .vehicle-card:not([open]) .mini-road-labels span{font-size:0}
+#vehicles .vehicle-card:not([open]) .mini-road-labels span:after{content:attr(data-short);font-size:9px;line-height:1.1}
+#vehicles .vehicle-card[open] .vehicle-summary{border-bottom:1px solid #e2e8f0}
+#vehicles .vehicle-card[open] .vehicle-details{padding:12px 20px 18px}
+@media(min-width:1500px){#vehicles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1050px){#vehicles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){#vehicles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#vehicles .vehicle-card:not([open])>.vehicle-summary{padding:8px}#vehicles .vehicle-card:not([open]) .stock-summary-thumb{height:85px}#vehicles .vehicle-card[open] .vehicle-details{padding:10px}}
+@media(max-width:360px){#vehicles{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 </head>
 
@@ -1190,6 +1219,7 @@ function render() {
     const checkpoints=stages.map(stage=>{
       const point=el('span','',points);point.className='mini-road-point';
       const label=el('span',stage,roadLabels);
+      label.dataset.short=({'On Site':'Site','Pre Sales Check':'Check','Service Requirements':'Service','Damage Check':'Damage','Valeting':'Valet','Advertised with Pictures':'Advert'})[stage]||stage;
       return {stage,point,label};
     });
     let roadInitialized=false;
