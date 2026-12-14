@@ -221,6 +221,7 @@ main{max-width:1800px}
 .road-stat span{font-size:12px;color:#526477}
 @media(max-width:600px){header{padding:14px;font-size:20px}.road-stat{min-width:92px;padding:9px}.road-track,.road-lanes{min-width:1100px}}
 .vehicle-details .toolbar a{display:inline-block;padding:8px 12px;border:1px solid #ccd5df;border-radius:6px;color:#173c79;background:#f8fafc;font-size:13px;text-decoration:none}
+#auditRows article{border:1px solid #dbe3eb;padding:12px;margin:8px 0;overflow-wrap:anywhere}#auditRows dl{margin:8px 0}#auditRows dt{font-weight:bold}#auditRows dd{margin:4px 0 10px;white-space:pre-wrap}#auditPanel .toolbar{flex-wrap:wrap}
 </style>
 </head>
 
@@ -254,7 +255,7 @@ main{max-width:1800px}
 
   <div class="toolbar">
     <button id="logout">Sign Out</button>
-    <button id="refresh">Refresh</button>
+    <button id="refresh">Refresh</button><button id="auditOpen" type="button" hidden>Audit log</button>
 
     <input id="search"
       placeholder="Search vehicles">
@@ -293,6 +294,7 @@ main{max-width:1800px}
 </nav>
 <div id="roadStats" class="road-stats"></div>
 <div id="roadBoard"></div>
+<section id="auditPanel" hidden><h2>Admin audit log</h2><p>Read-only history of saved vehicle, preparation and staff changes. Latest 100 entries per page.</p><div class="toolbar"><button type="button" id="auditRefresh">Refresh log</button><button type="button" id="auditPrev">Previous</button><button type="button" id="auditNext">Next</button><button type="button" id="auditClose">Close log</button></div><p id="auditStatus" role="status"></p><div id="auditRows"></div></section>
 <div id="vehicles" hidden></div>
 
 </div>
@@ -482,6 +484,9 @@ async function load() {
     'Welcome, ' + currentStaff.name +
     ' (' + currentStaff.role + ')';
 
+  $('auditOpen').hidden = currentStaff.role !== 'admin';
+  $('auditPanel').hidden = true;
+  $('auditRows').replaceChildren();
   render();
 }
 
@@ -1136,6 +1141,40 @@ function render() {
   renderRoad();
   setWorkspace(workspaceView);
 }
+
+// ADMIN ONLY AUDIT LOG — database RLS enforces access
+let auditPage = 0, auditRequest = 0;
+function auditValue(v) { return v == null ? '—' : typeof v === 'string' ? v : JSON.stringify(v); }
+async function loadAudit(page) {
+  if(currentStaff?.role !== 'admin') return;
+  const req = ++auditRequest;
+  $('auditStatus').textContent = 'Loading audit history…';
+  $('auditRows').replaceChildren();
+  $('auditPrev').disabled = $('auditNext').disabled = true;
+  try {
+    const rows = check(await db.from('audit_log').select('*').order('occurred_at',{ascending:false}).order('id',{ascending:false}).range(page*100,page*100+99));
+    if(req !== auditRequest || $('auditPanel').hidden) return;
+    auditPage=page;
+    $('auditStatus').textContent=rows.length ? 'Page '+(page+1)+' · '+rows.length+' changes' : 'No changes on this page.';
+    $('auditPrev').disabled=page===0;
+    $('auditNext').disabled=rows.length<100;
+    for(const event of rows) {
+      const item=el('article','',$('auditRows'));
+      el('strong',event.actor_name+' · '+event.operation+' · '+(event.registration||event.entity)+(event.task_name?' · '+event.task_name:''),item);
+      el('p',new Date(event.occurred_at).toLocaleString('en-GB',{timeZone:'Europe/London'})+' · '+event.entity,item);
+      const list=el('dl','',item);
+      for(const [field,delta] of Object.entries(event.changes||{})){
+        el('dt',field.replaceAll('_',' '),list);
+        el('dd','Before: '+auditValue(delta.before)+'\nAfter: '+auditValue(delta.after),list);
+      }
+    }
+  } catch(e) { if(req===auditRequest) $('auditStatus').textContent=e.message||String(e); }
+}
+$('auditOpen').onclick=()=>{if(currentStaff?.role!=='admin')return;$('auditPanel').hidden=false;loadAudit(0);$('auditPanel').scrollIntoView({block:'start'});};
+$('auditClose').onclick=()=>{auditRequest++;$('auditPanel').hidden=true;$('auditRows').replaceChildren();};
+$('auditRefresh').onclick=()=>loadAudit(auditPage);
+$('auditPrev').onclick=()=>loadAudit(Math.max(0,auditPage-1));
+$('auditNext').onclick=()=>loadAudit(auditPage+1);
 
 // STAFF LOGIN
 
