@@ -220,7 +220,7 @@ function renderVehicles() {
       const status = element('select', '', row);
 
       for (const value of [
-        'pending', 'in_progress', 'complete'
+        'pending', 'in progress', 'completed'
       ]) {
         element('option',
           value.replaceAll('_', ' '), status).value = value;
