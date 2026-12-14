@@ -189,6 +189,7 @@ progress {
 .sold-stamp{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-15deg);border:3px solid #b91c1c;color:#b91c1c;background:#fffffff0;border-radius:5px;padding:2px 10px;font:bold 26px Arial;letter-spacing:3px;pointer-events:none;white-space:nowrap}.sold-image{position:relative;overflow:hidden;display:grid;place-items:center}.vehicle-art{width:150px;height:86px;background:#eef2f6;border-radius:8px;margin:10px 0}.vehicle-art svg{width:100px;height:50px}.sold-label{color:#b91c1c;font-weight:bold;margin-left:8px}.sold-action{background:#b91c1c;margin:8px 0}.sold-image img{display:block;width:100%;object-fit:contain}
 #photoQrDialog{border:0;border-radius:14px;padding:20px;max-width:min(92vw,420px);color:#172b42;box-shadow:0 12px 48px #0004}#photoQrDialog::backdrop{background:#172b4277}#photoQrImage img{width:220px;height:220px;max-width:100%;image-rendering:pixelated}#photoQrImage{text-align:center;margin:12px 0}#photoQrLink{width:100%;font-size:12px}#photoQrTitle{text-align:center}#photoQrDialog .toolbar{margin-top:12px}@media print{body.print-photo-qr>*:not(#photoQrDialog){display:none!important}body.print-photo-qr #photoQrDialog{position:static;display:block!important;margin:0 auto;box-shadow:none;border:0;width:100%;max-width:100%}body.print-photo-qr #photoQrDialog::backdrop{display:none}body.print-photo-qr #photoQrDialog .toolbar,body.print-photo-qr #photoQrLink,body.print-photo-qr #photoQrStatus{display:none!important}}
 .advertised-photo{width:100%;height:100%;object-fit:contain;display:block}.advertised-meta{display:flex;gap:8px 16px;flex-wrap:wrap;color:#475569;font-size:13px;padding:8px 0}.vehicle-art:has(img){width:180px;height:120px}.stock-summary-thumb{width:80px;height:54px;object-fit:contain;vertical-align:middle;margin-right:8px;border-radius:5px}.road-car-art:has(img){height:105px}
+.vehicle-art:has(img){width:min(100%,420px);height:auto;aspect-ratio:3/2}.stock-full-photo{display:inline-block;color:#1764ae;font-size:12px;margin-bottom:8px}.advertised-photo{min-width:0;min-height:0}
 </style>
 </head>
 
@@ -838,15 +839,39 @@ function damage(v, card) {
   );
 }
 
+function stockImageUrl(src,width,height){
+ const u=new URL(src);
+ if(u.protocol!=='https:'||u.hostname!=='images.netdirector.auto')throw Error('Unexpected image source');
+ try{
+  const encoded=decodeURIComponent(u.pathname.slice(1)).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const options=JSON.parse(new TextDecoder().decode(raw));
+  if(!options.key||!options.bucket||!options.edits?.resize)return u.href;
+  options.edits.resize.width=width;options.edits.resize.height=height;
+  const bytes=new TextEncoder().encode(JSON.stringify(options));
+  const base64=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''));
+  return u.origin+'/'+encodeURIComponent(base64);
+ }catch(e){return u.href;}
+}
+function loadStockImage(img,src,width,height,failed){
+ const original=new URL(src).href;
+ const large=stockImageUrl(src,width,height);
+ img.onerror=()=>{if(img.src!==original){img.onerror=failed;img.src=original;}else{img.onerror=null;failed();}};
+ img.src=large;
+}
 function advertisedPhoto(v,host){
  const src=v.advertised_stock?.photo_url;
  if(!src)return;
- try{const u=new URL(src);if(u.protocol!=='https:'||u.hostname!=='images.netdirector.auto')return;
+ try{
  const fallback=host.querySelector('svg');
  const img=el('img','',host);img.className='advertised-photo';img.alt=[v.make,v.model,v.registration].join(' ');img.loading='lazy';img.referrerPolicy='no-referrer';
+ const expanded=host.classList.contains('vehicle-art');
+ loadStockImage(img,src,expanded?1200:400,expanded?800:267,()=>{img.remove();if(fallback)fallback.hidden=false;});
  if(fallback)fallback.hidden=true;
- img.onerror=()=>{img.remove();if(fallback)fallback.hidden=false;};
- img.src=src;
+ if(expanded){
+  const full=el('a','View larger photo',host.parentElement);
+  full.className='stock-full-photo';full.href=stockImageUrl(src,1200,800);full.target='_blank';full.rel='noopener noreferrer';
+ }
  }catch(e){}
 }
 function stockDetails(v,card){
@@ -891,7 +916,7 @@ function render() {
     title.className = 'vehicle-title';
     if(v.advertised_stock?.photo_url){
       const thumb=el('img','',title);thumb.className='stock-summary-thumb';thumb.alt='';thumb.loading='lazy';thumb.referrerPolicy='no-referrer';
-      try{const u=new URL(v.advertised_stock.photo_url);if(u.protocol==='https:'&&u.hostname==='images.netdirector.auto'){thumb.onerror=()=>thumb.remove();thumb.src=u.href;title.prepend(thumb);}else thumb.remove();}catch(e){thumb.remove();}
+      try{const u=new URL(v.advertised_stock.photo_url);if(u.protocol==='https:'&&u.hostname==='images.netdirector.auto'){loadStockImage(thumb,u.href,400,267,()=>thumb.remove());title.prepend(thumb);}else thumb.remove();}catch(e){thumb.remove();}
     }
     if(v.sold) el('span','SOLD',title).className='sold-label';
     const overview = el('div', '', summary);
