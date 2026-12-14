@@ -413,6 +413,23 @@ header .brand-copy small{color:#d1d5db}
 #vehicles>article,.vehicle-card,.vehicle-details,.road-car{background:#fff}
 .road-lane{background:#c2c7ce}
 .road-lane:last-child{background:#d8ece1}
+/* Festive animation polish */
+#festiveSnow span.crystal{background:none;box-shadow:none;color:#fff;font-size:calc(var(--size)*1.8);line-height:1;text-shadow:0 1px 3px #7894b4}
+@keyframes festiveFall{0%{transform:translate3d(0,-15px,0) rotate(0deg)}50%{transform:translate3d(calc(var(--drift)*.35),50vh,0) rotate(90deg)}100%{transform:translate3d(var(--drift),calc(100vh + 30px),0) rotate(180deg)}}
+#festiveSnowmen{position:fixed;inset:auto auto 8px 0;width:108px;height:116px;display:block;pointer-events:none;z-index:9997;animation:snowmanCross 8s linear both}
+#festiveSnowmen.from-right{animation-name:snowmanCrossReverse}
+#festiveSnowmen .festive-snowman{width:100%;height:100%;filter:drop-shadow(0 3px 4px #1233)}
+#festiveSnowmen svg{width:100%;height:100%;overflow:visible}
+.snowman-wobble{transform-origin:50px 100px;animation:snowmanRoll .85s ease-in-out infinite alternate}
+@keyframes snowmanCross{from{transform:translateX(-125px)}to{transform:translateX(calc(100vw + 125px))}}
+@keyframes snowmanCrossReverse{from{transform:translateX(calc(100vw + 125px))}to{transform:translateX(-125px)}}
+@keyframes snowmanRoll{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-4px) rotate(10deg)}}
+.snow-puff{position:absolute;bottom:5px;left:calc(15px + var(--i)*10px);width:5px;height:5px;border-radius:50%;background:white;box-shadow:0 0 3px #9bb7d1;animation:snowPuff .8s calc(var(--i)*-.12s) infinite}
+@keyframes snowPuff{0%{opacity:.85;transform:translate(0,0)}100%{opacity:0;transform:translate(-14px,-17px) scale(1.8)}}
+#festiveLights i{animation:festiveTwinkle 3.8s var(--delay) ease-in-out infinite alternate;box-shadow:0 0 6px var(--bulb),0 0 12px var(--bulb)}
+#festiveGreeting{background:linear-gradient(110deg,#153b30,#24684f,#173b32);color:#fff;letter-spacing:.3px;border:1px solid #c5af72}
+@media(max-width:650px){#festiveSnowmen{width:77px;height:86px}}
+@media(prefers-reduced-motion:reduce){#festiveSnowmen{display:none!important}}
 </style>
 </head>
 
@@ -455,7 +472,7 @@ header .brand-copy small{color:#d1d5db}
   </div>
 </section>
 
-<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>Festive snowmen in the bottom corners.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Colourful lights along the top edge.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
+<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Colourful lights along the top edge.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>🔊 Snow crunch sounds</strong><small>Optional soft crunches during snowman visits. Sound requires a click in each browser.</small></span><input type="checkbox" data-pref="festive_sound" role="switch"></label><button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
 <section id="admin" hidden>
 
   <h2>Add New Vehicle</h2>
@@ -632,28 +649,65 @@ function applySnow(enabled){
  if(!enabled){old?.remove();return;}
  if(old)return;
  const layer=el('div','',document.body);layer.id='festiveSnow';layer.setAttribute('aria-hidden','true');
- const count=window.innerWidth<600?22:40;
+ const count=window.innerWidth<600?28:56;
  for(let i=0;i<count;i++){
   const flake=el('span','',layer);
   flake.style.setProperty('--x',Math.random()*100+'%');
-  flake.style.setProperty('--size',(2+Math.random()*5)+'px');
+  flake.style.setProperty('--size',(2+Math.random()*6)+'px');if(i%7===0){flake.className='crystal';flake.textContent='❄';}
   flake.style.setProperty('--duration',(9+Math.random()*14)+'s');
   flake.style.setProperty('--delay',(-Math.random()*23)+'s');
-  flake.style.setProperty('--drift',(-35+Math.random()*70)+'px');
+  flake.style.setProperty('--drift',(-75+Math.random()*150)+'px');
   flake.style.setProperty('--opacity',(.35+Math.random()*.45).toFixed(2));
  }
 }
-const prefKeys=["snow_enabled","snowmen_enabled","christmas_lights","festive_banner","road_animation","compact_grid"];
-let currentPrefs={snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,road_animation:true,compact_grid:true};
+const prefKeys=["festive_sound","snow_enabled","snowmen_enabled","christmas_lights","festive_banner","road_animation","compact_grid"];
+let currentPrefs={festive_sound:false,snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,road_animation:true,compact_grid:true};
 function toggleDecoration(id,on,build){
  let node=document.getElementById(id);
  if(!on){node?.remove();return;}
  if(!node){node=el('div','',document.body);node.id=id;node.setAttribute('aria-hidden','true');build(node);}
 }
+let snowmanTimer=null, snowmanEnd=null, crunchTimers=[], festiveAudio=null;
+const reducedFestive=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function unlockFestiveAudio(){
+ if(!currentPrefs.festive_sound && !$('snowmanPreview')?.matches(':focus'))return;
+ try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!festiveAudio)festiveAudio=new Audio();if(festiveAudio.state==='suspended')festiveAudio.resume().catch(()=>{});}catch(e){}
+}
+document.addEventListener('pointerdown',unlockFestiveAudio,{passive:true});
+document.addEventListener('keydown',unlockFestiveAudio);
+function snowCrunch(){
+ if(!currentPrefs.festive_sound||!festiveAudio||festiveAudio.state!=='running'||document.hidden)return;
+ const ctx=festiveAudio;
+ const dur=.19,buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*dur),ctx.sampleRate),samples=buffer.getChannelData(0);
+ let last=0;
+ for(let i=0;i<samples.length;i++){last=.55*last+.45*(Math.random()*2-1);const t=i/samples.length;samples[i]=last*Math.pow(1-t,2)*(.55+.45*Math.sin(i*.12)**2);}
+ const src=ctx.createBufferSource();src.buffer=buffer;const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=1150;filter.Q.value=.65;const gain=ctx.createGain();gain.gain.value=.10;src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start();
+}
+function clearSnowman(){
+ clearTimeout(snowmanTimer);snowmanTimer=null;clearTimeout(snowmanEnd);snowmanEnd=null;crunchTimers.forEach(clearTimeout);crunchTimers=[];
+ document.getElementById('festiveSnowmen')?.remove();
+}
+function scheduleSnowman(delay=35000+Math.random()*30000){
+ if(snowmanTimer||snowmanEnd||!currentPrefs.snowmen_enabled||reducedFestive())return;
+ snowmanTimer=setTimeout(()=>{snowmanTimer=null;if(document.hidden||!$('login').hidden){scheduleSnowman(15000);return;}showSnowman();},delay);
+}
+function showSnowman(preview=false){
+ if(reducedFestive()||document.hidden||!$('login').hidden)return;
+ clearSnowman();
+ const root=el('div','',document.body);root.id='festiveSnowmen';root.setAttribute('aria-hidden','true');
+ root.className=Math.random()<.5?'from-left':'from-right';
+ const n=el('div','',root);n.className='festive-snowman';
+ n.innerHTML='<svg viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="109" rx="38" ry="5" fill="#b9d7e8" opacity=".6"/><g class="snowman-wobble"><circle cx="50" cy="79" r="29" fill="#f8fdff" stroke="#aac8d9" stroke-width="1.5"/><circle cx="50" cy="47" r="22" fill="#fff" stroke="#aac8d9" stroke-width="1.5"/><path d="M30 55q20 12 40 0l-2 10q-18 7-35-1z" fill="#ce303d"/><path d="M61 62l9 24 9-3-10-24" fill="#ce303d"/><path d="M33 27l4-20h28l4 20z" fill="#26313c"/><rect x="29" y="24" width="44" height="7" rx="3" fill="#26313c"/><path d="M36 20h30v5H36z" fill="#d84148"/><circle cx="43" cy="42" r="2.6" fill="#243447"/><circle cx="57" cy="42" r="2.6" fill="#243447"/><path d="M49 47l19 3-19 5z" fill="#f08b29"/><path d="M42 55q7 6 14 0" stroke="#334155" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="50" cy="74" r="3" fill="#26313c"/><circle cx="50" cy="86" r="3" fill="#26313c"/><path d="M25 72L10 58m5 5-5-12M75 72l15-14m-5 5 5-12" stroke="#8e6044" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>';
+ for(let i=0;i<7;i++){const p=el('i','',root);p.className='snow-puff';p.style.setProperty('--i',i);}
+ for(let i=0;i<6;i++)crunchTimers.push(setTimeout(snowCrunch,700+i*450));
+ snowmanEnd=setTimeout(()=>{root.remove();snowmanEnd=null;crunchTimers=[];scheduleSnowman();},8500);
+}
+function setSnowmanShow(on){if(!on)clearSnowman();else scheduleSnowman(5000);}
+$('snowmanPreview').onclick=()=>{unlockFestiveAudio();showSnowman(true);};
 function applyPreferences(p){
  currentPrefs={...currentPrefs,...p};
  applySnow(currentPrefs.snow_enabled);
- toggleDecoration('festiveSnowmen',currentPrefs.snowmen_enabled,root=>{for(let i=0;i<2;i++){const n=el('span','⛄',root);n.className='festive-snowman';}});
+ setSnowmanShow(currentPrefs.snowmen_enabled);
  toggleDecoration('festiveLights',currentPrefs.christmas_lights,root=>{for(let i=0;i<28;i++){const n=el('i','',root);n.style.setProperty('--bulb',['#f87171','#facc15','#4ade80','#60a5fa'][i%4]);n.style.setProperty('--delay',(-i*.22)+'s');}});
  let banner=document.getElementById('festiveGreeting');
  if(currentPrefs.festive_banner&&!banner){banner=document.createElement('div');banner.id='festiveGreeting';banner.textContent='🎄 Merry Christmas from PrepTrack! 🎄';$('dashboard').prepend(banner);}
@@ -681,7 +735,7 @@ async function savePreferences(patch){
 }
 $('snowToggle').onclick=()=>savePreferences({snow_enabled:!currentPrefs.snow_enabled});
 document.querySelectorAll('[data-pref]').forEach(n=>n.onchange=()=>savePreferences({[n.dataset.pref]:n.checked}));
-$('festiveAllOff').onclick=()=>savePreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false});
+$('festiveAllOff').onclick=()=>savePreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false});
 function closeAdminCentre(){ $('adminCentre').hidden=true;$('dashboard').classList.remove('admin-centre-mode');}
 $('adminCentreOpen').onclick=()=>{
  if(currentStaff?.role!=='admin')return;
@@ -1689,7 +1743,7 @@ $('refresh').onclick = () =>
   load().catch(report);
 
 $('logout').onclick = async () => {
-  snowReadVersion++;applyPreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
+  snowReadVersion++;applyPreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
 
   try {
     check(await db.auth.signOut());
