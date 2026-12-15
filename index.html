@@ -919,6 +919,12 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 #ptHomeNav{align-items:center;flex-wrap:nowrap}#ptHomeNav #logout{margin-left:auto;flex-shrink:0;min-height:36px;padding:7px 12px;font-size:13px;white-space:nowrap}#ptHomeNav #appraisalOpen{min-width:0;min-height:36px}@media(max-width:560px){#ptHome span{display:none}#ptHomeNav{gap:5px}#ptHomeNav #appraisalOpen,#ptHomeNav #logout{font-size:12px;padding:7px 8px}#ptHome{padding:7px 8px;white-space:nowrap}}
 /* Keep advert imagery visibly distinct from damage evidence. */
 .advert-gallery-panel{margin:12px 0;padding:12px;border:1px solid #dbe3eb;border-radius:10px;background:#fff;min-width:0}.advert-gallery-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.advert-gallery-heading h3{margin:0;color:#213e55}.advert-gallery-panel p{font-size:12px;color:#52677d;margin:6px 0}.advert-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}.advert-gallery-grid button{position:relative;display:grid;place-items:center;aspect-ratio:4/3;min-width:0;padding:0;overflow:hidden;border:1px solid #dbe3eb;border-radius:7px;background:#eef2f6;color:#213e55}.advert-gallery-grid img{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;display:block}.advert-gallery-grid img[hidden]{display:none}.advert-gallery-grid button>span{position:absolute;right:4px;bottom:4px;font-size:10px;background:#213e55d9;color:white;padding:2px 5px;border-radius:4px}.advert-gallery-panel details{margin-top:10px}.advert-gallery-panel summary{cursor:pointer;font-size:13px;font-weight:650}.advert-gallery-panel textarea{width:100%;box-sizing:border-box;font:inherit;font-size:12px;margin:6px 0}
+/* Native-aspect-ratio advert imagery; fixed cards never stretch or crop a photograph. */
+#vehicles .vehicle-card .stock-summary-thumb,.advert-gallery-grid img,.vehicle-art img.advertised-photo,.road-car-art img.advertised-photo{object-fit:contain!important;object-position:center;image-rendering:auto}
+.advert-gallery-grid button{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#vehiclePhotoLarge{width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain!important;object-position:center;image-rendering:auto}
+.vehicle-photo-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#vehiclePhotoFeedback{pointer-events:none}
 </style>
 </head>
 
@@ -2127,26 +2133,30 @@ function damage(v, card) {
   );
 }
 
-function stockImageUrl(src,width,height){
- const u=new URL(src);
- if(u.protocol!=='https:'||u.hostname!=='images.netdirector.auto')throw Error('Unexpected image source');
+// Retain the actual source key and use no fixed-height image transforms.
+function stockImageVariant(src,resizeWidth=null){
+ const trusted=trustedAdvertPhoto(src);if(!trusted)throw Error('Unexpected image source');
+ const u=new URL(trusted);
  try{
   const encoded=decodeURIComponent(u.pathname.slice(1)).replace(/-/g,'+').replace(/_/g,'/');
   const raw=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   const options=JSON.parse(new TextDecoder().decode(raw));
-  if(!options.key||!options.bucket||!options.edits?.resize)return u.href;
-  options.edits.resize={width,height,fit:'inside',withoutEnlargement:true};
-  if(options.edits.jpeg)options.edits.jpeg={...options.edits.jpeg,quality:90};
+  if(typeof options.key!=='string'||typeof options.bucket!=='string')return u.href;
+  // Original-resolution public asset: omit all preview resize/padding/crop edits.
+  delete options.edits;
+  if(resizeWidth!==null)options.edits={resize:{width:resizeWidth,withoutEnlargement:true}};
   const bytes=new TextEncoder().encode(JSON.stringify(options));
   const base64=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''));
   return u.origin+'/'+encodeURIComponent(base64);
- }catch(e){return u.href;}
+ }catch{return u.href;}
 }
+function stockOriginalImageUrl(src){return stockImageVariant(src);}
+function stockImageUrl(src,width,height){return stockImageVariant(src,width);}
 function loadStockImage(img,src,width,height,failed){
- const original=new URL(src).href;
- const large=stockImageUrl(src,width,height);
- img.onerror=()=>{if(img.src!==original){img.onerror=failed;img.src=original;}else{img.onerror=null;failed();}};
- img.src=large;
+ const candidates=[...new Set([stockImageUrl(src,width,height),stockOriginalImageUrl(src),new URL(src).href])];
+ let next=0;
+ function loadNext(){if(next>=candidates.length){img.onerror=null;failed();return;}img.onerror=loadNext;img.src=candidates[next++];}
+ loadNext();
 }
 // Missing or non-physical advertised photographs are a preparation warning, not a task reset.
 const failedStockPhotos=new Set();
@@ -2177,13 +2187,13 @@ function showGalleryPhoto(preview=''){
  const request=++vehiclePhotoRequest;
  $('vehiclePhotoTitle').textContent=title||'Vehicle photograph';img.alt=title;
  img.hidden=true;feedback.textContent='Loading larger photograph…';img.onload=null;img.onerror=null;img.removeAttribute('src');
- const candidates=[...new Set([stockImageUrl(src,2560,1920),stockImageUrl(src,1920,1440),src,preview].filter(x=>{try{return new URL(x).protocol==='https:'&&new URL(x).hostname==='images.netdirector.auto';}catch{return false;}}))];
+ const candidates=[...new Set([stockOriginalImageUrl(src),stockImageUrl(src,2560,1920),src,preview].map(trustedAdvertPhoto).filter(Boolean))];
  let next=0;
  function loadNext(){
   if(request!==vehiclePhotoRequest||!dialog.open)return;
   if(next>=candidates.length){img.hidden=true;feedback.textContent='The photograph could not be loaded.';return;}
   const url=candidates[next++];
-  img.onload=()=>{if(request!==vehiclePhotoRequest||!dialog.open)return;img.hidden=false;feedback.textContent=next>1?'Showing an available source image.':'';};
+  img.onload=()=>{if(request!==vehiclePhotoRequest||!dialog.open)return;img.hidden=false;feedback.textContent=(url===stockOriginalImageUrl(src)?'Original source':'Available source version')+' · '+img.naturalWidth+' × '+img.naturalHeight+' px';};
   img.onerror=loadNext;img.src=url;
  }
  if(!dialog.open)dialog.showModal();
@@ -2308,7 +2318,7 @@ function advertGalleryPanel(v,host){
  el('p','Sales photographs only. Staff damage and appraisal photographs are kept in their own gallery.',panel);
  if(urls.length){
  const grid=el('div','',panel);grid.className='advert-gallery-grid';
- urls.forEach((url,i)=>{const b=el('button','',grid);b.type='button';b.setAttribute('aria-label','Open advert photograph '+(i+1)+' of '+urls.length);const img=el('img','',b);img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.alt='Advert photograph '+(i+1);img.src=stockImageUrl(url,480,360);img.onerror=()=>{if(img.getAttribute('src')!==url){img.src=url;}else{img.onerror=null;img.hidden=true;el('small','Photo unavailable',b);}};el('span',String(i+1),b);b.onclick=()=>openVehiclePhoto(v,b,'',i);});
+ urls.forEach((url,i)=>{const b=el('button','',grid);b.type='button';b.setAttribute('aria-label','Open advert photograph '+(i+1)+' of '+urls.length);const img=el('img','',b);img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.alt='Advert photograph '+(i+1);loadStockImage(img,url,480,360,()=>{img.hidden=true;el('small','Photo unavailable',b);});el('span',String(i+1),b);b.onclick=()=>openVehiclePhoto(v,b,'',i);});
  }else el('p','Awaiting advert photographs.',panel);
  if(currentStaff?.role==='admin'&&activeVehicle(v)&&!isSoldVehicle(v)){
  const manage=el('details','',panel);el('summary','Import confirmed advert photo links',manage);
