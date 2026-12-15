@@ -824,6 +824,8 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
 #ptSeasonScene[data-theme="bonfire"] .season-icon,#ptSeasonScene[data-theme="newyear"] .season-icon{filter:drop-shadow(0 0 7px #ffd78b50)}
 @media(max-width:650px){.season-firework{transform:scale(.65)}.season-falling-egg{max-width:30px}}
 @media(prefers-reduced-motion:reduce){#ptSeasonAmbient{display:none!important}}
+/* Awaiting prep is a display-only image, never a stored photograph. */
+.awaiting-photo-placeholder .awaiting-prep-image{display:none!important}.vehicle-art.awaiting-photo-placeholder{width:min(100%,420px)}.vehicle-art.awaiting-photo-placeholder img.advertised-photo{width:100%;height:auto;max-width:420px;max-height:none}.stock-summary-photo-wrap.awaiting-photo-placeholder .stock-summary-thumb{object-fit:contain}
 /* Days advertised — kept inside the photo's upper-right corner. */
 .ad-age-photo{position:relative}.stock-summary-photo-wrap{display:block;position:relative;width:100%;min-width:0;line-height:0;border-radius:10px}.stock-summary-photo-wrap.photo-unavailable{min-height:25px;background:#eef1f4}
 .advertising-age-badge{position:absolute;top:5px;right:5px;z-index:3;display:inline-block;max-width:calc(100% - 10px);box-sizing:border-box;padding:4px 6px;border-radius:6px;background:#1e3449ed;color:white;line-height:1.15;font-size:10px;font-weight:750;white-space:nowrap;box-shadow:0 1px 4px #0003;pointer-events:none}
@@ -2022,6 +2024,17 @@ function loadStockImage(img,src,width,height,failed){
 }
 // Missing or non-physical advertised photographs are a preparation warning, not a task reset.
 const failedStockPhotos=new Set();
+const awaitingPrepImage='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360"><rect width="600" height="360" rx="16" fill="#edf2f7"/><rect x="16" y="16" width="568" height="328" rx="14" fill="#e4ebf2" stroke="#ccd9e5" stroke-width="2"/><ellipse cx="300" cy="218" rx="185" ry="17" fill="#c9d5e0"/><g transform="translate(120 64) scale(3.6)"><path d="M8 29L15 16L33 13L43 4H70L84 16L94 22V34H8Z" fill="#59799c"/><path d="M39 13L46 7H68L76 14Z" fill="#dbeafe"/><circle cx="25" cy="33" r="8" fill="#27384b"/><circle cx="78" cy="33" r="8" fill="#27384b"/></g><rect x="119" y="250" width="362" height="62" rx="12" fill="#fff1d6" stroke="#e9bd72" stroke-width="2"/><text x="300" y="289" fill="#92400e" font-family="Arial,sans-serif" font-size="30" font-weight="700" text-anchor="middle">AWAITING PREP</text></svg>');
+function realStockPhoto(v){const s=v.advertised_stock;if(!s?.photo_url||s.physical_photo===false)return null;try{const u=new URL(s.photo_url);return u.protocol==='https:'&&u.hostname==='images.netdirector.auto'?u.href:null;}catch{return null;}}
+function setAwaitingPhoto(img,host){img.onerror=null;img.src=awaitingPrepImage;img.alt='Awaiting prep — temporary placeholder until a vehicle photograph is available';host.classList.add('awaiting-photo-placeholder');}
+function summaryStockPhoto(v,title){
+ const wrap=el('span','',title);wrap.className='stock-summary-photo-wrap';
+ const img=el('img','',wrap);img.className='stock-summary-thumb';img.loading='lazy';img.referrerPolicy='no-referrer';
+ const src=realStockPhoto(v);
+ if(src){img.alt=[v.make,v.model,v.registration].join(' ');try{loadStockImage(img,src,400,267,()=>{wrap.querySelector('.advertising-age-badge')?.remove();setAwaitingPhoto(img,wrap);markPhotoFailed(v);});adAgeBadge(v,wrap);}catch{setAwaitingPhoto(img,wrap);markPhotoFailed(v);}}
+ else setAwaitingPhoto(img,wrap);
+ title.prepend(wrap);
+}
 function vehicleStatus(v){
  if(v.sold)return 'Sold';
  if(v.vehicle_status&&v.vehicle_status!=='Sold')return v.vehicle_status;
@@ -2064,20 +2077,20 @@ function advertisingDateEditor(v,host){
  action('Save advertised date',panel,async()=>{const date=input.value||null;if(date&&date>today())throw Error('Advertisement date cannot be in the future.');if(date&&v.sold_at&&Date.parse(date)>Date.parse(v.sold_at))throw Error('Advertisement date cannot be after sale.');const saved=check(await db.from('vehicles').update({advertised_since:date}).eq('id',v.id).select('advertised_since,first_advertised_seen_at').single());Object.assign(v,saved);help.textContent=advertisingAge(v).hint;refreshAdAge(v);feedback.textContent='Saved ✓';});
 }
 function advertisedPhoto(v,host){
- const src=v.advertised_stock?.photo_url;
- if(!src)return;
- try{
+ const src=realStockPhoto(v);
  const fallback=host.querySelector('svg');
- const img=el('img','',host);img.className='advertised-photo';img.alt=[v.make,v.model,v.registration].join(' ');img.loading='lazy';img.referrerPolicy='no-referrer';
- const expanded=host.classList.contains('vehicle-art');
- loadStockImage(img,src,expanded?1200:400,expanded?800:267,()=>{img.remove();if(fallback){fallback.hidden=false;fallback.removeAttribute('aria-hidden');}markPhotoFailed(v);});
+ const img=el('img','',host);img.className='advertised-photo';img.loading='lazy';img.referrerPolicy='no-referrer';
  if(fallback)fallback.hidden=true;
+ if(!src){setAwaitingPhoto(img,host);return;}
+ img.alt=[v.make,v.model,v.registration].join(' ');
+ const expanded=host.classList.contains('vehicle-art');
+ let full=null;
+ const failed=()=>{host.querySelector('.advertising-age-badge')?.remove();full?.remove();setAwaitingPhoto(img,host);markPhotoFailed(v);};
+ try{
+ loadStockImage(img,src,expanded?1200:400,expanded?800:267,failed);
  adAgeBadge(v,host);
- if(expanded){
-  const full=el('a','View larger photo',host.parentElement);
-  full.className='stock-full-photo';full.href=stockImageUrl(src,1200,800);full.target='_blank';full.rel='noopener noreferrer';
- }
- }catch(e){}
+ if(expanded){full=el('a','View larger photo',host.parentElement);full.className='stock-full-photo';full.href=stockImageUrl(src,1200,800);full.target='_blank';full.rel='noopener noreferrer';}
+ }catch{failed();}
 }
 function jlrServicePanel(v,card){
  const make=String(v.make||'').trim().toLowerCase();
@@ -2169,10 +2182,7 @@ function render() {
     const hasMileage=mileage!=null&&String(mileage).trim()!==''&&Number.isFinite(Number(String(mileage).replace(/,/g,'')))&&Number(String(mileage).replace(/,/g,''))>=0;
     el('span',hasMileage?Number(String(mileage).replace(/,/g,'')).toLocaleString('en-GB')+' miles':'Mileage unknown',regLine).className='vehicle-card-mileage';
     el('span',[v.make,v.model].filter(Boolean).join(' '),identity).className='vehicle-card-model';
-    if(v.advertised_stock?.photo_url){
-      const thumbWrap=el('span','',title);thumbWrap.className='stock-summary-photo-wrap';const thumb=el('img','',thumbWrap);thumb.className='stock-summary-thumb';thumb.alt='';thumb.loading='lazy';thumb.referrerPolicy='no-referrer';
-      try{const u=new URL(v.advertised_stock.photo_url);if(u.protocol==='https:'&&u.hostname==='images.netdirector.auto'){loadStockImage(thumb,u.href,400,267,()=>{thumbWrap.classList.add('photo-unavailable');thumb.remove();markPhotoFailed(v);});adAgeBadge(v,thumbWrap);title.prepend(thumbWrap);}else thumbWrap.remove();}catch(e){thumbWrap.remove();}
-    }
+    summaryStockPhoto(v,title);
     prepPhotoLabel(v,title);
     if(v.sold) el('span','SOLD',title).className='sold-label';
     const headerActions=el('span','',summary);headerActions.className='vehicle-header-actions';
