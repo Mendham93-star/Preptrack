@@ -733,6 +733,14 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 .pt-header-tree.tree-3{right:4%;width:clamp(36px,5.5vw,72px);bottom:3px}
 @media(max-width:650px){.pt-header-tree.tree-0,.pt-header-tree.tree-3{display:none}.pt-header-tree.tree-1{left:3%;width:45px}.pt-header-tree.tree-2{right:3%;width:45px}.header-snowbank{height:9px}}
 @media(max-width:350px){.pt-header-tree.tree-1,.pt-header-tree.tree-2{width:31px;bottom:2px}}
+/* Registration lookup */
+.reg-fetch-row{display:flex;align-items:stretch;gap:6px;min-width:0;grid-column:1/-1}
+.reg-fetch-row input{flex:1;min-width:0;text-transform:uppercase}
+#fetchVehicleDetails{white-space:nowrap;background:#213e55;color:#fff}
+#regFetchResult{grid-column:1/-1;background:#f4f8fc;border:1px solid #d4e1eb;border-radius:8px;padding:10px;font-size:12px;color:#263e52}
+#regFetchResult[hidden]{display:none!important}
+#regFetchResult small{display:block;margin:3px 0}
+#regFetchResult button{margin:6px 0}
 </style>
 </head>
 
@@ -781,8 +789,8 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 
   <form id="vehicleForm">
 
-    <input name="registration"
-      placeholder="Registration" required>
+    <div class="reg-fetch-row"><input name="registration" placeholder="Registration" aria-label="Vehicle registration" required maxlength="16" autocapitalize="characters" spellcheck="false"><button id="fetchVehicleDetails" type="button">Fetch Details</button></div>
+    <div id="regFetchResult" role="status" aria-live="polite" hidden></div>
 
     <input name="make"
       placeholder="Make" required>
@@ -796,7 +804,7 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
     <input name="notes"
       placeholder="Notes">
 
-    <button>Add Vehicle</button>
+    <button type="submit">Add Vehicle</button>
 
   </form>
 </section>
@@ -2324,13 +2332,49 @@ $('loginForm').onsubmit = async e => {
 
 // ADD NEW VEHICLE
 
+const normaliseVehicleReg=value=>String(value||'').toUpperCase().replace(/\s+/g,'').trim();
+const lookupRegInput=$('vehicleForm').elements.namedItem('registration');
+let regLookupVersion=0;
+lookupRegInput.addEventListener('input',()=>{regLookupVersion++;$('regFetchResult').hidden=true;$('regFetchResult').replaceChildren();});
+$('vehicleForm').addEventListener('reset',()=>{regLookupVersion++;$('regFetchResult').hidden=true;$('regFetchResult').replaceChildren();});
+async function fetchRegistrationDetails(reg){
+ // External provider integration belongs here; no external lookup is active yet.
+ const records=check(await db.from('vehicles').select('id,registration,make,model,stock_number,advertised_stock,mot_expiry_date,recall_status,archived_at,deleted_at,sold'));
+ return {existing:records.filter(v=>normaliseVehicleReg(v.registration)===reg),external:null};
+}
+$('fetchVehicleDetails').onclick=async()=>{
+ if(currentStaff?.role!=='admin')return;
+ const button=$('fetchVehicleDetails'),result=$('regFetchResult'),reg=normaliseVehicleReg(lookupRegInput.value),version=++regLookupVersion;
+ result.hidden=false;result.replaceChildren();
+ if(!/^[A-Z0-9]{1,8}$/.test(reg)){el('p','Enter a valid UK registration first.',result);return;}
+ lookupRegInput.value=reg;button.disabled=true;button.textContent='Checking…';
+ try{
+ const data=await fetchRegistrationDetails(reg);
+ if(version!==regLookupVersion)return;
+ if(data.existing.length){
+ el('strong','Already recorded — do not add a duplicate',result);
+ for(const v of data.existing){
+ const info=el('div','',result);el('p',[v.registration,v.make,v.model,v.deleted_at?'(Recycle bin)':v.archived_at?'(Archived)':v.sold?'(Sold)':'(In stock)'].join(' '),info);
+ const st=v.advertised_stock||{};
+ for(const [label,value] of [['Year',st.year],['Colour',st.colour],['Fuel',st.fuel],['Transmission',st.transmission],['Advertised mileage',st.mileage],['MOT expiry',fmt(v.mot_expiry_date)],['Recall status',v.recall_status||'Not checked']])if(value!=null&&value!=='')el('small',label+': '+value,info);
+ action('Open existing vehicle',info,async()=>{await load();closeAdminCentre();$('recordScope').value=v.deleted_at?'deleted':v.archived_at?'archived':'active';$('search').value=v.registration;expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});});
+ }
+ }else{el('strong','No matching vehicle in PrepTrack',result);el('p','External registration lookup is not connected yet. Enter make and model manually for now.',result);}
+ }catch(e){if(version===regLookupVersion)el('p','Lookup failed: '+(e.message||'Please try again.'),result);}
+ finally{button.disabled=false;button.textContent='Fetch Details';}
+};
 $('vehicleForm').onsubmit = async e => {
   e.preventDefault();
 
-  const b = e.target.querySelector('button');
+  const b = e.target.querySelector('button[type="submit"]');
   b.disabled = true;
 
   try {
+    const reg=normaliseVehicleReg(e.target.elements.namedItem('registration').value);
+    if(!/^[A-Z0-9]{1,8}$/.test(reg))throw Error('Enter a valid UK registration.');
+    const lookup=await fetchRegistrationDetails(reg);
+    if(lookup.existing.length)throw Error('This registration already exists. Use Fetch Details to open its existing record.');
+    e.target.elements.namedItem('registration').value=reg;
     const v = check(
       await db.from('vehicles')
         .insert(
