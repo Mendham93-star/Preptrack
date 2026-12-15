@@ -1049,6 +1049,31 @@ function comparePrepStock(a,b){const ap=prepPriority(a),bp=prepPriority(b);retur
 function reorderPrepCards(){if($('recordScope').value!=='active')return;const root=$('vehicles'),byId=new Map(vehicles.map(v=>[String(v.id),v]));const cards=Array.from(root.children).filter(e=>e.dataset.stockVehicle&&byId.has(e.dataset.stockVehicle));const sorted=[...cards].sort((a,b)=>comparePrepStock(byId.get(a.dataset.stockVehicle),byId.get(b.dataset.stockVehicle)));if(cards.some((e,i)=>e!==sorted[i]))for(const e of sorted)root.append(e);}
 function updateStockAgeBadge(v,badge){const a=stockAge(v);badge.textContent=a.text;badge.dataset.ageTone=a.tone;badge.title=a.hint;badge.setAttribute('aria-label',a.text+'. '+a.hint);}
 function stockAgeBadge(v,host){host.classList.add('ad-age-photo');const b=el('span','',host);b.className='advertising-age-badge stock-age-badge';b.dataset.stockAgeId=String(v.id);updateStockAgeBadge(v,b);return b;}
+function validVehicleMileage(value){if(value==null||String(value).trim()==='')return null;const n=Number(String(value).replace(/,/g,''));return Number.isInteger(n)&&n>=0&&n<=2000000?n:null;}
+function vehicleMileage(v){return validVehicleMileage(v.current_mileage)??validVehicleMileage(v.advertised_stock?.mileage);}
+function mileageText(v){const n=vehicleMileage(v);return n===null?'Mileage unknown':n.toLocaleString('en-GB')+' miles';}
+function mileageEditor(v,host,badge){
+ const panel=el('div','',host);panel.className='advertising-date-editor mileage-editor';el('strong','Current mileage',panel);
+ const source=el('p','',panel);const imported=validVehicleMileage(v.advertised_stock?.mileage);
+ const describe=()=>{source.textContent=validVehicleMileage(v.current_mileage)!==null?'Manually recorded odometer reading: '+mileageText(v):imported!==null?'Advertised mileage: '+imported.toLocaleString('en-GB')+' miles (not manually verified)':'Mileage not recorded';};
+ describe();
+ if(imported!==null)el('small','Original advertised mileage: '+imported.toLocaleString('en-GB')+' miles. This will be retained.',panel);
+ if(currentStaff?.role!=='admin')return;
+ const label=el('label','Actual odometer reading (miles)',panel);const input=el('input','',label);input.type='text';input.inputMode='numeric';input.maxLength=16;input.placeholder='e.g. 48,500';input.value=v.current_mileage??imported??'';
+ el('small','Enter whole miles, or clear the field to use the original advertised mileage.',panel);
+ const feedback=el('p','',panel);feedback.setAttribute('role','status');
+ action('Save mileage',panel,async()=>{
+  const raw=input.value.trim(),value=validVehicleMileage(raw);
+  if(raw&&(!/^\d[\d,]*$/.test(raw)||value===null)){feedback.textContent='Enter a valid mileage between 0 and 2,000,000.';return;}
+  const previous=validVehicleMileage(v.current_mileage);
+  if(value===previous){feedback.textContent='No changes to save.';return;}
+  if(value!==null&&vehicleMileage(v)!==null&&value<vehicleMileage(v)&&!confirm('This reading is lower than the previously displayed mileage. Save the correction?'))return;
+  let q=db.from('vehicles').update({current_mileage:value}).eq('id',v.id);
+  q=previous===null?q.is('current_mileage',null):q.eq('current_mileage',previous);
+  const saved=check(await q.select('current_mileage').single());Object.assign(v,saved);
+  input.value=v.current_mileage??'';badge.textContent=mileageText(v);badge.title=v.current_mileage!=null?'Manually recorded mileage':'Advertised mileage (if available)';describe();feedback.textContent='Mileage saved ✓';
+ });
+}
 function stockArrivalEditor(v,host){const panel=el('div','',host);panel.className='advertising-date-editor';el('strong','Stock arrival date',panel);const hint=el('p',stockAge(v).hint,panel);if(currentStaff?.role!=='admin')return;const label=el('label','Actual physical arrival date',panel);const input=el('input','',label);input.type='date';input.max=isSoldVehicle(v)&&v.sold_at?ukStockDay(v.sold_at):today();input.value=v.stock_arrival_date||'';el('small','Leave blank if unknown; the displayed stock age will be a minimum based on recorded dates.',panel);const feedback=el('p','',panel);feedback.setAttribute('role','status');action('Save arrival date',panel,async()=>{const date=input.value||null;if(date&&date>input.max)throw Error('Arrival date cannot be after today or the sale date.');const saved=check(await db.from('vehicles').update({stock_arrival_date:date}).eq('id',v.id).select('stock_arrival_date').single());Object.assign(v,saved);hint.textContent=stockAge(v).hint;for(const badge of document.querySelectorAll('[data-stock-age-id]'))if(badge.dataset.stockAgeId===String(v.id))updateStockAgeBadge(v,badge);reorderPrepCards();feedback.textContent='Saved ✓';});}
 
 const bucket = db.storage.from('damage-photos');
@@ -1543,7 +1568,7 @@ function renderAnalytics(){
  for(const [label,list] of rows){const d=el('details','',urgent);d.className='analytics-alert';d.dataset.severity=list.length?((label==='MOT expired'||label==='Outstanding safety recalls')?'critical':'attention'):'clear';const sum=el('summary','',d);el('strong',label,sum);el('span',String(list.length)+' · '+pct(list.length,total),sum);if(!list.length)el('p','No matching vehicles.',d);else for(const v of list.slice().sort((a,b)=>String(a.registration).localeCompare(String(b.registration))))el('small',[v.registration,v.make,v.model].join(' '),d);}
  el('p','MOT dates and service thresholds use recorded dates only. Missing dates are not assumed valid.',urgent).className='ac-note';
  const coverage=panel('Vehicle information coverage');
- const fields=[['Recall status verified',v=>['Outstanding','Clear'].includes(v.recall_status)],['MOT expiry',v=>days(v.mot_expiry_date)!==null],['Last service',v=>days(v.last_service_date)!==null],['VIN',v=>!!v.vin],['Asking price',v=>Number(v.advertised_stock?.price_gbp)>0],['Mileage',v=>v.advertised_stock?.mileage!=null&&v.advertised_stock.mileage!=='' ],['Fuel type',v=>!!v.advertised_stock?.fuel],['Transmission',v=>!!v.advertised_stock?.transmission],['Colour',v=>!!v.advertised_stock?.colour],['Year',v=>!!v.advertised_stock?.year],['Photograph available',v=>!missingPhoto.includes(v)]];
+ const fields=[['Recall status verified',v=>['Outstanding','Clear'].includes(v.recall_status)],['MOT expiry',v=>days(v.mot_expiry_date)!==null],['Last service',v=>days(v.last_service_date)!==null],['VIN',v=>!!v.vin],['Asking price',v=>Number(v.advertised_stock?.price_gbp)>0],['Mileage',v=>vehicleMileage(v)!==null],['Fuel type',v=>!!v.advertised_stock?.fuel],['Transmission',v=>!!v.advertised_stock?.transmission],['Colour',v=>!!v.advertised_stock?.colour],['Year',v=>!!v.advertised_stock?.year],['Photograph available',v=>!missingPhoto.includes(v)]];
  for(const [label,test] of fields)bar(coverage,label,stock.filter(test).length,total);
  const mix=panel('Stock breakdown');
  for(const [title,get] of [['Make',v=>v.make],['Fuel',v=>v.advertised_stock?.fuel],['Transmission',v=>v.advertised_stock?.transmission],['Vehicle status',v=>vehicleStatus(v)||'Not set']]){
@@ -1554,7 +1579,7 @@ function renderAnalytics(){
  const filter=el('select','',details);for(const [val,label] of [['all','All unsold vehicles'],['recall','Outstanding safety recalls'],['recallUnknown','Recall status not checked'],['mot','MOT missing / expired / due soon'],['service','Service information missing / threshold reached'],['photo','Missing physical photo'],['ready','All road stages completed']]){const o=el('option',label,filter);o.value=val;}
  const tableWrap=el('div','',details);tableWrap.className='analytics-table-wrap';
  function drawPriority(){tableWrap.replaceChildren();const table=el('table','',tableWrap);const head=el('thead','',table),hr=el('tr','',head);for(const label of ['Registration / vehicle','Prep','Next checkpoint','MOT expiry','Last service','Price','Mileage','Recorded since'])el('th',label,hr);const body=el('tbody','',table);const mode=filter.value;const list=stock.filter(v=>mode==='all'||mode==='recall'&&v.recall_status==='Outstanding'||mode==='recallUnknown'&&(!v.recall_status||v.recall_status==='Not checked')||mode==='mot'&&[...motMissing,...motExpired,...motSoon].includes(v)||mode==='service'&&[...serviceMissing,...serviceDue].includes(v)||mode==='photo'&&missingPhoto.includes(v)||mode==='ready'&&ready.includes(v)).sort((a,b)=>progress(a)-progress(b)||String(a.created_at||'').localeCompare(String(b.created_at||'')));
- for(const v of list){const tr=el('tr','',body),td=el('td','',tr);const link=el('button',v.registration||'Unknown',td);link.type='button';link.className='analytics-reg';link.onclick=()=>{closeAdminCentre();$('recordScope').value='active';$('search').value=v.registration||'';expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});};el('small',[v.make,v.model].join(' '),td);for(const val of [pct(progress(v),stages.length),stages.find(n=>!done(v,n))||'All complete',fmt(v.mot_expiry_date),fmt(v.last_service_date),Number(v.advertised_stock?.price_gbp)>0?money(Number(v.advertised_stock.price_gbp)):'Not recorded',v.advertised_stock?.mileage!=null&&v.advertised_stock.mileage!==''?Number(v.advertised_stock.mileage).toLocaleString('en-GB')+' mi':'Not recorded',v.created_at?fmt(String(v.created_at).slice(0,10)):'Not recorded'])el('td',val,tr);}
+ for(const v of list){const tr=el('tr','',body),td=el('td','',tr);const link=el('button',v.registration||'Unknown',td);link.type='button';link.className='analytics-reg';link.onclick=()=>{closeAdminCentre();$('recordScope').value='active';$('search').value=v.registration||'';expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});};el('small',[v.make,v.model].join(' '),td);for(const val of [pct(progress(v),stages.length),stages.find(n=>!done(v,n))||'All complete',fmt(v.mot_expiry_date),fmt(v.last_service_date),Number(v.advertised_stock?.price_gbp)>0?money(Number(v.advertised_stock.price_gbp)):'Not recorded',vehicleMileage(v)!==null?vehicleMileage(v).toLocaleString('en-GB')+' mi':'Not recorded',v.created_at?fmt(String(v.created_at).slice(0,10)):'Not recorded'])el('td',val,tr);}
  if(!list.length){const tr=el('tr','',body),td=el('td','No matching vehicles.',tr);td.colSpan=8;}}
  filter.onchange=drawPriority;drawPriority();
  const groups=[['Overview',[stagesPanel,bottleneck,urgent,coverage]],['Stock mix',[mix]],['Priority vehicles',[details]]];
@@ -2265,7 +2290,7 @@ function stockDetails(v,card){
  const stock=v.advertised_stock;if(!stock)return;
  if(stock.variant)el('p',stock.variant,card);
  const box=el('div','',card);box.className='advertised-meta';
- for(const [label,value] of [['Year',stock.year],['Mileage',stock.mileage==null?null:Number(stock.mileage).toLocaleString('en-GB')+' miles'],['Advertised price',stock.price_gbp==null?null:'£'+Number(stock.price_gbp).toLocaleString('en-GB')],['Colour',stock.colour],['Fuel',stock.fuel],['Transmission',stock.transmission]]){
+ for(const [label,value] of [['Year',stock.year],['Advertised mileage',stock.mileage==null?null:Number(stock.mileage).toLocaleString('en-GB')+' miles'],['Advertised price',stock.price_gbp==null?null:'£'+Number(stock.price_gbp).toLocaleString('en-GB')],['Colour',stock.colour],['Fuel',stock.fuel],['Transmission',stock.transmission]]){
  if(value!=null&&value!=='')el('span',label+': '+value,box);
  }
  el('span','Source: Seacroft stock snapshot',box);
@@ -2315,9 +2340,7 @@ function render() {
     const identity=el('span','',title);identity.className='vehicle-identity';
     const regLine=el('span','',identity);regLine.className='vehicle-reg-line';
     el('span',v.registration||'Registration unknown',regLine);
-    const mileage=v.advertised_stock?.mileage;
-    const hasMileage=mileage!=null&&String(mileage).trim()!==''&&Number.isFinite(Number(String(mileage).replace(/,/g,'')))&&Number(String(mileage).replace(/,/g,''))>=0;
-    el('span',hasMileage?Number(String(mileage).replace(/,/g,'')).toLocaleString('en-GB')+' miles':'Mileage unknown',regLine).className='vehicle-card-mileage';
+    const mileageBadge=el('span',mileageText(v),regLine);mileageBadge.className='vehicle-card-mileage';mileageBadge.title=v.current_mileage!=null?'Manually recorded mileage':'Advertised mileage (if available)';
     const modelLabel=el('span',[v.make,v.model].filter(Boolean).join(' '),identity);modelLabel.className='vehicle-card-model';modelLabel.title=modelLabel.textContent;
     summaryStockPhoto(v,title);
     const photoCount=advertisedPhotoCount(v);const photoCountLabel=el('span',photoCount.text,title);photoCountLabel.className='vehicle-photo-count';photoCountLabel.dataset.prepTone=photoCount.tone;photoCountLabel.title=photoCount.hint;photoCountLabel.setAttribute('aria-label',photoCount.text+'. '+photoCount.hint);
@@ -2597,7 +2620,7 @@ function render() {
 
     const recallBadge=el('span',recallLabel(v),title);recallBadge.className='vehicle-recall-badge';recallBadge.dataset.status=v.recall_status||'Not checked';
     recallPanel(v,card,recallBadge);
-    stockArrivalEditor(v,extraInfo);advertisingDateEditor(v,extraInfo);
+    mileageEditor(v,extraInfo,mileageBadge);stockArrivalEditor(v,extraInfo);advertisingDateEditor(v,extraInfo);
     card.append(extraInfo);
     // BODYWORK AT THE BOTTOM
     if (vt.some(t => name(t) === 'Damage Check')) damage(v, extraInfo);
