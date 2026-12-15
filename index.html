@@ -741,6 +741,15 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 #regFetchResult[hidden]{display:none!important}
 #regFetchResult small{display:block;margin:3px 0}
 #regFetchResult button{margin:6px 0}
+/* Uniform compact add-vehicle form; results occupy their own row. */
+#vehicleForm{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:start;align-content:start}
+#vehicleForm>.reg-fetch-row{display:contents}
+#vehicleForm>.reg-fetch-row>input,#vehicleForm>.reg-fetch-row>button,#vehicleForm>input,#vehicleForm>button[type="submit"]{box-sizing:border-box;width:100%;min-width:0;max-width:none;height:42px;min-height:42px;max-height:42px;margin:0;padding:0 10px;font-size:13px;line-height:normal;align-self:start;border-radius:8px}
+#vehicleForm>button[type="submit"],#vehicleForm #fetchVehicleDetails{white-space:normal;line-height:1.1}
+#vehicleForm>#regFetchResult{grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box;align-self:start;overflow-wrap:anywhere}
+#vehicleForm>#regFetchResult[hidden]{display:none!important}
+@media(max-width:850px){#vehicleForm{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){#vehicleForm{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 
@@ -790,7 +799,7 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
   <form id="vehicleForm">
 
     <div class="reg-fetch-row"><input name="registration" placeholder="Registration" aria-label="Vehicle registration" required maxlength="16" autocapitalize="characters" spellcheck="false"><button id="fetchVehicleDetails" type="button">Fetch Details</button></div>
-    <div id="regFetchResult" role="status" aria-live="polite" hidden></div>
+    
 
     <input name="make"
       placeholder="Make" required>
@@ -798,13 +807,11 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
     <input name="model"
       placeholder="Model" required>
 
-    <input name="stock_number"
-      placeholder="Stock Number">
-
     <input name="notes"
       placeholder="Notes">
 
     <button type="submit">Add Vehicle</button>
+    <div id="regFetchResult" role="status" aria-live="polite" hidden></div>
 
   </form>
 </section>
