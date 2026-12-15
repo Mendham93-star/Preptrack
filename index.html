@@ -913,7 +913,7 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
   </form>
 </section>
 
-<section id="stockPanel" hidden><h2>Import stock</h2><p>These are a small sample of publicly indexed Regit listings, not a live feed. Prices and mileage may have changed. Confirm the full registration and vehicle before importing. No existing preparation record will be overwritten.</p><button id="stockClose" type="button">Close</button><div id="stockCandidates"></div><h3>Import additional stock</h3><p>Paste one vehicle per line: registration, make, model (tab separated). Existing registrations are matched without overwriting saved records.</p><textarea id="stockPaste" rows="5" style="width:100%;font:inherit" placeholder="AB12 CDE&#9;Ford&#9;Focus"></textarea><button id="stockBulk" type="button">Import confirmed rows</button><h3>Merge confirmed listing details</h3><p>Paste verified listing data as JSON (array of objects with registration, make, model and advertised_stock). Existing fields are preserved; differences are flagged for review.</p><textarea id="stockEnrichJson" rows="5" style="width:100%;font:inherit" placeholder='[{"registration":"AB12CDE","make":"Ford","model":"Focus","advertised_stock":{"colour":"Blue"}}]'></textarea><button id="stockEnrich" type="button">Merge listing details</button><p id="stockResult" role="status"></p><h3>Manage imported and existing stock</h3><p>Search active unsold vehicles and delete unwanted records here. Deleted vehicles go to the recycle bin and can be restored; preparation history and photos are retained.</p><label for="stockManageSearch">Find a vehicle</label><input id="stockManageSearch" type="search" placeholder="Registration, make or model" style="width:100%"><div id="stockManageRows"></div></section>
+<section id="stockPanel" hidden><h2>Import stock</h2><p>These are a small sample of publicly indexed Regit listings, not a live feed. Prices and mileage may have changed. Confirm the full registration and vehicle before importing. No existing preparation record will be overwritten.</p><button id="stockClose" type="button">Close</button><div id="stockCandidates"></div><h3>Import additional stock</h3><p>Paste one vehicle per line: registration, make, model (tab separated). Existing registrations are matched without overwriting saved records.</p><textarea id="stockPaste" rows="5" style="width:100%;font:inherit" placeholder="AB12 CDE&#9;Ford&#9;Focus"></textarea><button id="stockBulk" type="button">Import confirmed rows</button><h3>Merge confirmed listing details</h3><p>Paste verified listing data as JSON (array of objects with registration, make, model and advertised_stock). Existing fields are preserved; differences are flagged for review.</p><textarea id="stockEnrichJson" rows="5" style="width:100%;font:inherit" placeholder='[{"registration":"AB12CDE","make":"Ford","model":"Focus","advertised_stock":{"colour":"Blue"}}]'></textarea><button id="stockEnrich" type="button">Merge listing details</button><p id="stockResult" role="status"></p><h3>Manage imported and existing stock</h3><p>Search active unsold vehicles and delete unwanted records here. Deleted vehicles go to the recycle bin and can be restored; preparation history and photos are retained.</p><label for="stockManageSearch">Find a vehicle</label><input id="stockManageSearch" type="search" placeholder="Registration, make or model" style="width:100%"><div id="stockManageRows"></div><section class="ap-card" id="stockApiPanel"><h3>Check all stock — MOT, mileage &amp; recalls</h3><p>Checks active unsold vehicles using your registered vehicle-data provider. MOT mileage is a historical reading, not current mileage. Possible recall notices must be verified by VIN. Existing manual MOT dates and recall decisions are preserved.</p><p><a href="https://getfreecarcheck.co.uk/" target="_blank" rel="noopener noreferrer">Data: GetFreeCarCheck</a> · One lookup per vehicle. Keep this tab open until complete.</p><button id="stockApiRun" type="button">Check all active stock</button> <button id="stockApiStop" type="button" disabled>Stop checks</button><p id="stockApiStatus" role="status" aria-live="polite"></p><div id="stockApiResults"></div></section></section>
 <section id="auditPanel" hidden><h2>Admin audit log</h2><p>Read-only history of saved vehicle, preparation and staff changes. Latest 100 entries per page.</p><div class="toolbar"><button type="button" id="auditRefresh">Refresh log</button><button type="button" id="auditPrev">Previous</button><button type="button" id="auditNext">Next</button><button type="button" id="auditClose">Close log</button></div><p id="auditStatus" role="status"></p><div id="auditRows"></div></section>
 <div id="vehicles"></div>
 
@@ -2114,6 +2114,7 @@ function jlrServicePanel(v,card){
  }
 }
 function stockDetails(v,card){
+ const api=v.vehicle_api_check;if(api){const report=el('div','',card);report.className='advertised-meta';el('strong','Vehicle data check',report);el('span','Checked: '+fmt(String(api.checked_at||'').slice(0,10)),report);if(api.mot_expiry)el('span','API MOT expiry: '+fmt(api.mot_expiry)+(v.mot_expiry_date&&v.mot_expiry_date!==api.mot_expiry?' — differs from saved date; review':''),report);if(api.last_mot_mileage!=null)el('span','Last MOT mileage: '+Number(api.last_mot_mileage).toLocaleString('en-GB')+' mi'+(api.last_mot_date?' ('+fmt(api.last_mot_date)+')':''),report);el('span',api.possible_recalls==null?'Recall notices unavailable':api.possible_recalls+' possible recall notice(s) — confirm outstanding status by VIN',report);for(const item of api.recall_notices||[])if(item.reference||item.description)el('span',[item.reference,item.description].filter(Boolean).join(' — '),report);const source=el('a','Data: GetFreeCarCheck',report);source.href='https://getfreecarcheck.co.uk/';source.target='_blank';source.rel='noopener noreferrer';}
  const stock=v.advertised_stock;if(!stock)return;
  if(stock.variant)el('p',stock.variant,card);
  const box=el('div','',card);box.className='advertised-meta';
@@ -2513,6 +2514,44 @@ const stockSample=[
  {make:'Suzuki',model:'Vitara',year:2023,price:17495,miles:'29k'},
  {make:'Peugeot',model:'2008',year:2020,price:12995,miles:'33k'}
 ];
+let stockApiRunning=false,stockApiStop=false;
+$('stockApiStop').onclick=()=>{stockApiStop=true;$('stockApiStatus').textContent='Stopping after the current check…';};
+$('stockApiRun').onclick=async()=>{
+ if(stockApiRunning||currentStaff?.role!=='admin')return;
+ const list=vehicles.filter(v=>activeVehicle(v)&&!v.sold);
+ if(!list.length){$('stockApiStatus').textContent='No active stock.';return;}
+ if(!confirm('Check '+list.length+' active vehicles? This uses one provider lookup per vehicle. Existing preparation records, actual mileage and manually verified recall status will not be changed.'))return;
+ stockApiRunning=true;stockApiStop=false;$('stockApiRun').disabled=true;$('stockApiStop').disabled=false;
+ const root=$('stockApiResults');root.replaceChildren();let saved=0,errors=0,dates=0,mileages=0,notices=0,review=0,processed=0;
+ const owner=currentStaff.id,delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ try{
+ for(const v of list){
+ if(stockApiStop||currentStaff?.id!==owner||currentStaff?.role!=='admin')break;
+ $('stockApiStatus').textContent='Checking '+(processed+1)+' of '+list.length+' — '+v.registration;
+ const line=el('p',v.registration+' · '+v.make+' '+v.model+' — checking…',root);
+ try{
+ const session=check(await db.auth.getSession()).session;if(!session)throw Error('Please sign in again.');
+ const res=await fetch('https://preptrack-mot-sync.mendham93.workers.dev/?id='+encodeURIComponent(v.id),{headers:{Authorization:'Bearer '+session.access_token},signal:AbortSignal.timeout(35000),cache:'no-store'});
+ const data=await res.json();if(!res.ok){const err=Error(data.error||'Lookup failed');err.http=res.status;err.provider=data.provider_status;throw err;}
+ if(currentStaff?.id!==owner||currentStaff?.role!=='admin')break;
+ if(stockReg(data.registration)!==stockReg(v.registration)||data.source!=='GetFreeCarCheck'||!Number.isFinite(Date.parse(data.checked_at)))throw Error('Unverified response; nothing saved.');
+ const expiry=typeof data.mot_expiry==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.mot_expiry)&&Number.isFinite(Date.parse(data.mot_expiry))?data.mot_expiry:null;
+ const miles=Number.isInteger(data.last_mot_mileage)&&data.last_mot_mileage>=0&&data.last_mot_mileage<=2000000?data.last_mot_mileage:null;
+ const count=Number.isInteger(data.possible_recalls)&&data.possible_recalls>=0?data.possible_recalls:null;
+ const snapshot={registration:data.registration,source:'GetFreeCarCheck',checked_at:data.checked_at,mot_expiry:expiry,mot_status:data.mot_status||null,last_mot_mileage:miles,last_mot_date:data.last_mot_date||null,possible_recalls:count,recall_notices:Array.isArray(data.recall_notices)?data.recall_notices.slice(0,30):[],recall_caveat:'Model/build-date notices; confirm outstanding recalls by VIN.'};
+ if(expiry===null&&miles===null&&count===null)throw Error('No recognised MOT, mileage or recall data returned; record unchanged.');
+ const patch={vehicle_api_check:snapshot};let dateReview=false;
+ if(expiry&&(!v.mot_expiry_date||v.mot_date_source==='GetFreeCarCheck')){patch.mot_expiry_date=expiry;patch.mot_date_source='GetFreeCarCheck';}
+ else if(expiry&&v.mot_expiry_date!==expiry)dateReview=true;
+ let q=db.from('vehicles').update(patch).eq('id',v.id).eq('registration',v.registration).eq('sold',false).is('archived_at',null).is('deleted_at',null);
+ if('mot_expiry_date' in patch){q=v.mot_expiry_date?q.eq('mot_expiry_date',v.mot_expiry_date):q.is('mot_expiry_date',null);q=v.mot_date_source?q.eq('mot_date_source',v.mot_date_source):q.is('mot_date_source',null);}
+ const updated=check(await q.select('vehicle_api_check,mot_expiry_date,mot_date_source').single());Object.assign(v,updated);saved++;if(expiry)dates++;if(miles!==null)mileages++;if(count!==null)notices++;if(dateReview)review++;
+ line.textContent=v.registration+' — saved · MOT '+(expiry||'not supplied')+(dateReview?' (manual date retained; review difference)':'')+' · Last MOT mileage '+(miles===null?'not supplied':miles.toLocaleString('en-GB')+' mi')+' · Recall notices '+(count===null?'not supplied':count+' (VIN confirmation required)');
+ }catch(e){errors++;line.textContent=v.registration+' — not updated: '+e.message;if(e.http===401||e.http===403||e.http===429||[401,403,429].includes(e.provider)){stockApiStop=true;}}
+ processed++;if(!stockApiStop&&processed<list.length)await delay(2300);
+ }
+ }finally{stockApiRunning=false;$('stockApiRun').disabled=false;$('stockApiStop').disabled=true;$('stockApiStatus').textContent='Checked '+processed+' of '+list.length+' · Saved '+saved+' · MOT dates returned '+dates+' · MOT mileage readings '+mileages+' · Recall notice results '+notices+' · Manual date differences '+review+' · Not updated '+errors+(stockApiStop?' · Stopped':'')+'.';if(currentStaff?.id===owner){render();renderStockManagement();}}
+};
 const skippedStockCandidates=new Set();
 function renderStockManagement(){
  const root=$('stockManageRows');root.replaceChildren();if(currentStaff?.role!=='admin')return;
