@@ -849,6 +849,36 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
 #vehicles .vehicle-identity{display:flex;flex-direction:column;gap:3px;min-width:0}#vehicles .vehicle-reg-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px}#vehicles .vehicle-card-mileage{font-size:11px;font-weight:600;color:#475569;font-variant-numeric:tabular-nums}#vehicles .vehicle-card-model{font-weight:600;overflow-wrap:anywhere}
 
 .ap-check-group{border:1px solid #dce4eb;border-radius:9px;padding:10px;margin:12px 0;min-width:0}.ap-check-group legend{font-weight:700;color:#213e55;padding:0 5px}.ap-check-row{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2fr);align-items:center;gap:8px;padding:9px 3px;border-bottom:1px solid #edf1f5;font-size:13px}.ap-check-row:last-child{border:0}.ap-tick-options{display:flex;flex-wrap:wrap;gap:6px}.ap-tick-options label{display:inline-flex;align-items:center;gap:5px;border:1px solid #dce4eb;border-radius:6px;padding:7px 8px;cursor:pointer;font-size:12px}.ap-tick-options input{width:17px;height:17px;margin:0;accent-color:#245d80}.ap-tick-options label:has(input:checked){background:#eaf1f9;border-color:#7b9bb7}.ap-field input[readonly]{background:#eef2f6;color:#34485d}@media(max-width:600px){.ap-check-row{grid-template-columns:1fr}.ap-tick-options label{min-height:36px}}
+
+/* Uniform stock card grid: fixed summary slots, independent of content length. */
+#vehicles{grid-auto-columns:minmax(0,1fr);align-items:start}
+#vehicles>article{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+#vehicles .vehicle-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#vehicles .vehicle-card>.vehicle-summary{--stock-photo-height:104px;display:grid;grid-template-columns:minmax(0,1fr) 18px;grid-template-rows:auto 72px 26px 55px;align-items:stretch;gap:8px;min-width:0;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
+#vehicles .vehicle-card .vehicle-title{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--stock-photo-height) 68px 23px 30px;gap:5px;min-width:0;align-items:start;overflow:hidden}
+#vehicles .stock-summary-photo-wrap{box-sizing:border-box;width:100%;height:var(--stock-photo-height);min-height:0;overflow:hidden;background:#eef1f4;border-radius:10px}
+#vehicles .vehicle-card .stock-summary-thumb{box-sizing:border-box;display:block;width:100%;height:100%;min-width:0;max-width:100%;max-height:100%;margin:0;object-fit:contain}
+#vehicles .vehicle-identity{display:grid;grid-template-rows:30px 32px;gap:3px;min-width:0;height:68px;overflow:hidden}
+#vehicles .vehicle-reg-line{display:flex;flex-wrap:wrap;align-content:start;align-items:baseline;gap:0 6px;min-width:0;max-height:30px;overflow:hidden;line-height:15px}
+#vehicles .vehicle-reg-line>span{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vehicles .vehicle-card-model{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:16px;max-height:32px;overflow:hidden;overflow-wrap:anywhere}
+#vehicles .vehicle-summary-badges{display:flex;align-items:center;gap:4px;height:23px;min-width:0;overflow:hidden}
+#vehicles .vehicle-title .awaiting-prep-label,#vehicles .vehicle-title .sold-label{box-sizing:border-box;max-width:100%;height:23px;line-height:15px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vehicles .vehicle-title .vehicle-recall-badge{box-sizing:border-box;align-self:start;max-width:100%;max-height:30px;line-height:12px;overflow:hidden;overflow-wrap:anywhere}
+#vehicles .vehicle-card .vehicle-header-actions{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:34px 34px;gap:4px;height:72px;min-width:0;overflow:hidden;align-items:stretch}
+#vehicles .vehicle-header-actions>button,#vehicles .vehicle-header-actions>.vehicle-status-select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:34px;min-height:34px;max-height:34px;margin:0;padding:5px 8px;line-height:20px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vehicles .vehicle-status-empty{color:#64748b}
+#vehicles .vehicle-card .vehicle-progress{box-sizing:border-box;height:26px;grid-template-rows:16px 6px;gap:3px;min-width:0;overflow:hidden}
+#vehicles .vehicle-progress>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
+#vehicles .vehicle-progress>progress{width:100%;min-width:0}
+#vehicles .vehicle-card .vehicle-chevron{align-self:center}
+#vehicles .vehicle-card .vehicle-mini-road{grid-row:4;box-sizing:border-box;height:55px;min-width:0;overflow:hidden}
+#vehicles .vehicle-card .mini-road-track{overflow:hidden}
+#vehicles .vehicle-card .mini-road-labels{height:14px;min-width:0;overflow:hidden}
+#vehicles .vehicle-card .mini-road-labels span{min-width:0;padding:0;white-space:nowrap;overflow:hidden}
+#vehicles .vehicle-card .mini-road-labels span:after{font-size:clamp(7px,1vw,9px);white-space:nowrap}
+.spacious-stock #vehicles .vehicle-card>.vehicle-summary{--stock-photo-height:145px}
+@media(max-width:740px){#vehicles .vehicle-card>.vehicle-summary{--stock-photo-height:85px;gap:7px}#vehicles .vehicle-card .mini-road-labels span:after{font-size:7px}}
 </style>
 </head>
 
@@ -2181,10 +2211,11 @@ function render() {
     const mileage=v.advertised_stock?.mileage;
     const hasMileage=mileage!=null&&String(mileage).trim()!==''&&Number.isFinite(Number(String(mileage).replace(/,/g,'')))&&Number(String(mileage).replace(/,/g,''))>=0;
     el('span',hasMileage?Number(String(mileage).replace(/,/g,'')).toLocaleString('en-GB')+' miles':'Mileage unknown',regLine).className='vehicle-card-mileage';
-    el('span',[v.make,v.model].filter(Boolean).join(' '),identity).className='vehicle-card-model';
+    const modelLabel=el('span',[v.make,v.model].filter(Boolean).join(' '),identity);modelLabel.className='vehicle-card-model';modelLabel.title=modelLabel.textContent;
     summaryStockPhoto(v,title);
-    prepPhotoLabel(v,title);
-    if(v.sold) el('span','SOLD',title).className='sold-label';
+    const statusSlot=el('span','',title);statusSlot.className='vehicle-summary-badges';
+    prepPhotoLabel(v,statusSlot);
+    if(v.sold) el('span','SOLD',statusSlot).className='sold-label';
     const headerActions=el('span','',summary);headerActions.className='vehicle-header-actions';
     headerActions.addEventListener('click',event=>event.stopPropagation());
     headerActions.addEventListener('keydown',event=>event.stopPropagation());const apButton=action('Appraisal',headerActions,()=>openAppraisal(v));apButton.className='vehicle-appraisal-button';
@@ -2211,7 +2242,7 @@ function render() {
       };
     }else if(current){
       const label=el('span',current,headerActions);label.className='vehicle-status-select';label.dataset.status=current;
-    }else headerActions.hidden=true;
+    }else{const label=el('span','No status selected',headerActions);label.className='vehicle-status-select vehicle-status-empty';}
     const overview = el('div', '', summary);
     overview.className = 'vehicle-progress';
     const arrow = el('span', '⌄', summary);
