@@ -701,6 +701,21 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 .vehicle-extra-info .vehicle-management{flex-wrap:wrap}
 .vehicle-extra-info .vehicle-art{max-width:100%}
 .vehicle-extra-info .toolbar{flex-wrap:wrap}
+/* Compact manual recall tracking */
+.vehicle-recall-badge{display:block;align-self:flex-start;padding:3px 7px;font-size:10px;line-height:1.3;border-radius:6px;background:#edf1f5;color:#526477;font-weight:650}
+.vehicle-recall-badge[data-status="Outstanding"],.recall-panel[data-status="Outstanding"] .recall-state{background:#fee2e2;color:#991b1b}
+.vehicle-recall-badge[data-status="Clear"],.recall-panel[data-status="Clear"] .recall-state{background:#dcfce7;color:#166534}
+.recall-panel{margin-top:9px;border:1px solid #dce4eb;border-radius:9px;padding:9px;background:#f8fafc;min-width:0}
+.recall-panel>summary{cursor:pointer;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:space-between}
+.recall-state{font-size:10px;padding:3px 6px;border-radius:5px;background:#e7edf2;color:#526477}
+.recall-body{margin-top:10px;font-size:12px;overflow-wrap:anywhere}
+.recall-body a{color:#254e6c;font-weight:650}
+.recall-help{font-size:11px;color:#52677d}
+.recall-fields{display:grid;gap:7px;min-width:0}
+.recall-fields label{display:grid;gap:3px;font-size:11px;font-weight:650;min-width:0}
+.recall-fields input,.recall-fields textarea,.recall-fields select{width:100%;min-width:0;font-size:12px;padding:7px}
+.recall-fields textarea{resize:vertical}
+.recall-save{width:100%;margin-top:6px;font-size:12px}
 </style>
 </head>
 
@@ -1207,12 +1222,12 @@ function renderAnalytics(){
  const bottleneck=panel('Next unfinished road checkpoint');
  for(const n of stages){const count=stock.filter(v=>stages.find(x=>!done(v,x))===n).length;bar(bottleneck,n,count,total);}
  bar(bottleneck,'All road stages completed',ready.length,total);
- const urgent=panel('MOT, service & photography');
- const rows=[['MOT expired',motExpired],['MOT due within 30 days',motSoon],['MOT date missing',motMissing],['Service threshold reached (7 months)',serviceDue],['Last service date missing',serviceMissing],['Photo missing / not physical',missingPhoto]];
- for(const [label,list] of rows){const d=el('details','',urgent);d.className='analytics-alert';d.dataset.severity=list.length?(label==='MOT expired'?'critical':'attention'):'clear';const sum=el('summary','',d);el('strong',label,sum);el('span',String(list.length)+' · '+pct(list.length,total),sum);if(!list.length)el('p','No matching vehicles.',d);else for(const v of list.slice().sort((a,b)=>String(a.registration).localeCompare(String(b.registration))))el('small',[v.registration,v.make,v.model].join(' '),d);}
+ const urgent=panel('MOT, recalls, service & photography');
+ const rows=[['Outstanding safety recalls',stock.filter(v=>v.recall_status==='Outstanding')],['Recall status not checked',stock.filter(v=>!v.recall_status||v.recall_status==='Not checked')],['MOT expired',motExpired],['MOT due within 30 days',motSoon],['MOT date missing',motMissing],['Service threshold reached (7 months)',serviceDue],['Last service date missing',serviceMissing],['Photo missing / not physical',missingPhoto]];
+ for(const [label,list] of rows){const d=el('details','',urgent);d.className='analytics-alert';d.dataset.severity=list.length?((label==='MOT expired'||label==='Outstanding safety recalls')?'critical':'attention'):'clear';const sum=el('summary','',d);el('strong',label,sum);el('span',String(list.length)+' · '+pct(list.length,total),sum);if(!list.length)el('p','No matching vehicles.',d);else for(const v of list.slice().sort((a,b)=>String(a.registration).localeCompare(String(b.registration))))el('small',[v.registration,v.make,v.model].join(' '),d);}
  el('p','MOT dates and service thresholds use recorded dates only. Missing dates are not assumed valid.',urgent).className='ac-note';
  const coverage=panel('Vehicle information coverage');
- const fields=[['MOT expiry',v=>days(v.mot_expiry_date)!==null],['Last service',v=>days(v.last_service_date)!==null],['VIN',v=>!!v.vin],['Asking price',v=>Number(v.advertised_stock?.price_gbp)>0],['Mileage',v=>v.advertised_stock?.mileage!=null&&v.advertised_stock.mileage!=='' ],['Fuel type',v=>!!v.advertised_stock?.fuel],['Transmission',v=>!!v.advertised_stock?.transmission],['Colour',v=>!!v.advertised_stock?.colour],['Year',v=>!!v.advertised_stock?.year],['Photograph available',v=>!missingPhoto.includes(v)]];
+ const fields=[['Recall status verified',v=>['Outstanding','Clear'].includes(v.recall_status)],['MOT expiry',v=>days(v.mot_expiry_date)!==null],['Last service',v=>days(v.last_service_date)!==null],['VIN',v=>!!v.vin],['Asking price',v=>Number(v.advertised_stock?.price_gbp)>0],['Mileage',v=>v.advertised_stock?.mileage!=null&&v.advertised_stock.mileage!=='' ],['Fuel type',v=>!!v.advertised_stock?.fuel],['Transmission',v=>!!v.advertised_stock?.transmission],['Colour',v=>!!v.advertised_stock?.colour],['Year',v=>!!v.advertised_stock?.year],['Photograph available',v=>!missingPhoto.includes(v)]];
  for(const [label,test] of fields)bar(coverage,label,stock.filter(test).length,total);
  const mix=panel('Stock breakdown');
  for(const [title,get] of [['Make',v=>v.make],['Fuel',v=>v.advertised_stock?.fuel],['Transmission',v=>v.advertised_stock?.transmission],['Vehicle status',v=>vehicleStatus(v)||'Not set']]){
@@ -1220,9 +1235,9 @@ function renderAnalytics(){
  }
  const details=panel('Vehicle priority list');details.classList.add('analytics-wide');
  el('p','Sort by lowest road-stage completion. Use the registration to open the corresponding stock record.',details).className='ac-note';
- const filter=el('select','',details);for(const [val,label] of [['all','All unsold vehicles'],['mot','MOT missing / expired / due soon'],['service','Service information missing / threshold reached'],['photo','Missing physical photo'],['ready','All road stages completed']]){const o=el('option',label,filter);o.value=val;}
+ const filter=el('select','',details);for(const [val,label] of [['all','All unsold vehicles'],['recall','Outstanding safety recalls'],['recallUnknown','Recall status not checked'],['mot','MOT missing / expired / due soon'],['service','Service information missing / threshold reached'],['photo','Missing physical photo'],['ready','All road stages completed']]){const o=el('option',label,filter);o.value=val;}
  const tableWrap=el('div','',details);tableWrap.className='analytics-table-wrap';
- function drawPriority(){tableWrap.replaceChildren();const table=el('table','',tableWrap);const head=el('thead','',table),hr=el('tr','',head);for(const label of ['Registration / vehicle','Prep','Next checkpoint','MOT expiry','Last service','Price','Mileage','Recorded since'])el('th',label,hr);const body=el('tbody','',table);const mode=filter.value;const list=stock.filter(v=>mode==='all'||mode==='mot'&&[...motMissing,...motExpired,...motSoon].includes(v)||mode==='service'&&[...serviceMissing,...serviceDue].includes(v)||mode==='photo'&&missingPhoto.includes(v)||mode==='ready'&&ready.includes(v)).sort((a,b)=>progress(a)-progress(b)||String(a.created_at||'').localeCompare(String(b.created_at||'')));
+ function drawPriority(){tableWrap.replaceChildren();const table=el('table','',tableWrap);const head=el('thead','',table),hr=el('tr','',head);for(const label of ['Registration / vehicle','Prep','Next checkpoint','MOT expiry','Last service','Price','Mileage','Recorded since'])el('th',label,hr);const body=el('tbody','',table);const mode=filter.value;const list=stock.filter(v=>mode==='all'||mode==='recall'&&v.recall_status==='Outstanding'||mode==='recallUnknown'&&(!v.recall_status||v.recall_status==='Not checked')||mode==='mot'&&[...motMissing,...motExpired,...motSoon].includes(v)||mode==='service'&&[...serviceMissing,...serviceDue].includes(v)||mode==='photo'&&missingPhoto.includes(v)||mode==='ready'&&ready.includes(v)).sort((a,b)=>progress(a)-progress(b)||String(a.created_at||'').localeCompare(String(b.created_at||'')));
  for(const v of list){const tr=el('tr','',body),td=el('td','',tr);const link=el('button',v.registration||'Unknown',td);link.type='button';link.className='analytics-reg';link.onclick=()=>{closeAdminCentre();$('recordScope').value='active';$('search').value=v.registration||'';expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});};el('small',[v.make,v.model].join(' '),td);for(const val of [pct(progress(v),stages.length),stages.find(n=>!done(v,n))||'All complete',fmt(v.mot_expiry_date),fmt(v.last_service_date),Number(v.advertised_stock?.price_gbp)>0?money(Number(v.advertised_stock.price_gbp)):'Not recorded',v.advertised_stock?.mileage!=null&&v.advertised_stock.mileage!==''?Number(v.advertised_stock.mileage).toLocaleString('en-GB')+' mi':'Not recorded',v.created_at?fmt(String(v.created_at).slice(0,10)):'Not recorded'])el('td',val,tr);}
  if(!list.length){const tr=el('tr','',body),td=el('td','No matching vehicles.',tr);td.colSpan=8;}}
  filter.onchange=drawPriority;drawPriority();
@@ -1382,6 +1397,42 @@ function dateControl(v, n, row) {
   return input ? { input, key, mot } : null;
 }
 
+function recallLabel(v){return v.recall_status==='Outstanding'?'Outstanding recall':v.recall_status==='Clear'?'No outstanding recalls recorded':'Recall not checked';}
+function recallPanel(v,host,badge){
+ const panel=el('details','',host);panel.className='recall-panel';panel.dataset.status=v.recall_status||'Not checked';
+ const heading=el('summary','',panel);el('strong','Safety recalls',heading);const state=el('span',recallLabel(v),heading);state.className='recall-state';
+ const body=el('div','',panel);body.className='recall-body';
+ const link=el('a','Check official GOV.UK recalls ↗',body);link.href='https://www.gov.uk/check-vehicle-recall';link.target='_blank';link.rel='noopener noreferrer';
+ el('p','Manual verification only. Check the individual registration or VIN before marking clear.',body).className='recall-help';
+ const refresh=()=>{panel.dataset.status=v.recall_status||'Not checked';state.textContent=recallLabel(v);badge.textContent=recallLabel(v);badge.dataset.status=v.recall_status||'Not checked';};
+ if(currentStaff?.role!=='admin'){
+ for(const [label,val] of [['Status',v.recall_status||'Not checked'],['Description',v.recall_description],['Last checked',fmt(v.recall_checked_date)],['Rectification',v.recall_rectification],['Source',v.recall_source],['Notes',v.recall_notes]]){const line=el('div','',body);el('strong',label+': ',line);el('span',val||'Not recorded',line);}
+ return;
+ }
+ const fields=el('div','',body);fields.className='recall-fields';
+ function field(label,tag){const l=el('label',label,fields);return el(tag,'',l);}
+ function select(label,options,val){const n=field(label,'select');for(const [value,title] of options){const o=el('option',title,n);o.value=value;}n.value=val||'';return n;}
+ const status=select('Recall status',[['Not checked','Not checked'],['Outstanding','Outstanding'],['Clear','Clear — no outstanding recalls found']],v.recall_status||'Not checked');
+ const description=field('Recall description','textarea');description.rows=2;description.maxLength=3000;description.value=v.recall_description||'';
+ const checked=field('Last checked','input');checked.type='date';checked.max=today();checked.value=v.recall_checked_date||'';
+ const source=field('Verification source','input');source.maxLength=300;source.placeholder='GOV.UK / manufacturer / dealer';source.value=v.recall_source||'';
+ const rectification=select('Rectification',[['','Not recorded'],['Outstanding','Outstanding'],['Booked in','Booked in'],['Resolved','Resolved']],v.recall_rectification);
+ const notes=field('Recall notes','textarea');notes.rows=2;notes.maxLength=3000;notes.value=v.recall_notes||'';
+ const feedback=el('p','',body);feedback.setAttribute('role','status');feedback.className='recall-help';
+ action('Save recall information',body,async()=>{
+ const st=status.value,d=checked.value||null,src=source.value.trim()||null,desc=description.value.trim()||null,rect=rectification.value||null;
+ if(d&&d>today()){feedback.textContent='Check date cannot be in the future.';return;}
+ if(st!=='Not checked'&&(!d||!src)){feedback.textContent='Enter the date and source of verification first.';return;}
+ if(st==='Outstanding'&&!desc){feedback.textContent='Describe the outstanding recall first.';return;}
+ if(st==='Clear'&&['Outstanding','Booked in'].includes(rect)){feedback.textContent='An outstanding or booked recall cannot be marked clear.';return;}
+ if(st==='Outstanding'&&rect==='Resolved'){feedback.textContent='A resolved recall must be rechecked before changing status to Clear, or select Outstanding / Booked in.';return;}
+ if(st==='Clear'&&v.recall_status!=='Clear'&&!confirm('Confirm '+v.registration+' has no outstanding safety recalls according to your verification source?'))return;
+ const patch={recall_status:st,recall_description:desc,recall_checked_date:d,recall_source:src,recall_rectification:rect,recall_notes:notes.value.trim()||null};
+ feedback.textContent='Saving…';
+ try{const updated=check(await db.from('vehicles').update(patch).eq('id',v.id).select().single());Object.assign(v,updated);refresh();feedback.textContent='Recall information saved ✓';if(!$('adminCentre').hidden)renderAnalytics();}
+ catch(e){feedback.textContent='Could not save recall information.';throw e;}
+ }).className='recall-save';
+}
 function motStrip(v, row) {
   row.querySelector('.mot-strip')?.remove();
   const strip = el('div', '', row);
@@ -2120,6 +2171,8 @@ function render() {
       for(const e of stageEditors)for(const input of [e.status,e.notes,e.date?.input].filter(Boolean))input.addEventListener('input',()=>{feedback.textContent='Unsaved changes';});
     }
 
+    const recallBadge=el('span',recallLabel(v),title);recallBadge.className='vehicle-recall-badge';recallBadge.dataset.status=v.recall_status||'Not checked';
+    recallPanel(v,card,recallBadge);
     card.append(extraInfo);
     // BODYWORK AT THE BOTTOM
     if (vt.some(t => name(t) === 'Damage Check')) damage(v, extraInfo);
