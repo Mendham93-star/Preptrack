@@ -855,7 +855,7 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
 #vehicles>article{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
 #vehicles .vehicle-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #vehicles .vehicle-card>.vehicle-summary{--stock-photo-height:104px;display:grid;grid-template-columns:minmax(0,1fr) 18px;grid-template-rows:auto 72px 26px 55px;align-items:stretch;gap:8px;min-width:0;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
-#vehicles .vehicle-card .vehicle-title{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--stock-photo-height) 68px 23px 30px;gap:5px;min-width:0;align-items:start;overflow:hidden}
+#vehicles .vehicle-card .vehicle-title{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--stock-photo-height) 68px 24px 23px 30px;gap:5px;min-width:0;align-items:start;overflow:hidden}
 #vehicles .stock-summary-photo-wrap{box-sizing:border-box;width:100%;height:var(--stock-photo-height);min-height:0;overflow:hidden;background:#eef1f4;border-radius:10px}
 #vehicles .vehicle-card .stock-summary-thumb{box-sizing:border-box;display:block;width:100%;height:100%;min-width:0;max-width:100%;max-height:100%;margin:0;object-fit:contain}
 #vehicles .vehicle-identity{display:grid;grid-template-rows:30px 32px;gap:3px;min-width:0;height:68px;overflow:hidden}
@@ -901,6 +901,9 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
 #vehicles .vehicle-recall-badge[data-status="Not checked"],#vehicles .vehicle-status-select[data-status="Off site"]{background:#fef3c7;color:#92400e}
 #vehicles .vehicle-status-select[data-status="Newly arrived"]{background:#fee2e2;color:#991b1b}
 .advertising-age-badge[data-age-tone="fresh"]{background:#166534;color:white}.advertising-age-badge[data-age-tone="aging"]{background:#92400e;color:white}.advertising-age-badge[data-age-tone="old"]{background:#b91c1c;color:white}
+/* Fixed-height imported photo count row. */
+#vehicles .vehicle-photo-count{display:block;box-sizing:border-box;min-width:0;max-width:100%;padding:4px 7px;border-radius:6px;background:var(--prep-bg,#eef2f6);color:var(--prep-ink,#334155);font-size:11px;line-height:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vehicles .vehicle-title>.vehicle-photo-count{height:24px;width:100%}
 </style>
 </head>
 
@@ -2106,6 +2109,14 @@ function loadStockImage(img,src,width,height,failed){
 const failedStockPhotos=new Set();
 const awaitingPrepImage='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360"><rect width="600" height="360" rx="16" fill="#edf2f7"/><rect x="16" y="16" width="568" height="328" rx="14" fill="#e4ebf2" stroke="#ccd9e5" stroke-width="2"/><ellipse cx="300" cy="218" rx="185" ry="17" fill="#c9d5e0"/><g transform="translate(120 64) scale(3.6)"><path d="M8 29L15 16L33 13L43 4H70L84 16L94 22V34H8Z" fill="#59799c"/><path d="M39 13L46 7H68L76 14Z" fill="#dbeafe"/><circle cx="25" cy="33" r="8" fill="#27384b"/><circle cx="78" cy="33" r="8" fill="#27384b"/></g><rect x="119" y="250" width="362" height="62" rx="12" fill="#fff1d6" stroke="#e9bd72" stroke-width="2"/><text x="300" y="289" fill="#92400e" font-family="Arial,sans-serif" font-size="30" font-weight="700" text-anchor="middle">AWAITING PREP</text></svg>');
 function realStockPhoto(v){const s=v.advertised_stock;if(!s?.photo_url||s.physical_photo===false)return null;try{const u=new URL(s.photo_url);return u.protocol==='https:'&&u.hostname==='images.netdirector.auto'?u.href:null;}catch{return null;}}
+function advertisedPhotoCount(v){
+ const s=v.advertised_stock;
+ if(s?.physical_photo===false)return {text:'0 vehicle photos',tone:'red',hint:'Imported image is a placeholder, not a genuine vehicle photo.'};
+ const n=s?.photo_count;
+ if(typeof n==='number'&&Number.isInteger(n)&&n>=0)return {text:n+' advert photo'+(n===1?'':'s'),tone:n===0?'red':'green',hint:'Photo count recorded in the imported advert. PrepTrack currently displays the main image; this is not a count of downloaded files or staff damage photos.'};
+ if(!realStockPhoto(v))return {text:'0 imported photos',tone:'red',hint:'No genuine advert image or photo count has been imported.'};
+ return {text:'Photo count unknown',tone:'amber',hint:'Main photo recorded, but no advert photo count has been supplied.'};
+}
 function setAwaitingPhoto(img,host){img.onerror=null;img.src=awaitingPrepImage;img.alt='Awaiting prep — temporary placeholder until a vehicle photograph is available';host.classList.add('awaiting-photo-placeholder');}
 function summaryStockPhoto(v,title){
  const wrap=el('span','',title);wrap.className='stock-summary-photo-wrap';
@@ -2208,6 +2219,7 @@ function jlrServicePanel(v,card){
 }
 function stockDetails(v,card){
  const api=v.vehicle_api_check;if(api){const report=el('div','',card);report.className='advertised-meta';el('strong','Vehicle data check',report);el('span','Checked: '+fmt(String(api.checked_at||'').slice(0,10)),report);if(api.mot_expiry)el('span','API MOT expiry: '+fmt(api.mot_expiry)+(v.mot_expiry_date&&v.mot_expiry_date!==api.mot_expiry?' — differs from saved date; review':''),report);if(api.last_mot_mileage!=null)el('span','Last MOT mileage: '+Number(api.last_mot_mileage).toLocaleString('en-GB')+' mi'+(api.last_mot_date?' ('+fmt(api.last_mot_date)+')':''),report);el('span',api.possible_recalls==null?'Recall notices unavailable':api.possible_recalls+' possible recall notice(s) — confirm outstanding status by VIN',report);for(const item of api.recall_notices||[])if(item.reference||item.description)el('span',[item.reference,item.description].filter(Boolean).join(' — '),report);const source=el('a','Data: GetFreeCarCheck',report);source.href='https://getfreecarcheck.co.uk/';source.target='_blank';source.rel='noopener noreferrer';}
+ const photoCount=advertisedPhotoCount(v);const countLine=el('p',photoCount.text,card);countLine.title=photoCount.hint;countLine.className='vehicle-photo-count';countLine.dataset.prepTone=photoCount.tone;
  const stock=v.advertised_stock;if(!stock)return;
  if(stock.variant)el('p',stock.variant,card);
  const box=el('div','',card);box.className='advertised-meta';
@@ -2266,6 +2278,7 @@ function render() {
     el('span',hasMileage?Number(String(mileage).replace(/,/g,'')).toLocaleString('en-GB')+' miles':'Mileage unknown',regLine).className='vehicle-card-mileage';
     const modelLabel=el('span',[v.make,v.model].filter(Boolean).join(' '),identity);modelLabel.className='vehicle-card-model';modelLabel.title=modelLabel.textContent;
     summaryStockPhoto(v,title);
+    const photoCount=advertisedPhotoCount(v);const photoCountLabel=el('span',photoCount.text,title);photoCountLabel.className='vehicle-photo-count';photoCountLabel.dataset.prepTone=photoCount.tone;photoCountLabel.title=photoCount.hint;photoCountLabel.setAttribute('aria-label',photoCount.text+'. '+photoCount.hint);
     const statusSlot=el('span','',title);statusSlot.className='vehicle-summary-badges';
     prepPhotoLabel(v,statusSlot);
     if(isSoldVehicle(v)) el('span','SOLD',statusSlot).className='sold-label';
