@@ -2593,7 +2593,7 @@ $('stockApiRun').onclick=async()=>{
  try{
  const session=check(await db.auth.getSession()).session;if(!session)throw Error('Please sign in again.');
  const res=await fetch('https://preptrack-mot-sync.mendham93.workers.dev/?id='+encodeURIComponent(v.id),{headers:{Authorization:'Bearer '+session.access_token},signal:AbortSignal.timeout(35000),cache:'no-store'});
- const data=await res.json();if(!res.ok){const err=Error(data.error||'Lookup failed');err.http=res.status;err.provider=data.provider_status;throw err;}
+ const data=await res.json();if(!res.ok){const err=Error(data.error||'Lookup failed');err.http=res.status;err.provider=data.provider_status;err.retryable=data.retryable===true;throw err;}
  if(currentStaff?.id!==owner||currentStaff?.role!=='admin')break;
  if(stockReg(data.registration)!==stockReg(v.registration)||data.source!=='GetFreeCarCheck'||!Number.isFinite(Date.parse(data.checked_at)))throw Error('Unverified response; nothing saved.');
  const expiry=typeof data.mot_expiry==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.mot_expiry)&&Number.isFinite(Date.parse(data.mot_expiry))?data.mot_expiry:null;
@@ -2608,7 +2608,7 @@ $('stockApiRun').onclick=async()=>{
  if('mot_expiry_date' in patch){q=v.mot_expiry_date?q.eq('mot_expiry_date',v.mot_expiry_date):q.is('mot_expiry_date',null);q=v.mot_date_source?q.eq('mot_date_source',v.mot_date_source):q.is('mot_date_source',null);}
  const updated=check(await q.select('vehicle_api_check,mot_expiry_date,mot_date_source').single());Object.assign(v,updated);saved++;if(expiry)dates++;if(miles!==null)mileages++;if(count!==null)notices++;if(dateReview)review++;
  line.textContent=v.registration+' — saved · MOT '+(expiry||'not supplied')+(dateReview?' (manual date retained; review difference)':'')+' · Last MOT mileage '+(miles===null?'not supplied':miles.toLocaleString('en-GB')+' mi')+' · Recall notices '+(count===null?'not supplied':count+' (VIN confirmation required)');
- }catch(e){errors++;line.textContent=v.registration+' — not updated: '+e.message;if(e.http===401||e.http===403||e.http===429||[401,403,429].includes(e.provider)){stockApiStop=true;}}
+ }catch(e){errors++;line.textContent=v.registration+' — not updated: '+e.message;if(e.retryable||[401,403,429,502,503].includes(e.http)||[401,403,429].includes(e.provider)){stockApiStop=true;}}
  processed++;if(!stockApiStop&&processed<list.length)await delay(2300);
  }
  }finally{stockApiRunning=false;$('stockApiRun').disabled=false;$('stockApiStop').disabled=true;$('stockApiStatus').textContent='Checked '+processed+' of '+list.length+' · Saved '+saved+' · MOT dates returned '+dates+' · MOT mileage readings '+mileages+' · Recall notice results '+notices+' · Manual date differences '+review+' · Not updated '+errors+(stockApiStop?' · Stopped':'')+'.';if(currentStaff?.id===owner){render();renderStockManagement();}}
