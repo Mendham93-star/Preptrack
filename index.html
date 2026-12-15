@@ -914,6 +914,8 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
 #vehiclePhotoLarge{display:block;grid-area:1/1;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;margin:0}
 #vehiclePhotoLarge[hidden]{display:none!important}#vehiclePhotoFeedback{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);max-width:95%;text-align:center;font-size:12px;margin:0;padding:5px 9px;border-radius:6px;background:#101d2acc;color:#e2e8f0}#vehiclePhotoFeedback:empty{display:none}.vehicle-photo-note{font-size:11px;color:#dbe3eb;margin:8px 0 0}
 button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0eb;padding:6px 10px}
+/* Clear import overview and compact gallery navigation. */
+.stock-import-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}.stock-import-head h2{margin:0}.stock-import-review,.stock-import-advanced{border:1px solid #dbe3eb;border-radius:11px;padding:12px;margin:10px 0;background:#fff}.stock-coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:10px 0}.stock-coverage>div{background:#eef4f8;border-radius:7px;padding:9px;min-width:0}.stock-coverage strong{display:block;font-size:22px;color:#213e55}.stock-coverage small{font-size:11px;color:#52677d}.stock-coverage-row{display:flex;justify-content:space-between;gap:8px;padding:6px;border-bottom:1px solid #e2e8f0;font-size:12px;align-items:center}.stock-coverage-row span{background:var(--prep-bg);color:var(--prep-ink);padding:4px 6px;border-radius:5px;flex-shrink:0}.stock-import-advanced summary{cursor:pointer;font-weight:700}#stockImportPreview p{font-size:12px;margin:4px 0}.vehicle-photo-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;color:white}.vehicle-photo-footer button{background:#eef2f6;color:#213e55;min-height:38px}.vehicle-photo-footer button:disabled{opacity:.4}.vehicle-photo-footer span{font-size:12px;text-align:center}
 </style>
 </head>
 
@@ -980,7 +982,7 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
   </form>
 </section>
 
-<section id="stockPanel" hidden><h2>Import stock</h2><p>These are a small sample of publicly indexed Regit listings, not a live feed. Prices and mileage may have changed. Confirm the full registration and vehicle before importing. No existing preparation record will be overwritten.</p><button id="stockClose" type="button">Close</button><div id="stockCandidates"></div><h3>Import additional stock</h3><p>Paste one vehicle per line: registration, make, model (tab separated). Existing registrations are matched without overwriting saved records.</p><textarea id="stockPaste" rows="5" style="width:100%;font:inherit" placeholder="AB12 CDE&#9;Ford&#9;Focus"></textarea><button id="stockBulk" type="button">Import confirmed rows</button><h3>Merge confirmed listing details</h3><p>Paste verified listing data as JSON (array of objects with registration, make, model and advertised_stock). Existing fields are preserved; differences are flagged for review.</p><textarea id="stockEnrichJson" rows="5" style="width:100%;font:inherit" placeholder='[{"registration":"AB12CDE","make":"Ford","model":"Focus","advertised_stock":{"colour":"Blue"}}]'></textarea><button id="stockEnrich" type="button">Merge listing details</button><p id="stockResult" role="status"></p><h3>Manage imported and existing stock</h3><p>Search active unsold vehicles and delete unwanted records here. Deleted vehicles go to the recycle bin and can be restored; preparation history and photos are retained.</p><label for="stockManageSearch">Find a vehicle</label><input id="stockManageSearch" type="search" placeholder="Registration, make or model" style="width:100%"><div id="stockManageRows"></div><section class="ap-card" id="stockApiPanel"><h3>Check all stock — MOT, mileage &amp; recalls</h3><p>Checks active unsold vehicles using your registered vehicle-data provider. MOT mileage is a historical reading, not current mileage. Possible recall notices must be verified by VIN. Existing manual MOT dates and recall decisions are preserved.</p><p><a href="https://getfreecarcheck.co.uk/" target="_blank" rel="noopener noreferrer">Data: GetFreeCarCheck</a> · One lookup per vehicle. Keep this tab open until complete.</p><label>Test one registration first <input id="stockApiReg" placeholder="e.g. SY72 WDT" maxlength="16" autocapitalize="characters"></label> <button id="stockApiSingle" type="button">Check one vehicle</button> <button id="stockApiRun" type="button">Check all active stock</button> <button id="stockApiStop" type="button" disabled>Stop checks</button><p id="stockApiStatus" role="status" aria-live="polite"></p><div id="stockApiResults"></div></section></section>
+<section id="stockPanel" hidden><div class="stock-import-head"><div><h2>Import stock</h2><p>Review dealership stock and photograph coverage before merging. Preparation records, mileage corrections and sold history are preserved.</p></div><button id="stockClose" type="button">Close</button></div><div class="stock-import-review"><h3>Stock &amp; photo coverage</h3><div id="stockCoverage" class="stock-coverage"></div><button id="stockCoverageCheck" type="button">Check saved vehicle photo coverage</button><p><a href="https://www.seacroftmablethorpe.co.uk/used-cars/" target="_blank" rel="noopener noreferrer">Open dealership stock website ↗</a> · Live feed not connected. A confirmed stock export is required to import all photos.</p><div id="stockCoverageRows"></div></div><details class="stock-import-advanced"><summary>Older indexed suggestions (manual verification required)</summary><div id="stockCandidates"></div></details><h3>Import additional stock</h3><p>Paste one vehicle per line: registration, make, model (tab separated). Existing registrations are matched without overwriting saved records.</p><textarea id="stockPaste" rows="5" style="width:100%;font:inherit" placeholder="AB12 CDE&#9;Ford&#9;Focus"></textarea><button id="stockBulk" type="button">Import confirmed rows</button><h3>Import verified stock &amp; photo export</h3><p>Choose a JSON stock export or paste it below. Include registration, make, model and advertised_stock.photo_urls (an array of genuine vehicle image URLs) for each car.</p><label>Choose verified stock JSON <input id="stockExportFile" type="file" accept=".json,application/json"></label><textarea id="stockEnrichJson" rows="5" style="width:100%;font:inherit" placeholder='[{"registration":"AB12CDE","make":"Ford","model":"Focus","advertised_stock":{"colour":"Blue"}}]'></textarea><button id="stockPreview" type="button">Preview import</button> <button id="stockEnrich" type="button">Import confirmed stock &amp; photos</button><div id="stockImportPreview" aria-live="polite"></div><p id="stockResult" role="status"></p><h3>Manage imported and existing stock</h3><p>Search active unsold vehicles and delete unwanted records here. Deleted vehicles go to the recycle bin and can be restored; preparation history and photos are retained.</p><label for="stockManageSearch">Find a vehicle</label><input id="stockManageSearch" type="search" placeholder="Registration, make or model" style="width:100%"><div id="stockManageRows"></div><section class="ap-card" id="stockApiPanel"><h3>Check all stock — MOT, mileage &amp; recalls</h3><p>Checks active unsold vehicles using your registered vehicle-data provider. MOT mileage is a historical reading, not current mileage. Possible recall notices must be verified by VIN. Existing manual MOT dates and recall decisions are preserved.</p><p><a href="https://getfreecarcheck.co.uk/" target="_blank" rel="noopener noreferrer">Data: GetFreeCarCheck</a> · One lookup per vehicle. Keep this tab open until complete.</p><label>Test one registration first <input id="stockApiReg" placeholder="e.g. SY72 WDT" maxlength="16" autocapitalize="characters"></label> <button id="stockApiSingle" type="button">Check one vehicle</button> <button id="stockApiRun" type="button">Check all active stock</button> <button id="stockApiStop" type="button" disabled>Stop checks</button><p id="stockApiStatus" role="status" aria-live="polite"></p><div id="stockApiResults"></div></section></section>
 <section id="auditPanel" hidden><h2>Admin audit log</h2><p>Read-only history of saved vehicle, preparation, staff changes and manually uploaded vehicle photos. Times shown in UK local time. Latest 100 matching entries per page.</p><div class="toolbar"><label for="auditFilter">Activity <select id="auditFilter"><option value="all">All activity</option><option value="photos">Photo uploads only</option></select></label><button type="button" id="auditRefresh">Refresh log</button><button type="button" id="auditPrev">Previous</button><button type="button" id="auditNext">Next</button><button type="button" id="auditClose">Close log</button></div><p id="auditStatus" role="status"></p><div id="auditRows"></div></section>
 <section id="soldPageIntro" hidden aria-labelledby="soldPageHeading"><div><h2 id="soldPageHeading">Sold vehicles</h2><p>Completed sales, retained with all vehicle information, photos, appraisals and preparation history. Administrators can return a vehicle to stock using its status menu.</p></div><button id="soldBackToStock" type="button">Back to active stock</button></section><section id="stockPriorityLegend" class="stock-priority-legend" aria-label="Stock priority guide"><strong>Preparation priority</strong><span data-prep-tone="red">Not started / missing jobs</span><span data-prep-tone="amber">In preparation</span><span data-prep-tone="green">Complete</span><strong>Days in stock</strong><span data-prep-tone="green">0–29 days</span><span data-prep-tone="amber">30–59 days</span><span data-prep-tone="red">60+ days</span><small>Outstanding jobs first, then oldest stock. ≥ = minimum known age.</small></section><div id="vehicles"></div>
 
@@ -1012,7 +1014,7 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 <aside id="stevePanel" hidden aria-labelledby="steveTitle"><div class="steve-head"><span class="steve-avatar" aria-hidden="true">S</span><div><strong id="steveTitle">Steve</strong><small>PrepTrack AI assistant</small></div><button id="steveClose" type="button" aria-label="Close Steve">×</button></div><div id="steveMessages" role="log" aria-live="polite" aria-label="Chat messages"></div><div id="steveSuggestions"><button type="button">How do I save preparation?</button><button type="button">What do the road stages mean?</button><button type="button">How do I add damage photos?</button></div><p class="steve-audit-notice">Questions are recorded for PrepTrack administrators. Do not include passwords or sensitive personal information.</p><form id="steveForm"><label class="steve-sr" for="steveInput">Ask Steve a question</label><input id="steveInput" required maxlength="1000" placeholder="Ask me about PrepTrack…" autocomplete="off"><button id="steveSend" type="submit">Send</button></form><div class="steve-foot"><small>AI help can be wrong. Do not share passwords or customer information.</small><button id="steveClear" type="button">Clear chat</button></div></aside>
 
 <dialog id="photoQrDialog" aria-labelledby="photoQrTitle"><h2 id="photoQrTitle">Vehicle photo QR code</h2><p id="photoQrVehicle"></p><div id="photoQrImage"></div><p>Scan with your phone camera, sign in if prompted, then take or upload photos for this vehicle.</p><input id="photoQrLink" readonly aria-label="Vehicle photo upload link"><p id="photoQrStatus" role="status"></p><div class="toolbar"><button type="button" id="photoQrCopy">Copy link</button><button type="button" id="photoQrPrint" disabled>Print QR label</button><button type="button" id="photoQrClose">Close</button></div></dialog>
-<dialog id="vehiclePhotoDialog" aria-labelledby="vehiclePhotoTitle"><div class="vehicle-photo-head"><h2 id="vehiclePhotoTitle">Vehicle photograph</h2><button id="vehiclePhotoClose" type="button" autofocus aria-label="Close enlarged photograph">× Close</button></div><div class="vehicle-photo-stage"><img id="vehiclePhotoLarge" alt="" referrerpolicy="no-referrer"><p id="vehiclePhotoFeedback" role="status"></p></div><p class="vehicle-photo-note">Full-screen fit · Original proportions · Quality depends on the source photograph.</p></dialog>
+<dialog id="vehiclePhotoDialog" aria-labelledby="vehiclePhotoTitle"><div class="vehicle-photo-head"><h2 id="vehiclePhotoTitle">Vehicle photograph</h2><button id="vehiclePhotoClose" type="button" autofocus aria-label="Close enlarged photograph">× Close</button></div><div class="vehicle-photo-stage"><img id="vehiclePhotoLarge" alt="" referrerpolicy="no-referrer"><p id="vehiclePhotoFeedback" role="status"></p></div><div class="vehicle-photo-footer"><button id="vehiclePhotoPrev" type="button" aria-label="Previous photograph">‹ Previous</button><span id="vehiclePhotoPosition" aria-live="polite"></span><button id="vehiclePhotoNext" type="button" aria-label="Next photograph">Next ›</button></div></dialog>
 <script type="module">
 
 import { createClient }
@@ -2151,17 +2153,25 @@ function advertisedPhotoCount(v){
  const s=v.advertised_stock;
  if(s?.physical_photo===false)return {text:'0 vehicle photos',tone:'red',hint:'Imported image is a placeholder, not a genuine vehicle photo.'};
  const n=s?.photo_count;
- if(typeof n==='number'&&Number.isInteger(n)&&n>=0)return {text:n+' advert photo'+(n===1?'':'s'),tone:n===0?'red':'green',hint:'Photo count recorded in the imported advert. PrepTrack currently displays the main image; this is not a count of downloaded files or staff damage photos.'};
+ const available=vehicleGallery(v).length;if(typeof n==='number'&&Number.isInteger(n)&&n>=0)return {text:available+' / '+Math.max(n,available)+' advert photos',tone:available===0?'red':available<n?'amber':'green',hint:available+' photo links available in PrepTrack; '+n+' photographs reported by the advert. Staff damage photos are separate.'};
  if(!realStockPhoto(v))return {text:'0 imported photos',tone:'red',hint:'No genuine advert image or photo count has been imported.'};
  return {text:'Photo count unknown',tone:'amber',hint:'Main photo recorded, but no advert photo count has been supplied.'};
 }
 function setAwaitingPhoto(img,host){img.onerror=null;img.src=awaitingPrepImage;img.alt='Awaiting prep — temporary placeholder until a vehicle photograph is available';img.classList.remove('vehicle-photo-zoomable');img.removeAttribute('role');img.removeAttribute('tabindex');img.removeAttribute('aria-label');img.removeAttribute('title');host.classList.add('awaiting-photo-placeholder');}
-let vehiclePhotoTrigger=null,vehiclePhotoRequest=0;
+function trustedAdvertPhoto(src){try{const u=new URL(src);return u.protocol==='https:'&&u.hostname==='images.netdirector.auto'&&!u.username&&!u.password&&u.port===''?u.href:null;}catch{return null;}}
+function vehicleGallery(v){if(v.advertised_stock?.physical_photo===false)return [];return [...new Set([realStockPhoto(v),...(Array.isArray(v.advertised_stock?.photo_urls)?v.advertised_stock.photo_urls:[])].map(trustedAdvertPhoto).filter(Boolean))].slice(0,150);}
+let vehiclePhotoTrigger=null,vehiclePhotoRequest=0,vehiclePhotoList=[],vehiclePhotoIndex=0,vehiclePhotoVehicle=null;
 function openVehiclePhoto(v,trigger,preview=''){
- const src=realStockPhoto(v);if(!src)return;
+ const urls=vehicleGallery(v);if(!urls.length)return;
+ vehiclePhotoList=urls;vehiclePhotoIndex=0;vehiclePhotoVehicle=v;vehiclePhotoTrigger=trigger;showGalleryPhoto(preview);
+}
+function showGalleryPhoto(preview=''){
+ const v=vehiclePhotoVehicle,src=vehiclePhotoList[vehiclePhotoIndex];if(!v||!src)return;
+ $('vehiclePhotoPosition').textContent=(vehiclePhotoIndex+1)+' / '+vehiclePhotoList.length+' available photos';
+ $('vehiclePhotoPrev').disabled=vehiclePhotoIndex===0;$('vehiclePhotoNext').disabled=vehiclePhotoIndex===vehiclePhotoList.length-1;
  const dialog=$('vehiclePhotoDialog'),img=$('vehiclePhotoLarge'),feedback=$('vehiclePhotoFeedback');
  const title=[v.registration,v.make,v.model].filter(Boolean).join(' · ');
- const request=++vehiclePhotoRequest;vehiclePhotoTrigger=trigger;
+ const request=++vehiclePhotoRequest;
  $('vehiclePhotoTitle').textContent=title||'Vehicle photograph';img.alt=title;
  img.hidden=true;feedback.textContent='Loading larger photograph…';img.onload=null;img.onerror=null;img.removeAttribute('src');
  const candidates=[...new Set([stockImageUrl(src,2560,1920),stockImageUrl(src,1920,1440),src,preview].filter(x=>{try{return new URL(x).protocol==='https:'&&new URL(x).hostname==='images.netdirector.auto';}catch{return false;}}))];
@@ -2182,8 +2192,11 @@ function enableVehiclePhotoViewer(img,v){
  img.addEventListener('click',open);img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){open(e);}});
 }
 $('vehiclePhotoClose').onclick=()=>$('vehiclePhotoDialog').close();
+function stepVehiclePhoto(step){const next=vehiclePhotoIndex+step;if(next>=0&&next<vehiclePhotoList.length){vehiclePhotoIndex=next;showGalleryPhoto();}}
+$('vehiclePhotoPrev').onclick=()=>stepVehiclePhoto(-1);$('vehiclePhotoNext').onclick=()=>stepVehiclePhoto(1);
+$('vehiclePhotoDialog').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stepVehiclePhoto(e.key==='ArrowLeft'?-1:1);}});
 $('vehiclePhotoDialog').addEventListener('click',e=>{if(e.target===$('vehiclePhotoDialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
-$('vehiclePhotoDialog').addEventListener('close',()=>{vehiclePhotoRequest++;const img=$('vehiclePhotoLarge');img.onload=null;img.onerror=null;img.removeAttribute('src');img.hidden=true;$('vehiclePhotoFeedback').textContent='';if(vehiclePhotoTrigger?.isConnected)vehiclePhotoTrigger.focus({preventScroll:true});vehiclePhotoTrigger=null;});
+$('vehiclePhotoDialog').addEventListener('close',()=>{vehiclePhotoRequest++;const img=$('vehiclePhotoLarge');img.onload=null;img.onerror=null;img.removeAttribute('src');img.hidden=true;$('vehiclePhotoFeedback').textContent='';if(vehiclePhotoTrigger?.isConnected)vehiclePhotoTrigger.focus({preventScroll:true});vehiclePhotoTrigger=null;vehiclePhotoList=[];vehiclePhotoVehicle=null;});
 new MutationObserver(()=>{if(!$('login').hidden&&$('vehiclePhotoDialog').open)$('vehiclePhotoDialog').close();}).observe($('login'),{attributes:true,attributeFilter:['hidden']});
 function summaryStockPhoto(v,title){
  const wrap=el('span','',title);wrap.className='stock-summary-photo-wrap';
@@ -2766,7 +2779,7 @@ $('stockOpen').onclick=()=>{
   });
  }
  if(skippedStockCandidates.size)action('Show skipped suggestions',root,async()=>{skippedStockCandidates.clear();$('stockOpen').click();});
- renderStockManagement();
+ renderStockManagement();renderStockCoverage();
  $('stockPanel').scrollIntoView({block:'start'});
 };
 $('stockClose').onclick=()=>{$('stockPanel').hidden=true;};
@@ -2783,7 +2796,55 @@ $('stockBulk').onclick=async()=>{
  catch(e){report(e);}finally{$('stockBulk').disabled=false;}
 };
 
-$('stockEnrich').onclick=async()=>{if(currentStaff?.role!=='admin')return;const b=$('stockEnrich');let rows;try{rows=JSON.parse($('stockEnrichJson').value);if(!Array.isArray(rows)||!rows.length||rows.length>100)throw Error('Enter an array of 1–100 confirmed vehicles.');}catch(e){$('stockResult').textContent=e.message;return;}if(!confirm('Merge '+rows.length+' verified listings? Existing information will be preserved.'))return;b.disabled=true;const results=[];try{for(const row of rows){try{const r=check(await db.rpc('merge_confirmed_vehicle_stock',{p_registration:row.registration,p_make:row.make,p_model:row.model,p_advertised:row.advertised_stock||{}}));results.push(row.registration+': '+r.status+(r.filled?.length?' · Added '+r.filled.join(', '):'')+(r.conflicts?.length?' · REVIEW '+r.conflicts.join(', '):''));}catch(e){results.push(String(row?.registration||'Invalid row')+': '+e.message);}}await load();$('stockOpen').click();$('stockResult').textContent=results.join(' | ');}finally{b.disabled=false;}};
+function renderStockCoverage(showRows=false){
+ const list=vehicles.filter(v=>activeVehicle(v)&&!isSoldVehicle(v)),root=$('stockCoverage');root.replaceChildren();
+ const full=list.filter(v=>{const n=v.advertised_stock?.photo_count;return Number.isInteger(n)&&n>0&&vehicleGallery(v).length>=n;}).length;
+ for(const [label,value] of [['Active vehicles',list.length],['With photo links',list.filter(v=>vehicleGallery(v).length>0).length],['All reported photos linked',full],['No photo linked',list.filter(v=>!vehicleGallery(v).length).length]]){const box=el('div','',root);el('strong',String(value),box);el('small',label,box);}
+ const rows=$('stockCoverageRows');rows.replaceChildren();if(showRows){for(const v of [...list].sort((a,b)=>vehicleGallery(a).length-vehicleGallery(b).length||String(a.registration).localeCompare(String(b.registration)))){const row=el('div','',rows);row.className='stock-coverage-row';el('strong',[v.registration,v.make,v.model].join(' '),row);const label=advertisedPhotoCount(v);const tag=el('span',label.text,row);tag.dataset.prepTone=label.tone;}}
+}
+$('stockCoverageCheck').onclick=()=>renderStockCoverage(true);
+$('stockExportFile').onchange=async()=>{const file=$('stockExportFile').files?.[0];if(!file)return;if(file.size>20000000){$('stockResult').textContent='Export is too large (20 MB maximum).';return;}try{$('stockEnrichJson').value=await file.text();previewStockExport();}catch(e){$('stockResult').textContent=e.message;}};
+function parseStockExport(){
+ const rows=JSON.parse($('stockEnrichJson').value);
+ if(!Array.isArray(rows)||!rows.length||rows.length>150)throw Error('Supply 1–150 confirmed vehicle rows.');
+ const seen=new Set();return rows.map((row,i)=>{
+ if(!row||typeof row!=='object')throw Error('Invalid row '+(i+1));
+ const registration=stockReg(row.registration??''),make=String(row.make??'').trim(),model=String(row.model??'').trim();
+ if(!/^[A-Z0-9]{2,8}$/.test(registration)||!make||!model||make.length>100||model.length>150||seen.has(registration))throw Error('Invalid or duplicate registration at row '+(i+1));
+ seen.add(registration);
+ const data=row.advertised_stock||{};if(typeof data!=='object'||Array.isArray(data))throw Error('Invalid advertised data: '+registration);
+ const input=data.photo_urls??(data.photo_url?[data.photo_url]:[]);
+ if(!Array.isArray(input)||input.length>150)throw Error('Invalid photo list: '+registration);
+ const photos=data.physical_photo===false?[]:[...new Set(input.map(x=>{if(typeof x!=='string'||x.length>8192||!trustedAdvertPhoto(x))throw Error('Unsupported image URL: '+registration);return trustedAdvertPhoto(x);} ))];
+ const advertised={};for(const k of ['colour','fuel','mileage','price_gbp','source','transmission','variant','year','listing_url'])if(data[k]!=null&&data[k]!=='')advertised[k]=data[k];
+ const n=data.photo_count;const count=Number.isInteger(n)&&n>=0&&n<=1000?n:null;
+ return {registration,make,model,advertised,photos,count};
+ });
+}
+function previewStockExport(){
+ const root=$('stockImportPreview');root.replaceChildren();try{
+ const rows=parseStockExport(),known=new Map(vehicles.map(v=>[stockReg(v.registration),v]));let added=0,matched=0,review=0,photos=0;
+ for(const row of rows){const v=known.get(row.registration),conflict=v&&(!activeVehicle(v)||isSoldVehicle(v)||String(v.make).trim().toLowerCase()!==row.make.toLowerCase()||String(v.model).trim().toLowerCase()!==row.model.toLowerCase());if(conflict)review++;else if(v)matched++;else added++;if(!conflict)photos+=row.photos.length;}
+ const present=new Set(rows.map(r=>r.registration));const missing=vehicles.filter(v=>activeVehicle(v)&&!isSoldVehicle(v)&&!present.has(stockReg(v.registration))).length;
+ el('p',rows.length+' rows · '+added+' new · '+matched+' matched · '+review+' require review · '+photos+' supplied image links · '+missing+' existing active vehicles absent from export (retained).',root);
+ return rows;
+ }catch(e){el('p','Preview failed: '+e.message,root);return null;}
+}
+$('stockPreview').onclick=previewStockExport;
+$('stockEnrich').onclick=async()=>{
+ if(currentStaff?.role!=='admin')return;
+ const b=$('stockEnrich'),rows=previewStockExport();if(!rows||!confirm('Confirm all supplied image URLs show the matching physical vehicles. Merge '+rows.length+' rows? Existing prep and historical stock are preserved.'))return;
+ b.disabled=true;const results=[];try{
+ for(const row of rows){try{
+ const r=check(await db.rpc('merge_confirmed_vehicle_stock',{p_registration:row.registration,p_make:row.make,p_model:row.model,p_advertised:row.advertised}));
+ let detail=r.status+(r.conflicts?.length?' · Review '+r.conflicts.join(', '):'');
+ if(row.photos.length&&!['historical_review','identity_review'].includes(r.status)){
+ const g=check(await db.rpc('merge_verified_advert_gallery',{p_registration:row.registration,p_make:row.make,p_model:row.model,p_photos:row.photos,p_advert_count:row.count}));detail+=' · '+(g.status==='gallery_saved'?g.photos+' image links saved':g.status);}
+ results.push(row.registration+': '+detail);
+ }catch(e){results.push(row.registration+': '+e.message);}}
+ await load();$('stockOpen').click();const root=$('stockImportPreview');root.replaceChildren();for(const result of results)el('p',result,root);renderStockCoverage(true);
+ }catch(e){$('stockResult').textContent=e.message;}finally{b.disabled=false;}
+};
 // STAFF LOGIN
 
 $('loginForm').onsubmit = async e => {
