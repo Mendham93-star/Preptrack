@@ -904,6 +904,7 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
 /* Fixed-height imported photo count row. */
 #vehicles .vehicle-photo-count{display:block;box-sizing:border-box;min-width:0;max-width:100%;padding:4px 7px;border-radius:6px;background:var(--prep-bg,#eef2f6);color:var(--prep-ink,#334155);font-size:11px;line-height:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vehicles .vehicle-title>.vehicle-photo-count{height:24px;width:100%}
+.staff-remove-section{margin-top:12px;padding:12px;border:1px solid #fecaca;border-radius:9px;background:#fff7f7}.staff-remove-section p{font-size:12px;color:#64748b;margin:6px 0 10px}.staff-remove-button{background:#b91c1c;color:white;border:1px solid #991b1b}
 </style>
 </head>
 
@@ -1462,7 +1463,7 @@ async function refreshStaff(){
  for(const account of data.accounts){
  const row=el('details','',list);row.className='staff-account';const summary=el('summary','',row);
  el('strong',account.name,summary);el('small',account.email+' · '+(account.owner?'Primary administrator':account.role==='admin'?'Administrator':'Staff'),summary);
- if(account.owner){el('p','Your primary administrator account is protected from staff password resets and role changes.',row);continue;}
+ if(account.owner){el('p','Your primary administrator account is protected from deletion, password resets and role changes.',row);continue;}
  const form=el('div','',row);form.className='staff-form';
  const name=staffField(form,'Full name','text',account.name);name.maxLength=100;name.required=true;
  const roleLabel=el('label','Access level',form);const role=el('select','',roleLabel);for(const [value,label] of [['staff','Staff'],['admin','Administrator']]){const o=el('option',label,role);o.value=value;}role.value=account.role;
@@ -1474,6 +1475,8 @@ async function refreshStaff(){
  staffButton(actions,'Generate password',()=>{pass.value=generatedStaffPassword();pass.type='text';});
  const show=staffButton(actions,'Show password',()=>{pass.type=pass.type==='password'?'text':'password';show.textContent=pass.type==='password'?'Show password':'Hide password';});
  const apply=staffButton(actions,'Reset password',async()=>{if(pass.value.length<12){$('staffStatus').textContent='Use at least 12 characters.';return;}if(!confirm('Replace the password for '+account.name+'?'))return;if(await staffMutation(apply,{action:'reset',id:account.id,password:pass.value},'Password reset. Share the new password securely; it cannot be recovered later.')){pass.type='text';apply.disabled=true;pass.readOnly=true;}});
+ const removal=el('div','',row);removal.className='staff-remove-section';el('strong','Remove account',removal);el('p','Removes login access and the staff profile. Saved photos, preparation records and audit history remain; jobs assigned to this account become unassigned.',removal);
+ const del=staffButton(removal,'Delete user',async()=>{if(!confirm('Remove '+account.name+' ('+account.email+')? They will no longer be able to sign in. Existing records and photos will be retained, but assigned jobs will become unassigned.'))return;if(await staffMutation(del,{action:'remove',id:account.id,confirm:true},'Account removed and login disabled.'))await refreshStaff();});del.className='staff-remove-button';
  row.addEventListener('toggle',()=>{if(!row.open){pass.value='';pass.type='password';pass.readOnly=false;apply.disabled=false;show.textContent='Show password';}});
  }
  }catch(e){if(version===staffListVersion)$('staffStatus').textContent=e.message;}
