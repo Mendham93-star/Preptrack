@@ -843,6 +843,8 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
 .workspace-toolbar>#adminCentreOpen{margin-left:auto;flex:0 0 auto;white-space:nowrap}
 .workspace-toolbar>#adminCentreOpen[hidden]{display:none!important}
 @media(max-width:650px){.workspace-toolbar-main{flex-basis:100%}.workspace-toolbar>#adminCentreOpen{margin-left:auto}}
+
+#vehicles .vehicle-identity{display:flex;flex-direction:column;gap:3px;min-width:0}#vehicles .vehicle-reg-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px}#vehicles .vehicle-card-mileage{font-size:11px;font-weight:600;color:#475569;font-variant-numeric:tabular-nums}#vehicles .vehicle-card-model{font-weight:600;overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -2155,8 +2157,15 @@ function render() {
     });
     const summary = el('summary', '', details);
     summary.className = 'vehicle-summary';
-    const title = el('span', [v.registration, v.make, v.model].join(' '), summary);
+    const title = el('span', '', summary);
     title.className = 'vehicle-title';
+    const identity=el('span','',title);identity.className='vehicle-identity';
+    const regLine=el('span','',identity);regLine.className='vehicle-reg-line';
+    el('span',v.registration||'Registration unknown',regLine);
+    const mileage=v.advertised_stock?.mileage;
+    const hasMileage=mileage!=null&&String(mileage).trim()!==''&&Number.isFinite(Number(String(mileage).replace(/,/g,'')))&&Number(String(mileage).replace(/,/g,''))>=0;
+    el('span',hasMileage?Number(String(mileage).replace(/,/g,'')).toLocaleString('en-GB')+' miles':'Mileage unknown',regLine).className='vehicle-card-mileage';
+    el('span',[v.make,v.model].filter(Boolean).join(' '),identity).className='vehicle-card-model';
     if(v.advertised_stock?.photo_url){
       const thumbWrap=el('span','',title);thumbWrap.className='stock-summary-photo-wrap';const thumb=el('img','',thumbWrap);thumb.className='stock-summary-thumb';thumb.alt='';thumb.loading='lazy';thumb.referrerPolicy='no-referrer';
       try{const u=new URL(v.advertised_stock.photo_url);if(u.protocol==='https:'&&u.hostname==='images.netdirector.auto'){loadStockImage(thumb,u.href,400,267,()=>{thumbWrap.classList.add('photo-unavailable');thumb.remove();markPhotoFailed(v);});adAgeBadge(v,thumbWrap);title.prepend(thumbWrap);}else thumbWrap.remove();}catch(e){thumbWrap.remove();}
