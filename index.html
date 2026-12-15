@@ -914,7 +914,7 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
 </section>
 
 <section id="stockPanel" hidden><h2>Import stock</h2><p>These are a small sample of publicly indexed Regit listings, not a live feed. Prices and mileage may have changed. Confirm the full registration and vehicle before importing. No existing preparation record will be overwritten.</p><button id="stockClose" type="button">Close</button><div id="stockCandidates"></div><h3>Import additional stock</h3><p>Paste one vehicle per line: registration, make, model (tab separated). Existing registrations are matched without overwriting saved records.</p><textarea id="stockPaste" rows="5" style="width:100%;font:inherit" placeholder="AB12 CDE&#9;Ford&#9;Focus"></textarea><button id="stockBulk" type="button">Import confirmed rows</button><h3>Merge confirmed listing details</h3><p>Paste verified listing data as JSON (array of objects with registration, make, model and advertised_stock). Existing fields are preserved; differences are flagged for review.</p><textarea id="stockEnrichJson" rows="5" style="width:100%;font:inherit" placeholder='[{"registration":"AB12CDE","make":"Ford","model":"Focus","advertised_stock":{"colour":"Blue"}}]'></textarea><button id="stockEnrich" type="button">Merge listing details</button><p id="stockResult" role="status"></p><h3>Manage imported and existing stock</h3><p>Search active unsold vehicles and delete unwanted records here. Deleted vehicles go to the recycle bin and can be restored; preparation history and photos are retained.</p><label for="stockManageSearch">Find a vehicle</label><input id="stockManageSearch" type="search" placeholder="Registration, make or model" style="width:100%"><div id="stockManageRows"></div><section class="ap-card" id="stockApiPanel"><h3>Check all stock — MOT, mileage &amp; recalls</h3><p>Checks active unsold vehicles using your registered vehicle-data provider. MOT mileage is a historical reading, not current mileage. Possible recall notices must be verified by VIN. Existing manual MOT dates and recall decisions are preserved.</p><p><a href="https://getfreecarcheck.co.uk/" target="_blank" rel="noopener noreferrer">Data: GetFreeCarCheck</a> · One lookup per vehicle. Keep this tab open until complete.</p><button id="stockApiRun" type="button">Check all active stock</button> <button id="stockApiStop" type="button" disabled>Stop checks</button><p id="stockApiStatus" role="status" aria-live="polite"></p><div id="stockApiResults"></div></section></section>
-<section id="auditPanel" hidden><h2>Admin audit log</h2><p>Read-only history of saved vehicle, preparation and staff changes. Latest 100 entries per page.</p><div class="toolbar"><button type="button" id="auditRefresh">Refresh log</button><button type="button" id="auditPrev">Previous</button><button type="button" id="auditNext">Next</button><button type="button" id="auditClose">Close log</button></div><p id="auditStatus" role="status"></p><div id="auditRows"></div></section>
+<section id="auditPanel" hidden><h2>Admin audit log</h2><p>Read-only history of saved vehicle, preparation, staff changes and manually uploaded vehicle photos. Times shown in UK local time. Latest 100 matching entries per page.</p><div class="toolbar"><label for="auditFilter">Activity <select id="auditFilter"><option value="all">All activity</option><option value="photos">Photo uploads only</option></select></label><button type="button" id="auditRefresh">Refresh log</button><button type="button" id="auditPrev">Previous</button><button type="button" id="auditNext">Next</button><button type="button" id="auditClose">Close log</button></div><p id="auditStatus" role="status"></p><div id="auditRows"></div></section>
 <div id="vehicles"></div>
 
 </div>
@@ -2484,7 +2484,7 @@ async function loadAudit(page) {
   $('auditRows').replaceChildren();
   $('auditPrev').disabled = $('auditNext').disabled = true;
   try {
-    const rows = check(await db.from('audit_log').select('*').order('occurred_at',{ascending:false}).order('id',{ascending:false}).range(page*100,page*100+99));
+    let query=db.from('audit_log').select('*');if($('auditFilter').value==='photos')query=query.eq('entity','damage_photos').eq('operation','INSERT');const rows=check(await query.order('occurred_at',{ascending:false}).order('id',{ascending:false}).range(page*100,page*100+99));
     if(req !== auditRequest || $('auditPanel').hidden) return;
     auditPage=page;
     $('auditStatus').textContent=rows.length ? 'Page '+(page+1)+' · '+rows.length+' changes' : 'No changes on this page.';
@@ -2492,6 +2492,8 @@ async function loadAudit(page) {
     $('auditNext').disabled=rows.length<100;
     for(const event of rows) {
       const item=el('article','',$('auditRows'));
+      const photo=event.entity==='damage_photos'&&event.operation==='INSERT';
+      if(photo){el('strong','Photo uploaded · '+(event.registration||'Vehicle not identified'),item);el('p','Uploaded by: '+event.actor_name,item);el('p','Upload date and time: '+new Date(event.occurred_at).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'medium'}),item);const vehicle=vehicles.find(v=>v.id===event.vehicle_id);if(vehicle){el('p',[vehicle.make,vehicle.model].filter(Boolean).join(' '),item);if(awaitingPrep(vehicle))el('small','Current vehicle status: Awaiting prep',item);}const filename=event.changes?.photo?.after;if(filename)el('small','File: '+filename,item);if(event.changes?.source?.after==='Historical storage metadata')el('small',' · Recovered from original upload metadata',item);continue;}
       el('strong',event.actor_name+' · '+event.operation+' · '+(event.registration||event.entity)+(event.task_name?' · '+event.task_name:''),item);
       el('p',new Date(event.occurred_at).toLocaleString('en-GB',{timeZone:'Europe/London'})+' · '+event.entity,item);
       const list=el('dl','',item);
@@ -2504,6 +2506,7 @@ async function loadAudit(page) {
 }
 $('auditOpen').onclick=()=>{if(currentStaff?.role!=='admin')return;$('auditPanel').hidden=false;loadAudit(0);$('auditPanel').scrollIntoView({block:'start'});};
 $('auditClose').onclick=()=>{auditRequest++;$('auditPanel').hidden=true;$('auditRows').replaceChildren();};
+$('auditFilter').onchange=()=>loadAudit(0);
 $('auditRefresh').onclick=()=>loadAudit(auditPage);
 $('auditPrev').onclick=()=>loadAudit(Math.max(0,auditPage-1));
 $('auditNext').onclick=()=>loadAudit(auditPage+1);
