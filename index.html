@@ -861,6 +861,12 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
 #ptSeasonScene[data-theme="bonfire"] .season-icon,#ptSeasonScene[data-theme="newyear"] .season-icon{filter:drop-shadow(0 0 7px #ffd78b50)}
 @media(max-width:650px){.season-firework{transform:scale(.65)}.season-falling-egg{max-width:30px}}
 @media(prefers-reduced-motion:reduce){#ptSeasonAmbient{display:none!important}}
+/* Days advertised — kept inside the photo's upper-right corner. */
+.ad-age-photo{position:relative}.stock-summary-photo-wrap{display:block;position:relative;width:100%;min-width:0;line-height:0;border-radius:10px}.stock-summary-photo-wrap.photo-unavailable{min-height:25px;background:#eef1f4}
+.advertising-age-badge{position:absolute;top:5px;right:5px;z-index:3;display:inline-block;max-width:calc(100% - 10px);box-sizing:border-box;padding:4px 6px;border-radius:6px;background:#1e3449ed;color:white;line-height:1.15;font-size:10px;font-weight:750;white-space:nowrap;box-shadow:0 1px 4px #0003;pointer-events:none}
+.advertising-age-badge[data-age-tone="aging"]{background:#925a0aef;color:#fff}.advertising-age-badge[data-age-tone="old"]{background:#a42f32ef;color:#fff}.advertising-age-badge[data-age-tone="unknown"]{background:#475569e8;color:#fff}
+.advertising-date-editor{margin:10px 0;padding:10px;border:1px solid #dce4eb;border-radius:8px;background:#f8fafc;font-size:12px}.advertising-date-editor label{display:grid;gap:4px;margin:7px 0}.advertising-date-editor input{width:100%;box-sizing:border-box}.advertising-date-editor small{display:block;color:#52677d;margin:4px 0}
+@media(max-width:500px){.advertising-age-badge{font-size:9px;padding:3px 4px;top:3px;right:3px}}
 </style>
 </head>
 
@@ -2118,6 +2124,27 @@ function markPhotoFailed(v){
  if(label.dataset.prepPhotoVehicle===String(v.id))label.hidden=!awaitingPrep(v);
  }
 }
+function advertisingAge(v){
+ const observed=v.first_advertised_seen_at?new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v.first_advertised_seen_at)).split('/').reverse().join('-'):null;
+ const start=v.advertised_since||observed;
+ if(!start||!Number.isFinite(Date.parse(start)))return {text:'Date unknown',tone:'unknown',hint:'Original advertisement date not recorded.'};
+ const end=v.sold&&v.sold_at?new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v.sold_at)).split('/').reverse().join('-'):today();
+ const n=Math.max(0,Math.floor((Date.parse(end)-Date.parse(start))/86400000));
+ const exact=!!v.advertised_since;
+ return {text:(exact?'': '≥ ')+n+'d advertised',tone:n>=60?'old':n>=30?'aging':'fresh',hint:(exact?'Advertisement start: ':'First seen in stock import: ')+fmt(start)+(exact?'':'. Actual advertisement age may be longer.')+(v.sold?' · At sale':'')};
+}
+function updateAdAgeBadge(v,badge){const age=advertisingAge(v);badge.textContent=age.text;badge.dataset.ageTone=age.tone;badge.title=age.hint;badge.setAttribute('aria-label',age.text+'. '+age.hint);}
+function adAgeBadge(v,host){host.classList.add('ad-age-photo');const badge=el('span','',host);badge.className='advertising-age-badge';badge.dataset.adAgeId=String(v.id);updateAdAgeBadge(v,badge);return badge;}
+function refreshAdAge(v){for(const badge of document.querySelectorAll('[data-ad-age-id]'))if(badge.dataset.adAgeId===String(v.id))updateAdAgeBadge(v,badge);}
+function advertisingDateEditor(v,host){
+ const panel=el('div','',host);panel.className='advertising-date-editor';el('strong','Advertisement date',panel);
+ const help=el('p',advertisingAge(v).hint,panel);help.className='ac-note';
+ if(currentStaff?.role!=='admin')return;
+ const label=el('label','Original advertised date',panel);const input=el('input','',label);input.type='date';input.max=today();input.value=v.advertised_since||'';
+ el('small','Enter the actual first advertisement date if known. Leave blank to show the minimum observed age.',panel);
+ const feedback=el('p','',panel);feedback.setAttribute('role','status');
+ action('Save advertised date',panel,async()=>{const date=input.value||null;if(date&&date>today())throw Error('Advertisement date cannot be in the future.');if(date&&v.sold_at&&Date.parse(date)>Date.parse(v.sold_at))throw Error('Advertisement date cannot be after sale.');const saved=check(await db.from('vehicles').update({advertised_since:date}).eq('id',v.id).select('advertised_since,first_advertised_seen_at').single());Object.assign(v,saved);help.textContent=advertisingAge(v).hint;refreshAdAge(v);feedback.textContent='Saved ✓';});
+}
 function advertisedPhoto(v,host){
  const src=v.advertised_stock?.photo_url;
  if(!src)return;
@@ -2127,6 +2154,7 @@ function advertisedPhoto(v,host){
  const expanded=host.classList.contains('vehicle-art');
  loadStockImage(img,src,expanded?1200:400,expanded?800:267,()=>{img.remove();if(fallback){fallback.hidden=false;fallback.removeAttribute('aria-hidden');}markPhotoFailed(v);});
  if(fallback)fallback.hidden=true;
+ adAgeBadge(v,host);
  if(expanded){
   const full=el('a','View larger photo',host.parentElement);
   full.className='stock-full-photo';full.href=stockImageUrl(src,1200,800);full.target='_blank';full.rel='noopener noreferrer';
@@ -2217,8 +2245,8 @@ function render() {
     const title = el('span', [v.registration, v.make, v.model].join(' '), summary);
     title.className = 'vehicle-title';
     if(v.advertised_stock?.photo_url){
-      const thumb=el('img','',title);thumb.className='stock-summary-thumb';thumb.alt='';thumb.loading='lazy';thumb.referrerPolicy='no-referrer';
-      try{const u=new URL(v.advertised_stock.photo_url);if(u.protocol==='https:'&&u.hostname==='images.netdirector.auto'){loadStockImage(thumb,u.href,400,267,()=>{thumb.remove();markPhotoFailed(v);});title.prepend(thumb);}else thumb.remove();}catch(e){thumb.remove();}
+      const thumbWrap=el('span','',title);thumbWrap.className='stock-summary-photo-wrap';const thumb=el('img','',thumbWrap);thumb.className='stock-summary-thumb';thumb.alt='';thumb.loading='lazy';thumb.referrerPolicy='no-referrer';
+      try{const u=new URL(v.advertised_stock.photo_url);if(u.protocol==='https:'&&u.hostname==='images.netdirector.auto'){loadStockImage(thumb,u.href,400,267,()=>{thumbWrap.classList.add('photo-unavailable');thumb.remove();markPhotoFailed(v);});adAgeBadge(v,thumbWrap);title.prepend(thumbWrap);}else thumbWrap.remove();}catch(e){thumbWrap.remove();}
     }
     prepPhotoLabel(v,title);
     if(v.sold) el('span','SOLD',title).className='sold-label';
@@ -2508,6 +2536,7 @@ function render() {
 
     const recallBadge=el('span',recallLabel(v),title);recallBadge.className='vehicle-recall-badge';recallBadge.dataset.status=v.recall_status||'Not checked';
     recallPanel(v,card,recallBadge);
+    advertisingDateEditor(v,extraInfo);
     card.append(extraInfo);
     // BODYWORK AT THE BOTTOM
     if (vt.some(t => name(t) === 'Damage Check')) damage(v, extraInfo);
