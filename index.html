@@ -753,12 +753,12 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 .recall-fields input,.recall-fields textarea,.recall-fields select{width:100%;min-width:0;font-size:12px;padding:7px}
 .recall-fields textarea{resize:vertical}
 .recall-save{width:100%;margin-top:6px;font-size:12px}
-</style>
+#ptHomeNav{position:sticky;top:0;z-index:100;background:#e8edf2;border-bottom:1px solid #cdd7e0;padding:7px clamp(12px,2.3vw,30px);box-shadow:0 2px 8px #172b4210}#ptHome{display:inline-flex;gap:8px;align-items:center;min-height:36px;padding:7px 12px;background:#213e55;color:white;font-size:13px}#ptHome span{font-size:11px;font-weight:400;color:#d2e0eb}@media(max-width:500px){#ptHomeNav{padding:5px 10px}}</style>
 </head>
 
 <body>
 
-<header><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3l2-5h12l2 5v3M4 12h16M4 15h16v3H4zM7 18v2M17 18v2M7 14h2M15 14h2"/><path d="m10 4 2 2 4-4"/></svg></span><span class="brand-copy">PrepTrack<small>Vehicle preparation</small></span></header>
+<header><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3l2-5h12l2 5v3M4 12h16M4 15h16v3H4zM7 18v2M17 18v2M7 14h2M15 14h2"/><path d="m10 4 2 2 4-4"/></svg></span><span class="brand-copy">PrepTrack<small>Vehicle preparation</small></span></header><nav id="ptHomeNav" hidden aria-label="Main navigation"><button id="ptHome" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/></svg> Home <span>· Vehicle dashboard</span></button></nav>
 
 <main>
 
@@ -1310,7 +1310,11 @@ $('adminCentreOpen').onclick=()=>{
  for(const [label,total] of [['Active stock',vehicles.filter(activeVehicle).length],['Archived',vehicles.filter(v=>v.archived_at&&!v.deleted_at).length],['Recycle bin',vehicles.filter(v=>v.deleted_at).length]]){const item=el('div','',counts);el('strong',String(total),item);el('small',label,item);}
  $('adminCentre').hidden=false;renderAnalytics();refreshAnalytics();$('staffManagement').hidden=!canManageStaff();if(canManageStaff())refreshStaff();$('dashboard').classList.add('admin-centre-mode');readSnowSetting();$('adminCentre').scrollIntoView({block:'start'});
 };
-$('adminCentreClose').onclick=closeAdminCentre;
+function goPrepTrackHome(){if(!currentStaff||!$('login').hidden)return;closeAdminCentre();$('auditPanel').hidden=true;$('stockPanel').hidden=true;$('gallery').hidden=true;activeGallery=null;galleryRequest++;$('dashboard').hidden=false;$('recordScope').value='active';$('search').value='';setWorkspace('list');render();$('vehicles').hidden=false;window.scrollTo({top:0,behavior:'auto'});}
+$('ptHome').onclick=()=>{try{goPrepTrackHome();}catch(e){report(e);}};
+$('adminCentreClose').onclick=$('ptHome').onclick;
+function syncHomeNav(){$('ptHomeNav').hidden=!$('login').hidden||!currentStaff;}
+new MutationObserver(syncHomeNav).observe($('login'),{attributes:true,attributeFilter:['hidden']});
 document.querySelectorAll('[data-admin-link]').forEach(n=>n.onclick=()=>{
  if(currentStaff?.role!=='admin')return;
  closeAdminCentre();const target=n.dataset.adminLink;
