@@ -762,6 +762,7 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 .steve-audit-item small{color:#52677d;font-size:11px}
 .steve-audit-item p{margin:7px 0 0;white-space:pre-wrap;font-size:13px}
 .steve-audit-notice{padding:5px 12px;margin:0;font-size:10px;color:#52677d;background:#f1f5f9}
+#ownerActivity{margin:12px 0}#ownerActivity[hidden]{display:none!important}.presence-notice{font-size:10px!important;color:#64748b;max-width:600px}.owner-session{border:1px solid #dce4eb;background:#f8fafc;border-radius:9px;padding:10px;margin:7px 0}.owner-session>summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.owner-session>summary small{flex:1 1 100%;color:#52677d;font-size:11px}.owner-session-state{background:#e2e8f0;color:#475569;border-radius:5px;padding:3px 7px;font-size:11px}.owner-session-state[data-state="Active"]{background:#dcfce7;color:#166534}.owner-session-state[data-state="Online / idle"]{background:#fef3c7;color:#92400e}.owner-session-body{font-size:12px;margin-top:10px;overflow-wrap:anywhere}.owner-session-body p{margin:5px 0}.owner-session-event{border-top:1px solid #dce4eb;padding:7px 0}.owner-session-event small{color:#52677d}#ownerActivitySummary{font-size:13px;font-weight:600}
 </style>
 </head>
 
@@ -790,7 +791,7 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 <div id="dashboard" hidden>
 
 <section class="workspace-shell">
-  <div class="workspace-intro"><div><small class="workspace-eyebrow">PREPTRACK / WORKSPACE</small><h2>Vehicle Dashboard</h2><p id="welcome"></p></div><div id="workspaceSnapshot" aria-label="Stock overview"></div></div>
+  <div class="workspace-intro"><div><small class="workspace-eyebrow">PREPTRACK / WORKSPACE</small><h2>Vehicle Dashboard</h2><p id="welcome"></p><p class="presence-notice">PrepTrack records sign-in sessions, recent activity and saved changes for the business owner. No typed content or activity outside PrepTrack is tracked by session monitoring.</p></div><div id="workspaceSnapshot" aria-label="Stock overview"></div></div>
 
   <div class="toolbar">
     <button id="logout">Sign Out</button>
@@ -803,7 +804,7 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
   </div>
 </section>
 
-<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><article class="ac-card" id="prepAnalytics"><div class="ac-heading"><div><small class="analytics-eyebrow">PREPTRACK / INTELLIGENCE</small><h3>Stock performance</h3><p>Preparation, vehicle health and stock insights in one place.</p></div><button id="analyticsRefresh" type="button">Refresh analytics</button></div><p id="analyticsStatus" role="status"></p><div id="analyticsBody"></div></article><article id="steveAuditPanel" class="ac-card"><div class="ac-heading"><div><small>PREPTRACK / ACTIVITY</small><h3>Steve Bot — Question audit</h3><p>Read-only history of questions submitted by staff. Times shown in UK local time.</p></div><button id="steveAuditRefresh" type="button">Refresh questions</button></div><div class="steve-audit-toolbar"><label>Search questions or staff <input id="steveAuditSearch" type="search" placeholder="Search questions or names" maxlength="100"></label><button id="steveAuditPrev" type="button" disabled>Previous</button><button id="steveAuditNext" type="button" disabled>Next</button></div><p id="steveAuditStatus" role="status"></p><div id="steveAuditRows"></div></article><article id="staffManagement" class="ac-card" hidden><div class="ac-heading"><div><h3>Staff & accounts</h3><p>Manage login accounts and permissions. Existing passwords cannot be recovered.</p></div><button id="staffReload" type="button">Refresh users</button></div><details id="staffAdd"><summary>Add a new user</summary><form id="staffCreate" class="staff-form"><label>Full name<input name="name" required maxlength="100" autocomplete="off"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label><label>Access level<select name="role"><option value="staff">Staff — view stock and update preparation</option><option value="admin">Administrator — manage stock and settings</option></select></label><label>Initial password<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label><div class="staff-actions"><button type="button" id="staffGenerate">Generate password</button><button type="button" id="staffReveal">Show password</button><button type="submit">Create account</button></div></form><p class="ac-note">Only share the initial password securely with the intended person. It is not stored in PrepTrack as readable text.</p></details><p id="staffStatus" role="status"></p><div id="staffList"></div></article><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Cold-white fairy lights with a subtle sparkle.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎅 Santa flyover</strong><small>Santa and reindeer fly across the screen every ten minutes.</small></span><input type="checkbox" data-pref="santa_flyover" role="switch"></label><label class="ac-setting"><span><strong>♫ Christmas background music</strong><small>Joyful instrumental Jingle Bells with layered chimes, bass and sleigh bells. Starts after a click.</small></span><input type="checkbox" data-pref="christmas_jingle" role="switch"></label><button id="santaPreview" type="button">Preview Santa</button> <button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
+<section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><article class="ac-card" id="prepAnalytics"><div class="ac-heading"><div><small class="analytics-eyebrow">PREPTRACK / INTELLIGENCE</small><h3>Stock performance</h3><p>Preparation, vehicle health and stock insights in one place.</p></div><button id="analyticsRefresh" type="button">Refresh analytics</button></div><p id="analyticsStatus" role="status"></p><div id="analyticsBody"></div></article><article id="ownerActivity" class="ac-card" hidden><div class="ac-heading"><div><small>OWNER ONLY · PRIVATE</small><h3>Active members & login history</h3><p>Recent browser check-ins and saved account activity. Online presence is approximate, not a measure of hours worked.</p></div><button id="ownerActivityRefresh" type="button">Refresh members</button></div><p id="ownerActivitySummary" role="status"></p><div id="ownerActivityRows"></div><p class="ac-note">Visible-tab check-ins every minute. Active means recent interaction; idle means no recent interaction. Away means no recent check-in, not necessarily signed out. Changes are matched by account and time, so overlapping sessions may show the same actions.</p></article><article id="steveAuditPanel" class="ac-card"><div class="ac-heading"><div><small>PREPTRACK / ACTIVITY</small><h3>Steve Bot — Question audit</h3><p>Read-only history of questions submitted by staff. Times shown in UK local time.</p></div><button id="steveAuditRefresh" type="button">Refresh questions</button></div><div class="steve-audit-toolbar"><label>Search questions or staff <input id="steveAuditSearch" type="search" placeholder="Search questions or names" maxlength="100"></label><button id="steveAuditPrev" type="button" disabled>Previous</button><button id="steveAuditNext" type="button" disabled>Next</button></div><p id="steveAuditStatus" role="status"></p><div id="steveAuditRows"></div></article><article id="staffManagement" class="ac-card" hidden><div class="ac-heading"><div><h3>Staff & accounts</h3><p>Manage login accounts and permissions. Existing passwords cannot be recovered.</p></div><button id="staffReload" type="button">Refresh users</button></div><details id="staffAdd"><summary>Add a new user</summary><form id="staffCreate" class="staff-form"><label>Full name<input name="name" required maxlength="100" autocomplete="off"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label><label>Access level<select name="role"><option value="staff">Staff — view stock and update preparation</option><option value="admin">Administrator — manage stock and settings</option></select></label><label>Initial password<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label><div class="staff-actions"><button type="button" id="staffGenerate">Generate password</button><button type="button" id="staffReveal">Show password</button><button type="submit">Create account</button></div></form><p class="ac-note">Only share the initial password securely with the intended person. It is not stored in PrepTrack as readable text.</p></details><p id="staffStatus" role="status"></p><div id="staffList"></div></article><div class="ac-grid"><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Cold-white fairy lights with a subtle sparkle.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎅 Santa flyover</strong><small>Santa and reindeer fly across the screen every ten minutes.</small></span><input type="checkbox" data-pref="santa_flyover" role="switch"></label><label class="ac-setting"><span><strong>♫ Christmas background music</strong><small>Joyful instrumental Jingle Bells with layered chimes, bass and sleigh bells. Starts after a click.</small></span><input type="checkbox" data-pref="christmas_jingle" role="switch"></label><button id="santaPreview" type="button">Preview Santa</button> <button id="snowmanPreview" type="button">Preview snowman</button> <button id="festiveAllOff" type="button">Turn all festive effects off</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Stock import trial</button><button data-admin-link="active">Active stock</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
 <section id="admin" hidden>
 
   <h2>Add New Vehicle</h2>
@@ -1330,12 +1331,12 @@ $('steveAuditRefresh').onclick=()=>loadSteveAudit(0);
 $('steveAuditSearch').addEventListener('input',()=>loadSteveAudit(0));
 $('steveAuditPrev').onclick=()=>loadSteveAudit(Math.max(0,steveAuditPage-1));
 $('steveAuditNext').onclick=()=>loadSteveAudit(steveAuditPage+1);
-function closeAdminCentre(){clearSteveAudit();clearStaffUI();$('analyticsBody').replaceChildren(); $('adminCentre').hidden=true;$('dashboard').classList.remove('admin-centre-mode');}
+function closeAdminCentre(){clearOwnerActivity();clearSteveAudit();clearStaffUI();$('analyticsBody').replaceChildren(); $('adminCentre').hidden=true;$('dashboard').classList.remove('admin-centre-mode');}
 $('adminCentreOpen').onclick=()=>{
  if(currentStaff?.role!=='admin')return;
  const counts=$('adminCounts');counts.replaceChildren();
  for(const [label,total] of [['Active stock',vehicles.filter(activeVehicle).length],['Archived',vehicles.filter(v=>v.archived_at&&!v.deleted_at).length],['Recycle bin',vehicles.filter(v=>v.deleted_at).length]]){const item=el('div','',counts);el('strong',String(total),item);el('small',label,item);}
- $('adminCentre').hidden=false;renderAnalytics();loadSteveAudit(0);refreshAnalytics();$('staffManagement').hidden=!canManageStaff();if(canManageStaff())refreshStaff();$('dashboard').classList.add('admin-centre-mode');readSnowSetting();$('adminCentre').scrollIntoView({block:'start'});
+ $('adminCentre').hidden=false;renderAnalytics();$('ownerActivity').hidden=!canManageStaff();if(canManageStaff())loadOwnerActivity();loadSteveAudit(0);refreshAnalytics();$('staffManagement').hidden=!canManageStaff();if(canManageStaff())refreshStaff();$('dashboard').classList.add('admin-centre-mode');readSnowSetting();$('adminCentre').scrollIntoView({block:'start'});
 };
 function goPrepTrackHome(){if(!currentStaff||!$('login').hidden)return;closeAdminCentre();$('auditPanel').hidden=true;$('stockPanel').hidden=true;$('gallery').hidden=true;activeGallery=null;galleryRequest++;$('dashboard').hidden=false;$('recordScope').value='active';$('search').value='';render();$('vehicles').hidden=false;window.scrollTo({top:0,behavior:'auto'});}
 $('ptHome').onclick=()=>{try{goPrepTrackHome();}catch(e){report(e);}};
@@ -1380,6 +1381,7 @@ async function load() {
   );
 
   $('login').hidden = true;
+  startStaffPresence();
   $('dashboard').hidden = false;
   $('gallery').hidden = true;
 
@@ -2458,10 +2460,11 @@ $('search').oninput = render;
 $('refresh').onclick = () =>
   load().catch(report);
 
-$('logout').onclick = async () => {clearSteveAudit();setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
+$('logout').onclick = async () => {clearOwnerActivity();clearSteveAudit();setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
   snowReadVersion++;applyPreferences({snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false,christmas_jingle:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
 
   try {
+    await stopStaffPresence();
     check(await db.auth.signOut());
     location.reload();
 
@@ -2498,6 +2501,62 @@ async function askSteve(question){
 $('steveForm').onsubmit=e=>{e.preventDefault();askSteve($('steveInput').value);};$('steveSuggestions').querySelectorAll('button').forEach(b=>b.onclick=()=>askSteve(b.textContent));
 new MutationObserver(syncSteve).observe($('dashboard'),{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(syncSteve).observe($('login'),{attributes:true,attributeFilter:['hidden']});
+// Owner-only staff presence; no keystroke contents, browsing history or device tracking.
+let presenceTimer=null,presenceLastInteraction=0,presenceBusy=false,presenceStopping=false,ownerActivityVersion=0,ownerActivityTimer=null;
+function markStaffInteraction(){if(currentStaff&&$('login').hidden&&!document.hidden)presenceLastInteraction=Date.now();}
+document.addEventListener('pointerdown',markStaffInteraction,{passive:true});
+document.addEventListener('keydown',markStaffInteraction,{passive:true});
+async function sendStaffPresence(signout=false){
+ if(!currentStaff||!$('login').hidden||(!signout&&(document.hidden||presenceBusy||presenceStopping)))return;
+ presenceBusy=true;
+ try{const r=await db.rpc('record_staff_presence',{p_interacted:Date.now()-presenceLastInteraction<120000,p_signout:signout});if(r.error)console.warn('PrepTrack presence check-in failed');}catch(e){console.warn('PrepTrack presence unavailable');}finally{presenceBusy=false;}
+}
+function startStaffPresence(){presenceStopping=false;if(!presenceTimer){presenceTimer=setInterval(()=>sendStaffPresence(),60000);sendStaffPresence();}}
+async function stopStaffPresence(){presenceStopping=true;clearInterval(presenceTimer);presenceTimer=null;await Promise.race([sendStaffPresence(true),new Promise(resolve=>setTimeout(resolve,2500))]);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendStaffPresence();});
+function clearOwnerActivity(){ownerActivityVersion++;clearInterval(ownerActivityTimer);ownerActivityTimer=null;$('ownerActivityRows').replaceChildren();$('ownerActivitySummary').textContent='';$('ownerActivity').hidden=true;}
+const activityTime=d=>d?new Date(d).toLocaleString('en-GB',{timeZone:'Europe/London'}):'Not recorded';
+function activityDuration(a,b){const minutes=Math.max(0,Math.floor((Date.parse(b)-Date.parse(a))/60000));return Math.floor(minutes/60)+'h '+minutes%60+'m';}
+async function loadOwnerActivity(){
+ if(!canManageStaff()||$('adminCentre').hidden)return;
+ const version=++ownerActivityVersion;const root=$('ownerActivityRows');$('ownerActivitySummary').textContent='Refreshing…';
+ try{
+ const rows=check(await db.from('staff_session_activity').select('*').order('last_seen_at',{ascending:false}).limit(100));
+ if(version!==ownerActivityVersion||$('adminCentre').hidden||!canManageStaff())return;
+ const now=Date.now(),isOnline=r=>!r.signed_out_at&&now-Date.parse(r.last_seen_at)<150000;
+ const members=new Set(rows.filter(isOnline).map(r=>r.staff_id));
+ $('ownerActivitySummary').textContent=members.size+' members recently online · '+rows.length+' latest sessions';
+ root.replaceChildren();
+ for(const r of rows){
+ const online=isOnline(r),active=online&&r.last_interaction_at&&now-Date.parse(r.last_interaction_at)<180000;
+ const state=r.signed_out_at?'Signed out':active?'Active':online?'Online / idle':'Away / unconfirmed';
+ const item=el('details','',root);item.className='owner-session';
+ const summary=el('summary','',item);el('strong',r.staff_name,summary);const badge=el('span',state,summary);badge.dataset.state=state;badge.className='owner-session-state';
+ el('small','Session duration (observed): '+activityDuration(r.signed_in_at,r.signed_out_at||r.last_seen_at),summary);
+ const body=el('div','',item);body.className='owner-session-body';
+ for(const [label,val] of [['Signed in',r.signed_in_at],['Tracking started',r.tracking_started_at],['Last seen',r.last_seen_at],['Last interaction',r.last_interaction_at],['Signed out',r.signed_out_at]])el('p',label+': '+activityTime(val),body);
+ const actions=el('div','',body);let loaded=false;
+ item.addEventListener('toggle',async()=>{if(!item.open||loaded)return;loaded=true;actions.replaceChildren();el('p','Loading saved activity…',actions);
+ try{
+ const end=r.signed_out_at||r.last_seen_at;
+ const [changes,questions]=await Promise.all([
+ db.from('audit_log').select('occurred_at,operation,entity,registration,task_name,changes').eq('actor_id',r.staff_id).gte('occurred_at',r.signed_in_at).lte('occurred_at',end).order('occurred_at',{ascending:false}).limit(100),
+ db.from('steve_question_audit').select('asked_at,question').eq('staff_id',r.staff_id).gte('asked_at',r.signed_in_at).lte('asked_at',end).order('asked_at',{ascending:false}).limit(100)]);
+ const a=check(changes).map(x=>({at:x.occurred_at,text:[x.operation,x.registration||x.entity,x.task_name,Object.keys(x.changes||{}).map(k=>k.replaceAll('_',' ')).join(', ')].filter(Boolean).join(' · ')}));
+ const q=check(questions).map(x=>({at:x.asked_at,text:'Asked Steve: '+x.question}));
+ if(!item.isConnected||!canManageStaff()||$('adminCentre').hidden)return;
+ actions.replaceChildren();el('h4','Saved account activity',actions);const events=[...a,...q].sort((x,y)=>Date.parse(y.at)-Date.parse(x.at));
+ if(!events.length)el('p','No recorded changes or Steve questions in this time window.',actions);
+ else for(const e of events){const line=el('div','',actions);line.className='owner-session-event';el('small',activityTime(e.at),line);el('p',e.text,line);}
+ if(a.length===100||q.length===100)el('small','Showing up to 100 entries of each activity type.',actions);
+ }catch(e){loaded=false;actions.replaceChildren();el('p','Could not load activity. Close and reopen to retry.',actions);}
+ });
+ }
+ if(!rows.length)el('p','No sessions recorded yet. Staff sessions will appear after opening the updated app.',root);
+ if(!ownerActivityTimer)ownerActivityTimer=setInterval(()=>{if(!$('adminCentre').hidden&&canManageStaff()&&!root.querySelector('details[open]'))loadOwnerActivity();},60000);
+ }catch(e){if(version===ownerActivityVersion)$('ownerActivitySummary').textContent='Could not load sessions: '+(e.message||'Please try again.');}
+}
+$('ownerActivityRefresh').onclick=loadOwnerActivity;
 // RESTORE EXISTING LOGIN SESSION
 
 db.auth.getSession().then(r => {
