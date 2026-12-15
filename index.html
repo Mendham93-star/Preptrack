@@ -716,7 +716,24 @@ input:not([type=checkbox]):hover,select:hover,textarea:hover{border-color:#a7b9c
 .recall-fields input,.recall-fields textarea,.recall-fields select{width:100%;min-width:0;font-size:12px;padding:7px}
 .recall-fields textarea{resize:vertical}
 .recall-save{width:100%;margin-top:6px;font-size:12px}
-#ptHomeNav{position:sticky;top:0;z-index:100;background:#e8edf2;border-bottom:1px solid #cdd7e0;padding:7px clamp(12px,2.3vw,30px);box-shadow:0 2px 8px #172b4210}#ptHome{display:inline-flex;gap:8px;align-items:center;min-height:36px;padding:7px 12px;background:#213e55;color:white;font-size:13px}#ptHome span{font-size:11px;font-weight:400;color:#d2e0eb}@media(max-width:500px){#ptHomeNav{padding:5px 10px}}</style>
+#ptHomeNav{position:sticky;top:0;z-index:100;background:#e8edf2;border-bottom:1px solid #cdd7e0;padding:7px clamp(12px,2.3vw,30px);box-shadow:0 2px 8px #172b4210}#ptHome{display:inline-flex;gap:8px;align-items:center;min-height:36px;padding:7px 12px;background:#213e55;color:white;font-size:13px}#ptHome span{font-size:11px;font-weight:400;color:#d2e0eb}@media(max-width:500px){#ptHomeNav{padding:5px 10px}}/* More festive winter: illustrated snowy fir trees and richer snowfall */
+#festiveSnow span{top:-24px;box-shadow:0 0 3px #58758ba0}
+#festiveSnow span.crystal{font-size:calc(var(--size)*2);text-shadow:0 1px 3px #486781b0}
+#winterHeaderSnow>span{opacity:.9;z-index:2}
+#winterHeaderSnow .winter-flake{box-shadow:0 0 6px #e7f7ff}
+#winterHeaderSnow .winter-crystal{font-size:calc(var(--size)*2.3);text-shadow:0 0 5px #deefff}
+#winterHeaderSnow:before{height:5px;filter:none}
+.header-snowbank{height:11px;opacity:.95;z-index:3}
+.pt-header-trees{position:absolute;inset:0;pointer-events:none;z-index:1}
+.pt-header-tree{position:absolute;bottom:3px;width:clamp(48px,7vw,94px);height:auto;filter:drop-shadow(0 2px 3px #08172450)}
+.pt-header-tree svg{display:block;width:100%;height:auto}
+.pt-header-tree.tree-0{left:4%;width:clamp(36px,5.5vw,72px);bottom:3px}
+.pt-header-tree.tree-1{left:10%}
+.pt-header-tree.tree-2{right:10%}
+.pt-header-tree.tree-3{right:4%;width:clamp(36px,5.5vw,72px);bottom:3px}
+@media(max-width:650px){.pt-header-tree.tree-0,.pt-header-tree.tree-3{display:none}.pt-header-tree.tree-1{left:3%;width:45px}.pt-header-tree.tree-2{right:3%;width:45px}.header-snowbank{height:9px}}
+@media(max-width:350px){.pt-header-tree.tree-1,.pt-header-tree.tree-2{width:31px;bottom:2px}}
+</style>
 </head>
 
 <body>
@@ -935,15 +952,15 @@ function applySnow(enabled){
  if(!enabled){old?.remove();return;}
  if(old)return;
  const layer=el('div','',document.body);layer.id='festiveSnow';layer.setAttribute('aria-hidden','true');
- const count=window.innerWidth<600?28:56;
+ const count=window.innerWidth<600?46:96;
  for(let i=0;i<count;i++){
   const flake=el('span','',layer);
   flake.style.setProperty('--x',Math.random()*100+'%');
-  flake.style.setProperty('--size',(2+Math.random()*6)+'px');if(i%7===0){flake.className='crystal';flake.textContent='❄';}
-  flake.style.setProperty('--duration',(9+Math.random()*14)+'s');
+  flake.style.setProperty('--size',(3+Math.random()*7)+'px');if(i%5===0){flake.className='crystal';flake.textContent='❄';}
+  flake.style.setProperty('--duration',(7+Math.random()*13)+'s');
   flake.style.setProperty('--delay',(-Math.random()*23)+'s');
   flake.style.setProperty('--drift',(-75+Math.random()*150)+'px');
-  flake.style.setProperty('--opacity',(.35+Math.random()*.45).toFixed(2));
+  flake.style.setProperty('--opacity',(.55+Math.random()*.43).toFixed(2));
  }
 }
 const prefKeys=["christmas_jingle","santa_flyover","santa_voice","winter_header","festive_sound","snow_enabled","snowmen_enabled","christmas_lights","festive_banner","road_animation","compact_grid"];
@@ -989,14 +1006,16 @@ function applyWinterHeader(enabled){
  if(!enabled){old?.remove();return;}
  if(old)return;
  const layer=el('div','',header);layer.id='winterHeaderSnow';layer.setAttribute('aria-hidden','true');
- for(let i=0;i<23;i++){
-  const f=el('span',i%6===0?'❄':'',layer);f.className=i%6===0?'winter-crystal':'winter-flake';
+ for(let i=0;i<44;i++){
+  const f=el('span',i%4===0?'❄':'',layer);f.className=i%4===0?'winter-crystal':'winter-flake';
   f.style.setProperty('--x',((i*37)%100)+'%');
-  f.style.setProperty('--size',(2+i%5)+'px');
+  f.style.setProperty('--size',(3+i%6)+'px');
   f.style.setProperty('--speed',(4+i%6)+'s');
   f.style.setProperty('--delay',(-i*.73)+'s');
   f.style.setProperty('--drift',((i%2?1:-1)*(10+i%24))+'px');
  }
+ const trees=el('div','',layer);trees.className='pt-header-trees';
+ for(let i=0;i<4;i++){const tree=el('div','',trees);tree.className='pt-header-tree tree-'+i;tree.innerHTML='<svg viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="108" rx="40" ry="5" fill="#b9d7e8" opacity=".7"/><rect x="44" y="88" width="12" height="17" rx="3" fill="#8e6044"/><path d="M50 19L23 55H35L14 82H27L7 99Q50 105 93 99L73 82H86L65 55H77Z" fill="#286b51" stroke="#194b3e" stroke-width="1.5" stroke-linejoin="round"/><path d="M50 19L23 55Q37 60 50 53Q62 59 77 55Z M35 56L14 82Q32 88 47 80Q65 87 86 82L65 56Q51 64 35 56Z M27 83L7 99Q28 104 49 96Q70 104 93 99L73 83Q50 91 27 83Z" fill="#f8fdff" stroke="#aac8d9" stroke-width="1.2" stroke-linejoin="round"/><path d="M50 4l4.5 9 10 1.4-7.2 7 1.7 10L50 26.7 41 31.4l1.7-10-7.2-7 10-1.4z" fill="#f9d477" stroke="#b48b39" stroke-width="1.1"/><g stroke="#fff" stroke-width=".8"><circle cx="41" cy="45" r="3.5" fill="#ce303d"/><circle cx="58" cy="47" r="3" fill="#f9d477"/><circle cx="33" cy="72" r="3.5" fill="#ce303d"/><circle cx="63" cy="72" r="3.8" fill="#f9d477"/><circle cx="50" cy="68" r="3.5" fill="#78b9d7"/><circle cx="23" cy="94" r="3.2" fill="#f9d477"/><circle cx="70" cy="93" r="3.6" fill="#ce303d"/></g></svg>';}
  const snow=el('div','',layer);snow.className='header-snowbank';
  snow.innerHTML='<svg viewBox="0 0 1200 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 10Q28 1 57 11T116 9T176 13T235 8T295 12T355 9T415 13T475 6T535 11T595 10T655 14T715 7T775 12T835 8T895 11T955 7T1015 12T1075 9T1135 12T1200 8V24H0Z" fill="#b9d7e7"/><path d="M0 13Q28 4 57 14T116 12T176 16T235 11T295 15T355 12T415 16T475 9T535 14T595 13T655 17T715 10T775 15T835 11T895 14T955 10T1015 15T1075 12T1135 15T1200 11V24H0Z" fill="#f4fbff"/></svg>';
 }
