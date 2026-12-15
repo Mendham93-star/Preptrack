@@ -909,7 +909,7 @@ header.pt-season-header{min-height:126px;padding:35px 12px 38px;background:radia
   </form>
 </section>
 
-<section id="stockPanel" hidden><h2>Import stock</h2><p>These are a small sample of publicly indexed Regit listings, not a live feed. Prices and mileage may have changed. Confirm the full registration and vehicle before importing. No existing preparation record will be overwritten.</p><button id="stockClose" type="button">Close</button><div id="stockCandidates"></div><h3>Import additional stock</h3><p>Paste one vehicle per line: registration, make, model (tab separated). Existing registrations are matched without overwriting saved records.</p><textarea id="stockPaste" rows="5" style="width:100%;font:inherit" placeholder="AB12 CDE&#9;Ford&#9;Focus"></textarea><button id="stockBulk" type="button">Import confirmed rows</button><h3>Merge confirmed listing details</h3><p>Paste verified listing data as JSON (array of objects with registration, make, model and advertised_stock). Existing fields are preserved; differences are flagged for review.</p><textarea id="stockEnrichJson" rows="5" style="width:100%;font:inherit" placeholder='[{"registration":"AB12CDE","make":"Ford","model":"Focus","advertised_stock":{"colour":"Blue"}}]'></textarea><button id="stockEnrich" type="button">Merge listing details</button><p id="stockResult" role="status"></p></section>
+<section id="stockPanel" hidden><h2>Import stock</h2><p>These are a small sample of publicly indexed Regit listings, not a live feed. Prices and mileage may have changed. Confirm the full registration and vehicle before importing. No existing preparation record will be overwritten.</p><button id="stockClose" type="button">Close</button><div id="stockCandidates"></div><h3>Import additional stock</h3><p>Paste one vehicle per line: registration, make, model (tab separated). Existing registrations are matched without overwriting saved records.</p><textarea id="stockPaste" rows="5" style="width:100%;font:inherit" placeholder="AB12 CDE&#9;Ford&#9;Focus"></textarea><button id="stockBulk" type="button">Import confirmed rows</button><h3>Merge confirmed listing details</h3><p>Paste verified listing data as JSON (array of objects with registration, make, model and advertised_stock). Existing fields are preserved; differences are flagged for review.</p><textarea id="stockEnrichJson" rows="5" style="width:100%;font:inherit" placeholder='[{"registration":"AB12CDE","make":"Ford","model":"Focus","advertised_stock":{"colour":"Blue"}}]'></textarea><button id="stockEnrich" type="button">Merge listing details</button><p id="stockResult" role="status"></p><h3>Manage imported and existing stock</h3><p>Search active unsold vehicles and delete unwanted records here. Deleted vehicles go to the recycle bin and can be restored; preparation history and photos are retained.</p><label for="stockManageSearch">Find a vehicle</label><input id="stockManageSearch" type="search" placeholder="Registration, make or model" style="width:100%"><div id="stockManageRows"></div></section>
 <section id="auditPanel" hidden><h2>Admin audit log</h2><p>Read-only history of saved vehicle, preparation and staff changes. Latest 100 entries per page.</p><div class="toolbar"><button type="button" id="auditRefresh">Refresh log</button><button type="button" id="auditPrev">Previous</button><button type="button" id="auditNext">Next</button><button type="button" id="auditClose">Close log</button></div><p id="auditStatus" role="status"></p><div id="auditRows"></div></section>
 <div id="vehicles"></div>
 
@@ -2502,6 +2502,21 @@ const stockSample=[
  {make:'Suzuki',model:'Vitara',year:2023,price:17495,miles:'29k'},
  {make:'Peugeot',model:'2008',year:2020,price:12995,miles:'33k'}
 ];
+const skippedStockCandidates=new Set();
+function renderStockManagement(){
+ const root=$('stockManageRows');root.replaceChildren();if(currentStaff?.role!=='admin')return;
+ const q=$('stockManageSearch').value.trim().toLowerCase().replace(/\s+/g,'');
+ const rows=vehicles.filter(v=>activeVehicle(v)&&!v.sold&&[v.registration,v.make,v.model].join(' ').toLowerCase().replace(/\s+/g,'').includes(q)).sort((a,b)=>String(a.registration).localeCompare(String(b.registration)));
+ if(!rows.length){el('p','No matching active stock.',root);return;}
+ for(const v of rows){const item=el('article','',root);el('strong',[v.registration,v.make,v.model].filter(Boolean).join(' '),item);
+ const del=action('Delete to recycle bin',item,async()=>{
+ if(currentStaff?.role!=='admin')return;
+ if(!confirm('Move '+v.registration+' to the recycle bin? Preparation records and photos will be retained.'))return;
+ check(await db.from('vehicles').update({deleted_at:new Date().toISOString()}).eq('id',v.id).is('deleted_at',null).is('archived_at',null).eq('sold',false).select().single());
+ expandedVehicles.delete(v.id);await load();$('stockOpen').click();$('stockResult').textContent=v.registration+' moved to the recycle bin. You can restore it from Deleted / recycle bin.';
+ });del.className='delete-vehicle-action';}
+}
+$('stockManageSearch').oninput=renderStockManagement;
 function stockReg(reg){return String(reg).toUpperCase().replace(/\s+/g,'');}
 async function importConfirmedStock(reg,make,model){
  if(currentStaff?.role!=='admin')throw Error('Admin only.');
@@ -2514,15 +2529,19 @@ $('stockOpen').onclick=()=>{
  $('stockPanel').hidden=false;$('stockResult').textContent='';
  const root=$('stockCandidates');root.replaceChildren();
  for(const car of stockSample){
+  if(skippedStockCandidates.has(car))continue;
   const item=el('article','',root);
   el('strong',car.year+' '+car.make+' '+car.model,item);
   el('p',(car.price===null?'Price not confirmed':'Indexed price £'+car.price.toLocaleString('en-GB'))+' · '+car.miles+' miles · '+(car.registration||'registration not provided'),item);
   const reg=el('input','',item);reg.placeholder='Confirm full registration';reg.value=car.registration||'';reg.setAttribute('aria-label','Registration for '+car.make+' '+car.model);
+  action('Skip this vehicle',item,async()=>{skippedStockCandidates.add(car);item.remove();});
   action('Import confirmed vehicle',item,async()=>{
    if(!confirm('Confirm this vehicle and full registration are correct?'))return;
    const result=await importConfirmedStock(reg.value,car.make,car.model);await load();$('stockOpen').click();$('stockResult').textContent=result;
   });
  }
+ if(skippedStockCandidates.size)action('Show skipped suggestions',root,async()=>{skippedStockCandidates.clear();$('stockOpen').click();});
+ renderStockManagement();
  $('stockPanel').scrollIntoView({block:'start'});
 };
 $('stockClose').onclick=()=>{$('stockPanel').hidden=true;};
