@@ -2164,7 +2164,7 @@ const awaitingPrepImage='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('
 function realStockPhoto(v){const s=v.advertised_stock;if(!s?.photo_url||s.physical_photo===false)return null;try{const u=new URL(s.photo_url);return u.protocol==='https:'&&u.hostname==='images.netdirector.auto'?u.href:null;}catch{return null;}}
 function advertisedPhotoCount(v){
  const s=v.advertised_stock;
- if(s?.physical_photo===false)return {text:'0 vehicle photos',tone:'red',hint:'Imported image is a placeholder, not a genuine vehicle photo.'};
+ if(s?.physical_photo===false)return {text:'0 vehicle photos',tone:'red',hint:'Awaiting vehicle photographs.'};
  const n=s?.photo_count;
  const available=vehicleGallery(v).length;if(typeof n==='number'&&Number.isInteger(n)&&n>=0)return {text:available+' / '+Math.max(n,available)+' advert photos',tone:available===0?'red':available<n?'amber':'green',hint:available+' photo links available in PrepTrack; '+n+' photographs reported by the advert. Staff damage photos are separate.'};
  if(!realStockPhoto(v))return {text:'0 imported photos',tone:'red',hint:'No genuine advert image or photo count has been imported.'};
@@ -2346,7 +2346,12 @@ function stockDetails(v,card){
  for(const [label,value] of [['Year',stock.year],['Advertised mileage',stock.mileage==null?null:Number(stock.mileage).toLocaleString('en-GB')+' miles'],['Advertised price',stock.price_gbp==null?null:'£'+Number(stock.price_gbp).toLocaleString('en-GB')],['Colour',stock.colour],['Fuel',stock.fuel],['Transmission',stock.transmission]]){
  if(value!=null&&value!=='')el('span',label+': '+value,box);
  }
- el('span','Source: Seacroft stock snapshot',box);
+ if(/^https:\/\/www\.seacroftmablethorpe\.co\.uk\/used-cars\/[0-9]+-[\w%~-]+\/$/.test(stock.listing_url)){
+ const link=el('a','View Seacroft advert',box);link.href=stock.listing_url;link.target='_blank';link.rel='noopener noreferrer';
+ const info=el('details','',card);el('summary','Advert description and equipment',info);
+ el('p',stock.specifications?.vehicleConfiguration||'',info);
+ const items=el('ul','',info);for(const item of stock.features||[])el('li',item,items);
+ }else el('span',stock.source||'Stock snapshot',box);
 }
 // MAIN VEHICLE DASHBOARD
 
@@ -2363,15 +2368,15 @@ function render() {
   const root = $('vehicles');
   root.replaceChildren();
 
-  const q = $('search').value.toLowerCase();
+  const q = $('search').value.trim().toLowerCase();
 
-  const filtered = vehicles.filter(v => visibleRecord(v) &&
-    [
+  const filtered = vehicles.filter(v => visibleRecord(v) && (normaliseVehicleReg(v.registration).includes(normaliseVehicleReg(q)) ||
+    [ 
       v.registration,
       v.make,
       v.model,
       v.stock_number
-    ].join(' ').toLowerCase().includes(q)
+    ].join(' ').toLowerCase().includes(q))
   );
 
   if($('recordScope').value==='sold')filtered.sort((a,b)=>(Date.parse(b.sold_at)||0)-(Date.parse(a.sold_at)||0)||String(a.registration).localeCompare(String(b.registration)));else if($('recordScope').value==='active')filtered.sort(comparePrepStock);
@@ -2959,15 +2964,25 @@ $('loginForm').onsubmit = async e => {
 
 // ADD NEW VEHICLE
 
-const normaliseVehicleReg=value=>String(value||'').toUpperCase().replace(/\s+/g,'').trim();
+const normaliseVehicleReg=value=>String(value||'').toUpperCase().replace(/[\s-]+/g,'');
 const lookupRegInput=$('vehicleForm').elements.namedItem('registration');
 let regLookupVersion=0;
 lookupRegInput.addEventListener('input',()=>{regLookupVersion++;$('regFetchResult').hidden=true;$('regFetchResult').replaceChildren();});
 $('vehicleForm').addEventListener('reset',()=>{regLookupVersion++;$('regFetchResult').hidden=true;$('regFetchResult').replaceChildren();});
-async function fetchRegistrationDetails(reg){
- // External provider integration belongs here; no external lookup is active yet.
+async function fetchRegistrationDetails(reg,lookup=false){
  const records=check(await db.from('vehicles').select('id,registration,make,model,stock_number,advertised_stock,mot_expiry_date,recall_status,archived_at,deleted_at,sold'));
- return {existing:records.filter(v=>normaliseVehicleReg(v.registration)===reg),external:null};
+ const existing=records.filter(v=>normaliseVehicleReg(v.registration)===reg);
+ if(existing.length||!lookup)return {existing};
+ const live=await db.rpc('prep_lookup_seacroft',{plate:reg});
+ if(live.data && normaliseVehicleReg(live.data.registration)===reg)return {existing,external:live.data};
+ const provider=await db.functions.invoke('preptrack-vehicle-check',{body:{registration:reg}});
+ if(provider.error){
+ let reason='UK registration service unavailable.';
+ try{const body=await provider.error.context.json();if(body.error)reason=body.error;}catch{}
+ return {existing,reason:(live.error?'Seacroft check failed. ':'No current Seacroft listing. ')+reason};
+ }
+ if(normaliseVehicleReg(provider.data?.registration)!==reg)throw Error('Registration mismatch');
+ return {existing,external:provider.data};
 }
 $('fetchVehicleDetails').onclick=async()=>{
  if(currentStaff?.role!=='admin')return;
@@ -2976,7 +2991,7 @@ $('fetchVehicleDetails').onclick=async()=>{
  if(!/^[A-Z0-9]{1,8}$/.test(reg)){el('p','Enter a valid UK registration first.',result);return;}
  lookupRegInput.value=reg;button.disabled=true;button.textContent='Checking…';
  try{
- const data=await fetchRegistrationDetails(reg);
+ const data=await fetchRegistrationDetails(reg,true);
  if(version!==regLookupVersion)return;
  if(data.existing.length){
  el('strong','Already recorded — do not add a duplicate',result);
@@ -2986,7 +3001,13 @@ $('fetchVehicleDetails').onclick=async()=>{
  for(const [label,value] of [['Year',st.year],['Colour',st.colour],['Fuel',st.fuel],['Transmission',st.transmission],['Advertised mileage',st.mileage],['MOT expiry',fmt(v.mot_expiry_date)],['Recall status',v.recall_status||'Not checked']])if(value!=null&&value!=='')el('small',label+': '+value,info);
  action('Open existing vehicle',info,async()=>{await load();closeAdminCentre();$('recordScope').value=v.deleted_at?'deleted':v.archived_at?'archived':isSoldVehicle(v)?'sold':'active';$('search').value=v.registration;expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});});
  }
- }else{el('strong','No matching vehicle in PrepTrack',result);el('p','External registration lookup is not connected yet. Enter make and model manually for now.',result);}
+ }else if(data.external){
+ const car=data.external;
+ el('strong',[car.make,car.model,car.year,car.mileage].filter(Boolean).join(' · '),result);
+ el('p','Found via '+car.source,result);
+ const apply=()=>{if(version!==regLookupVersion)return;for(const key of ['make','model'])$('vehicleForm').elements.namedItem(key).value=car[key]||'';};
+ if(['make','model'].some(k=>$('vehicleForm').elements.namedItem(k).value))action('Use these details',result,apply);else apply();
+ }else{el('strong','No matching vehicle in PrepTrack',result);el('p',data.reason,result);}
  }catch(e){if(version===regLookupVersion)el('p','Lookup failed: '+(e.message||'Please try again.'),result);}
  finally{button.disabled=false;button.textContent='Fetch Details';}
 };
