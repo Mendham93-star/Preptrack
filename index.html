@@ -947,7 +947,14 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
       placeholder="Password" required>
 
     <button>Sign In</button>
+    <button type="button" id="forgotPassword" style="background:#e6eef4;color:#17334d">Forgot password?</button>
   </form>
+  <form id="resetForm" hidden>
+    <input type="password" id="newPassword" placeholder="New password" aria-label="New password" autocomplete="new-password" required minlength="8">
+    <input type="password" id="repeatPassword" placeholder="Confirm new password" aria-label="Confirm new password" autocomplete="new-password" required minlength="8">
+    <button type="submit">Save new password</button>
+  </form>
+  <p id="resetStatus" role="status" aria-live="polite"></p>
 </section>
 
 <div id="dashboard" hidden>
@@ -1028,6 +1035,9 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 import { createClient }
 from 'https://esm.sh/@supabase/supabase-js@2';
 
+const recoveryHash=new URLSearchParams(location.hash.slice(1));
+const recovering=recoveryHash.get('type')==='recovery';
+const recoveryError=recoveryHash.has('error')||new URLSearchParams(location.search).has('error');
 const db = createClient(
   'https://xckglhggkbhdcwkcqysy.supabase.co',
   'sb_publishable_rFCs4W9XQ5iWKfQnjoRReA_yK72VO91'
@@ -3229,8 +3239,43 @@ window.addEventListener('beforeunload',e=>{if(apDirty)apKeepDraft();if(apDirty||
 
 // RESTORE EXISTING LOGIN SESSION
 
-db.auth.getSession().then(r => {
-  if (check(r).session) return load();
+const resetStatus=$('resetStatus');
+$('forgotPassword').onclick=async e=>{
+ const email=$('email');if(!email.reportValidity())return;
+ const button=e.currentTarget;button.disabled=true;
+ resetStatus.textContent='Requesting reset link…';
+ try{
+ check(await db.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:'https://preptrack-9if.pages.dev/'}));
+ resetStatus.textContent='If this account exists, check your inbox and junk folder for the password reset link.';
+ }catch(err){resetStatus.textContent=err.message;}finally{button.disabled=false;}
+};
+$('resetForm').onsubmit=async e=>{
+ e.preventDefault();const button=e.currentTarget.querySelector('button');
+ const password=$('newPassword').value;
+ if(password!==$('repeatPassword').value){resetStatus.textContent='The passwords do not match.';return;}
+ button.disabled=true;
+ try{
+ check(await db.auth.updateUser({password}));
+ $('resetForm').reset();$('resetForm').hidden=true;
+ resetStatus.textContent='Password saved. Signing out other sessions…';
+ const {error}=await db.auth.signOut();
+ if(error){resetStatus.textContent='Password saved. Sign-out failed. Please sign out manually.';return;}
+ location.replace(location.pathname+'?password=changed');
+ }catch(err){resetStatus.textContent=err.message;}finally{button.disabled=false;}
+};
+db.auth.getSession().then(r=>{
+ const session=check(r).session;
+ if(recoveryError||recovering&&!session){
+ resetStatus.textContent='This link is invalid or expired. Request a fresh link using Forgot password.';return;
+ }
+ if(recovering&&session){
+ $('loginForm').hidden=true;$('loginForm').style.display='none';
+ $('login').querySelector('h2').textContent='Choose a new password';
+ $('login').querySelector('.login-intro').textContent='Use at least 8 characters for '+session.user.email+'.';
+ $('resetForm').hidden=false;$('newPassword').focus();return;
+ }
+ if(session)return load();
+ if(new URLSearchParams(location.search).get('password')==='changed')resetStatus.textContent='Password updated. Sign in with your new password.';
 }).catch(report);
 
 </script>
