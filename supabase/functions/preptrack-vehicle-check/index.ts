@@ -6,6 +6,11 @@ const date=(x:unknown)=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Numb
 const dvsaSource='DVSA MOT History';
 const safeText=(v:unknown,n=100)=>typeof v==='string'?v.trim().slice(0,n):'';
 const dvsaDate=(v:unknown)=>typeof v==='string'?date(v.slice(0,10)):null;
+const modelMatches=(a:unknown,b:unknown)=>{
+ const tokenize=(v:unknown)=>String(v??'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+ const x=tokenize(a),y=tokenize(b);
+ return !!x&&!!y&&(norm(x)===norm(y)||x.startsWith(y+' ')||y.startsWith(x+' '));
+};
 function mapDvsa(car:any,reg:string){
  const actualReg=norm(car.registration),make=safeText(car.make),model=safeText(car.model);
  if(actualReg!==reg||!make||!model)return null;
@@ -58,7 +63,7 @@ Deno.serve(async(req)=>{
     if(official.status===200&&official.vehicle){
      const data=mapDvsa(official.vehicle,reg);
      if(!data)return reply({error:'DVSA vehicle identity requires review'},409);
-     if(!lookup&&(norm(data.make)!==norm(v.make)||norm(data.model)!==norm(v.model)))return reply({error:'Vehicle identity requires review — DVSA: '+[data.registration,data.make,data.model].join(' '),provider_vehicle:{registration:data.registration,make:data.make,model:data.model}},409);
+     if(!lookup&&(norm(data.make)!==norm(v.make)||!modelMatches(data.model,v.model)))return reply({error:'Vehicle identity requires review — DVSA: '+[data.registration,data.make,data.model].join(' '),provider_vehicle:{registration:data.registration,make:data.make,model:data.model}},409);
      return reply(data);
     }
     dvsaFailure=official;
