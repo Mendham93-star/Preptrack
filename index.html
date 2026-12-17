@@ -938,6 +938,33 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 #vehicles .vehicle-header-actions>.vehicle-mot-button[data-mot-state="success"]{background:#e2f4e7;color:#166534;border-color:#a7d9b4}
 #vehicles .vehicle-header-actions>.vehicle-mot-button[data-mot-state="error"]{background:#fee2e2;color:#991b1b;border-color:#e9b6b6}
 #vehicles .vehicle-header-actions>.vehicle-mot-button:disabled{opacity:.75;cursor:wait}
+
+/* Vehicle specification cards and compact preparation controls */
+#vehicles .vehicle-card .vehicle-title{grid-template-rows:var(--stock-photo-height) 136px 24px 23px 30px}
+#vehicles .vehicle-identity{grid-template-rows:30px 32px 30px 31px;height:136px;gap:3px}
+#vehicles .vehicle-card-trim{font-size:11px;font-weight:550;line-height:15px;color:#475569;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#vehicles .vehicle-card-quick-spec{display:grid;grid-template-rows:16px 13px;gap:2px;min-width:0;overflow:hidden}
+#vehicles .vehicle-card-quick-spec>strong{font-size:14px;color:#123e62;font-weight:750;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vehicles .vehicle-card-quick-spec>span{font-size:10px;line-height:13px;color:#53687b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#vehicles .vehicle-spec-panel{border:1px solid #dce5ee;border-radius:10px;background:#f8fafc;padding:12px;margin:0 0 12px;min-width:0;overflow-wrap:anywhere}
+#vehicles .vehicle-spec-panel h3{margin:0 0 5px;font-size:14px;color:#193d58}
+#vehicles .vehicle-spec-panel h4{margin:12px 0 5px;font-size:12px;color:#193d58}
+#vehicles .vehicle-spec-variant{font-size:12px;font-weight:650;color:#334e65;margin:0 0 10px}
+#vehicles .vehicle-spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+#vehicles .vehicle-spec-grid>div{border:1px solid #e2e8ef;background:white;border-radius:6px;padding:6px;min-width:0}
+#vehicles .vehicle-spec-grid dt{color:#526779;font-size:10px;line-height:1.3;margin:0 0 3px}
+#vehicles .vehicle-spec-grid dd{color:#17364f;font-size:12px;font-weight:700;line-height:1.35;margin:0;overflow-wrap:anywhere}
+#vehicles .vehicle-spec-highlights{padding-left:17px;margin:0 0 8px;font-size:11px;line-height:1.45;color:#334e65}
+#vehicles .vehicle-spec-equipment{border-top:1px solid #dce5ee;padding:8px 0 0;margin:8px 0;font-size:11px;min-width:0}
+#vehicles .vehicle-spec-equipment>summary{font-size:12px;font-weight:650;color:#1d5277;cursor:pointer}
+#vehicles .vehicle-spec-equipment ul{padding-left:18px;margin:8px 0;line-height:1.5}
+#vehicles .vehicle-spec-description{font-size:11px;line-height:1.5}
+#vehicles .vehicle-spec-link{display:block;font-size:11px;font-weight:650;color:#1d5277;margin-top:8px}
+#vehicles .vehicle-spec-source{color:#64748b;font-size:10px;line-height:1.4;margin:8px 0 0}
+#vehicles .vehicle-card .task-list .task>.empty{display:none}
+#vehicles .vehicle-card .task-list .task>.service-strip,#vehicles .vehicle-card .task-list .task>.mot-strip{grid-row:3}
+@media(min-width:1000px){#vehicles .vehicle-spec-grid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}}
+@media(max-width:420px){#vehicles .vehicle-spec-panel{padding:7px}#vehicles .vehicle-spec-grid{gap:4px}#vehicles .vehicle-spec-grid>div{padding:4px}#vehicles .vehicle-spec-grid dd{font-size:11px}}
 </style>
 </head>
 
@@ -1106,7 +1133,7 @@ function mileageEditor(v,host,badge){
   let q=db.from('vehicles').update({current_mileage:value}).eq('id',v.id);
   q=previous===null?q.is('current_mileage',null):q.eq('current_mileage',previous);
   const saved=check(await q.select('current_mileage').single());Object.assign(v,saved);
-  input.value=v.current_mileage??'';badge.textContent=mileageText(v);badge.title=v.current_mileage!=null?'Manually recorded mileage':'Advertised mileage (if available)';describe();feedback.textContent='Mileage saved ✓';
+  input.value=v.current_mileage??'';badge.textContent=mileageText(v);badge.title=v.current_mileage!=null?'Manually recorded mileage':'Advertised mileage (if available)';describe();refreshVehicleSpecPanel(v,panel.closest('.vehicle-details'));feedback.textContent='Mileage saved ✓';
  });
 }
 function stockArrivalEditor(v,host){const panel=el('div','',host);panel.className='advertising-date-editor';el('strong','Stock arrival date',panel);const hint=el('p',stockAge(v).hint,panel);if(currentStaff?.role!=='admin')return;const label=el('label','Actual physical arrival date',panel);const input=el('input','',label);input.type='date';input.max=isSoldVehicle(v)&&v.sold_at?ukStockDay(v.sold_at):today();input.value=v.stock_arrival_date||'';el('small','Leave blank if unknown; the displayed stock age will be a minimum based on recorded dates.',panel);const feedback=el('p','',panel);feedback.setAttribute('role','status');action('Save arrival date',panel,async()=>{const date=input.value||null;if(date&&date>input.max)throw Error('Arrival date cannot be after today or the sale date.');const saved=check(await db.from('vehicles').update({stock_arrival_date:date}).eq('id',v.id).select('stock_arrival_date').single());Object.assign(v,saved);hint.textContent=stockAge(v).hint;for(const badge of document.querySelectorAll('[data-stock-age-id]'))if(badge.dataset.stockAgeId===String(v.id))updateStockAgeBadge(v,badge);reorderPrepCards();feedback.textContent='Saved ✓';});}
@@ -1812,7 +1839,7 @@ function recallPanel(v,host,badge){
  el('p','Manual verification only. Check the individual registration or VIN before marking clear.',body).className='recall-help';
  const refresh=()=>{panel.dataset.status=v.recall_status||'Not checked';state.textContent=recallLabel(v);badge.textContent=recallLabel(v);badge.dataset.status=v.recall_status||'Not checked';};
  if(currentStaff?.role!=='admin'){
- for(const [label,val] of [['Status',v.recall_status||'Not checked'],['Description',v.recall_description],['Last checked',fmt(v.recall_checked_date)],['Rectification',v.recall_rectification],['Source',v.recall_source],['Notes',v.recall_notes]]){const line=el('div','',body);el('strong',label+': ',line);el('span',val||'Not recorded',line);}
+ for(const [label,val] of [['Status',v.recall_status||'Not checked'],['Description',v.recall_description],['Last checked',fmt(v.recall_checked_date)],['Rectification',v.recall_rectification],['Source',v.recall_source]]){const line=el('div','',body);el('strong',label+': ',line);el('span',val||'Not recorded',line);}
  return;
  }
  const fields=el('div','',body);fields.className='recall-fields';
@@ -1823,7 +1850,6 @@ function recallPanel(v,host,badge){
  const checked=field('Last checked','input');checked.type='date';checked.max=today();checked.value=v.recall_checked_date||'';
  const source=field('Verification source','input');source.maxLength=300;source.placeholder='GOV.UK / manufacturer / dealer';source.value=v.recall_source||'';
  const rectification=select('Rectification',[['','Not recorded'],['Outstanding','Outstanding'],['Booked in','Booked in'],['Resolved','Resolved']],v.recall_rectification);
- const notes=field('Recall notes','textarea');notes.rows=2;notes.maxLength=3000;notes.value=v.recall_notes||'';
  const feedback=el('p','',body);feedback.setAttribute('role','status');feedback.className='recall-help';
  action('Save recall information',body,async()=>{
  const st=status.value,d=checked.value||null,src=source.value.trim()||null,desc=description.value.trim()||null,rect=rectification.value||null;
@@ -1833,7 +1859,7 @@ function recallPanel(v,host,badge){
  if(st==='Clear'&&['Outstanding','Booked in'].includes(rect)){feedback.textContent='An outstanding or booked recall cannot be marked clear.';return;}
  if(st==='Outstanding'&&rect==='Resolved'){feedback.textContent='A resolved recall must be rechecked before changing status to Clear, or select Outstanding / Booked in.';return;}
  if(st==='Clear'&&v.recall_status!=='Clear'&&!confirm('Confirm '+v.registration+' has no outstanding safety recalls according to your verification source?'))return;
- const patch={recall_status:st,recall_description:desc,recall_checked_date:d,recall_source:src,recall_rectification:rect,recall_notes:notes.value.trim()||null};
+ const patch={recall_status:st,recall_description:desc,recall_checked_date:d,recall_source:src,recall_rectification:rect};
  feedback.textContent='Saving…';
  try{const updated=check(await db.from('vehicles').update(patch).eq('id',v.id).select().single());Object.assign(v,updated);refresh();feedback.textContent='Recall information saved ✓';if(!$('adminCentre').hidden)renderAnalytics();}
  catch(e){feedback.textContent='Could not save recall information.';throw e;}
@@ -2394,22 +2420,92 @@ function renderVehicleApiReport(v,host){
   renderMotHistory(report,api.mot_history,api.history_source||api.source,api.history_checked_at||api.checked_at);
  }
 }
+function cleanSpec(value){
+ if(typeof value!=='string'&&typeof value!=='number')return '';
+ const text=String(value).trim();
+ return /^(?:0(?:\.0+)?|n\/?a|not recorded|unknown|null|undefined|-)$/i.test(text)?'':text;
+}
+function specFirst(...values){return values.map(cleanSpec).find(Boolean)||'';}
+function specNumber(value,suffix='',prefix=''){
+ const n=Number(value);return cleanSpec(value)&&Number.isFinite(n)&&n>0?prefix+n.toLocaleString('en-GB',{maximumFractionDigits:2})+suffix:'';
+}
+function vehicleSpecData(v){
+ const stock=v.advertised_stock||{},d=stock.details||{},spec=stock.specifications||{},api=v.vehicle_api_check||{};
+ const price=specNumber(stock.price_gbp??d.price_now_raw,'','£');
+ const rawFuel=specFirst(stock.fuel,d.fuel,spec.fuelType,api.official_fuel);const fuel=rawFuel.toUpperCase()===rawFuel?rawFuel.toLowerCase().replace(/^./,c=>c.toUpperCase()):rawFuel;
+ const transmission=specFirst(stock.transmission,d.transmission,spec.vehicleTransmission);
+ const variant=specFirst(stock.variant,d.variant,api.official_model);
+ const colour=specFirst(stock.colour,spec.color,api.official_colour);
+ const firstReg=specFirst(api.registration_date,d.reg_year_full);
+ const regDate=/^\d{4}-\d{2}-\d{2}$/.test(firstReg)?fmt(firstReg):'';
+ const actualMiles=validVehicleMileage(v.current_mileage);
+ const advertMiles=validVehicleMileage(stock.mileage);
+ const lastMotMiles=validVehicleMileage(api.last_mot_mileage);
+ const owners=Number(d.previous_owners);
+ const fields=[
+  ['Advertised price',price],
+  [actualMiles!=null?'Current mileage':advertMiles!=null?'Advertised mileage':'Last MOT mileage',actualMiles!=null?actualMiles.toLocaleString('en-GB')+' miles':advertMiles!=null?advertMiles.toLocaleString('en-GB')+' miles':lastMotMiles!=null?lastMotMiles.toLocaleString('en-GB')+' miles':''],
+  ['First registered',regDate],
+  ['Year',specFirst(stock.year,d.year,spec.productionDate)],
+  ['Fuel',fuel],
+  ['Gearbox',transmission],
+  ['Colour',colour],
+  ['Engine',specFirst(d.engine_size,spec.vehicleEngine)],
+  ['Body type',specFirst(d.bodystyle)],
+  ['Doors',specNumber(d.doors??spec.numberOfDoors)],
+  ['Seats',specNumber(spec.seatingCapacity)],
+  ['Previous owners',cleanSpec(d.previous_owners)&&Number.isFinite(owners)&&owners>=0?String(owners):''],
+  ['Power',specNumber(d.performance_power,' bhp')],
+  ['Combined economy',specNumber(specFirst(d.performance_combined,d.mpg),' mpg')],
+  ['CO₂ emissions',specNumber(specFirst(d.co2,spec.emissionsCO2),' g/km')],
+  ['Emissions standard',specFirst(d.emissions_standard)],
+  ['0–60 mph',specNumber(d.performance_0_60,' sec')],
+  ['Top speed',specNumber(d.performance_top_speed,' mph')]
+ ].filter(([,value])=>value);
+ const features=Array.isArray(stock.features)?[...new Set(stock.features.map(cleanSpec).filter(Boolean))]:[];
+ const highlightPatterns=[/apple carplay|android auto/i,/sat(?:ellite)?[ -]?nav|navigation/i,/rear.{0,16}camera|reversing camera|360.{0,12}camera|parking camera/i,/parking sensors|park assist/i,/heated (?:front )?seats|heated steering wheel/i,/cruise control/i,/climate control|air conditioning/i,/panoramic|sunroof/i,/keyless/i,/alloy wheels/i,/bluetooth/i,/lane (?:departure|keeping|assist)/i];
+ const highlights=[];for(const re of highlightPatterns){const item=features.find(f=>re.test(f)&&!highlights.includes(f));if(item)highlights.push(item);if(highlights.length>=6)break;}
+ return {stock,api,price,fuel,transmission,variant,fields,features,highlights};
+}
+function renderVehicleQuickSpec(v,host){
+ const data=vehicleSpecData(v);
+ const variant=el('span',data.variant||'Specification not listed',host);variant.className='vehicle-card-trim';variant.title=variant.textContent;
+ const row=el('span','',host);row.className='vehicle-card-quick-spec';
+ const price=el('strong',data.price||'Price not listed',row);price.className='vehicle-card-price';
+ const meta=el('span',[data.fuel,data.transmission].filter(Boolean).join(' · ')||'Fuel / gearbox not listed',row);meta.title=meta.textContent;
+}
+function renderVehicleSpecs(v,card){
+ const {stock,api,variant,fields,features,highlights}=vehicleSpecData(v);
+ const section=el('section','',card);section.className='vehicle-spec-panel';section.setAttribute('aria-label','Vehicle specification');
+ el('h3','Vehicle specification',section);
+ if(variant)el('p',variant,section).className='vehicle-spec-variant';
+ const grid=el('dl','',section);grid.className='vehicle-spec-grid';
+ for(const [label,value] of fields){const cell=el('div','',grid);el('dt',label,cell);el('dd',value,cell);}
+ if(!v.advertised_stock)el('p','No dealer advert is linked to this car. Only available vehicle records are shown.',section).className='vehicle-spec-source';
+ if(highlights.length){el('h4','Equipment highlights',section);const list=el('ul','',section);list.className='vehicle-spec-highlights';for(const item of highlights)el('li',item,list);}
+ if(features.length||cleanSpec(stock.specifications?.vehicleConfiguration)){
+  const info=el('details','',section);info.className='vehicle-spec-equipment';
+  el('summary',features.length?'Full advertised equipment ('+features.length+')':'Dealer advert description',info);
+  if(cleanSpec(stock.specifications?.vehicleConfiguration))el('p',stock.specifications.vehicleConfiguration,info).className='vehicle-spec-description';
+  if(features.length){const items=el('ul','',info);for(const feature of features)el('li',feature,items);}
+ }
+ if(/^https:\/\/www\.seacroftmablethorpe\.co\.uk\/used-cars\/[0-9]+-[\w%._~-]+\/$/.test(stock.listing_url||'')){
+  const link=el('a','View Seacroft advert ↗',section);link.className='vehicle-spec-link';link.href=stock.listing_url;link.target='_blank';link.rel='noopener noreferrer';
+ }
+ if(v.advertised_stock||api.official_fuel||api.official_colour)el('p',v.advertised_stock?'Specification and equipment from dealer advert; official DVSA data fills missing colour, fuel and registration date where available.':'Basic vehicle details from DVSA records.',section).className='vehicle-spec-source';
+}
+function refreshVehicleSpecPanel(v,card){
+ const old=card?.querySelector('.vehicle-spec-panel');if(!old)return;
+ const expanded=!!old.querySelector('.vehicle-spec-equipment')?.open;
+ const host=document.createElement('div');renderVehicleSpecs(v,host);
+ if(expanded&&host.querySelector('.vehicle-spec-equipment'))host.querySelector('.vehicle-spec-equipment').open=true;
+ old.replaceWith(host.firstElementChild);
+}
 function stockDetails(v,card){
  const reportHost=el('div','',card);reportHost.className='vehicle-api-report-host';renderVehicleApiReport(v,reportHost);
  const photoCount=advertisedPhotoCount(v);const countLine=el('p',photoCount.text,card);countLine.title=photoCount.hint;countLine.className='vehicle-photo-count';countLine.dataset.prepTone=photoCount.tone;
- const stock=v.advertised_stock;if(!stock)return;
- if(stock.autotrader_status)el('p','AutoTrader status: '+stock.autotrader_status+' · Export '+fmt(stock.autotrader_export_date),card);
- if(stock.variant)el('p',stock.variant,card);
- const box=el('div','',card);box.className='advertised-meta';
- for(const [label,value] of [['Year',stock.year],['Advertised mileage',stock.mileage==null?null:Number(stock.mileage).toLocaleString('en-GB')+' miles'],['Advertised price',stock.price_gbp==null?null:'£'+Number(stock.price_gbp).toLocaleString('en-GB')],['Colour',stock.colour],['Fuel',stock.fuel],['Transmission',stock.transmission]]){
- if(value!=null&&value!=='')el('span',label+': '+value,box);
- }
- if(/^https:\/\/www\.seacroftmablethorpe\.co\.uk\/used-cars\/[0-9]+-[\w%~-]+\/$/.test(stock.listing_url)){
- const link=el('a','View Seacroft advert',box);link.href=stock.listing_url;link.target='_blank';link.rel='noopener noreferrer';
- const info=el('details','',card);el('summary','Advert description and equipment',info);
- el('p',stock.specifications?.vehicleConfiguration||'',info);
- const items=el('ul','',info);for(const item of stock.features||[])el('li',item,items);
- }else el('span',stock.source||'Stock snapshot',box);
+ const stock=v.advertised_stock;
+ if(stock?.autotrader_status)el('p','AutoTrader status: '+stock.autotrader_status+' · Export '+fmt(stock.autotrader_export_date),card);
 }
 // MAIN VEHICLE DASHBOARD
 
@@ -2458,6 +2554,7 @@ function render() {
     el('span',v.registration||'Registration unknown',regLine);
     const mileageBadge=el('span',mileageText(v),regLine);mileageBadge.className='vehicle-card-mileage';mileageBadge.title=v.current_mileage!=null?'Manually recorded mileage':'Advertised mileage (if available)';
     const modelLabel=el('span',[v.make,v.model].filter(Boolean).join(' '),identity);modelLabel.className='vehicle-card-model';modelLabel.title=modelLabel.textContent;
+    renderVehicleQuickSpec(v,identity);
     summaryStockPhoto(v,title);
     const photoCount=advertisedPhotoCount(v);const photoCountLabel=el('span',photoCount.text,title);photoCountLabel.className='vehicle-photo-count';photoCountLabel.dataset.prepTone=photoCount.tone;photoCountLabel.title=photoCount.hint;photoCountLabel.setAttribute('aria-label',photoCount.text+'. '+photoCount.hint);
     const statusSlot=el('span','',title);statusSlot.className='vehicle-summary-badges';
@@ -2500,7 +2597,7 @@ function render() {
          if(!result)return;
          motButton.textContent='MOT updated ✓';motButton.dataset.motState='success';
          motButton.title=result.expiry?'Official MOT expiry: '+fmt(result.expiry):'No MOT tests on record';
-         const reportHost=card.querySelector('.vehicle-api-report-host');if(reportHost)renderVehicleApiReport(v,reportHost);
+         const reportHost=card.querySelector('.vehicle-api-report-host');if(reportHost)renderVehicleApiReport(v,reportHost);refreshVehicleSpecPanel(v,card);
          for(const e of stageEditors)if(e.n==='MOT'){
           if(e.date){const untouched=(e.date.input.value||null)===e.originalDate;e.originalDate=v.mot_expiry_date||null;if(untouched)e.date.input.value=e.originalDate||'';}
           motStrip(v,e.row);
@@ -2557,7 +2654,7 @@ function render() {
       card
     );
 
-    el('p', v.notes || '', card);
+    // Existing vehicle notes are retained in storage; not shown on cards.
 
     // MECHANICAL HIDDEN
 
@@ -2635,6 +2732,7 @@ function render() {
     const extraInfo=document.createElement('details');extraInfo.className='vehicle-extra-info';
     el('summary','Vehicle information & management',extraInfo);
     for(const child of Array.from(card.children))extraInfo.append(child);
+    renderVehicleSpecs(v,card);
     el('h3','Preparation jobs',card).className='compact-jobs-title';
     const list = el('div', '', card);
     list.className = 'task-list';
@@ -2673,16 +2771,8 @@ function render() {
       const date = dateControl(v, n, row);
       row.classList.toggle('task-with-date',n==='MOT'||n==='Service Requirements');
 
-      const notes = el('input', '', row);
-      notes.className = 'notes';
-
-      notes.placeholder = n === 'Damage Check'
-        ? 'Damaged area / preparation notes'
-        : 'Preparation notes';
-
-      notes.value = t.notes || '';
-
-      stageEditors.push({t,n,row,status,notes,date,originalStatus:t.status,originalNotes:t.notes||'',originalDate:date?(v[date.key]||null):null});
+      // Preparation notes remain stored; card edits only change status and dates.
+      stageEditors.push({t,n,row,status,date,originalStatus:t.status,originalDate:date?(v[date.key]||null):null});
 
       if (n === 'Service Requirements') serviceStrip(v, row);
         if (n === 'MOT') motStrip(v, row);
@@ -2692,20 +2782,20 @@ function render() {
       const footer=el('div','',card);footer.className='prep-save-footer';
       const feedback=el('span','',footer);feedback.setAttribute('role','status');
       const save=action('Save Preparation',footer,async()=>{
-        const edits=stageEditors.map(e=>({e,status:e.status.value,notes:e.notes.value,date:e.date?(e.date.input.value||null):null}));
+        const edits=stageEditors.map(e=>({e,status:e.status.value,date:e.date?(e.date.input.value||null):null}));
         for(const x of edits){
           if(x.e.date&&!x.e.date.mot&&x.date&&x.date>today())throw Error('Last service date cannot be in the future.');
         }
-        const changed=edits.filter(x=>x.status!==x.e.originalStatus||x.notes!==x.e.originalNotes);
+        const changed=edits.filter(x=>x.status!==x.e.originalStatus);
         const dateChanges=edits.filter(x=>x.e.date&&x.date!==x.e.originalDate);
         if(!changed.length&&!dateChanges.length){feedback.textContent='No changes to save.';return;}
         feedback.textContent='Saving preparation…';
         let savedCount=0;
         try{
           for(const x of changed){
-            const patch={};if(x.status!==x.e.originalStatus)patch.status=x.status;if(x.notes!==x.e.originalNotes)patch.notes=x.notes;
+            const patch={};if(x.status!==x.e.originalStatus)patch.status=x.status;
             const saved=check(await db.from('prep_tasks').update(patch).eq('id',x.e.t.id).select().single());
-            Object.assign(x.e.t,saved);x.e.originalStatus=x.status;x.e.originalNotes=x.notes;savedCount++;
+            Object.assign(x.e.t,saved);x.e.originalStatus=x.status;savedCount++;
           }
           if(dateChanges.length){
             const patch={};
@@ -2737,7 +2827,7 @@ function render() {
           if(!outstanding.length)return;
           if(!confirm('Mark '+outstanding.length+' outstanding preparation jobs as completed for '+v.registration+' only? Confirm all listed work, including any outstanding MOT, service and damage checks, has actually been completed. Existing notes and dates will not be changed.'))return;
           bulk.disabled=true;save.disabled=true;
-          const controls=stageEditors.flatMap(e=>[e.status,e.notes,e.date?.input].filter(Boolean));const wasDisabled=controls.map(c=>c.disabled);controls.forEach(c=>c.disabled=true);
+          const controls=stageEditors.flatMap(e=>[e.status,e.date?.input].filter(Boolean));const wasDisabled=controls.map(c=>c.disabled);controls.forEach(c=>c.disabled=true);
           feedback.textContent='Completing outstanding jobs…';
           try{
             const ids=outstanding.map(e=>e.t.id);
@@ -2746,8 +2836,8 @@ function render() {
             const recorded=new Map(fresh.map(t=>[t.id,t.status]));
             for(const e of stageEditors){if(!recorded.has(e.t.id))continue;e.t.status=recorded.get(e.t.id);e.originalStatus=e.t.status;e.status.value=e.t.status;e.status.dispatchEvent(new Event('change'));}
             const all=stageEditors.every(e=>recorded.get(e.t.id)==='Completed');
-            const unsaved=stageEditors.some(e=>e.notes.value!==e.originalNotes||(e.date&&(e.date.input.value||null)!==e.originalDate));
-            feedback.textContent=all?'All preparation jobs complete ✓'+(unsaved?' · Notes or dates still unsaved':''):'Some jobs remain incomplete. Refresh and retry.';
+            const unsaved=stageEditors.some(e=>e.date&&(e.date.input.value||null)!==e.originalDate);
+            feedback.textContent=all?'All preparation jobs complete ✓'+(unsaved?' · Dates still unsaved':''):'Some jobs remain incomplete. Refresh and retry.';
           }catch(e){feedback.textContent='Could not verify completion. Refresh to check saved progress before retrying.';report(e);}
           finally{
             controls.forEach((c,i)=>c.disabled=wasDisabled[i]);save.disabled=false;updateProgress();updateWorkspaceSnapshot();syncBulk();reorderPrepCards();
@@ -2755,7 +2845,7 @@ function render() {
         };
         new MutationObserver(syncBulk).observe(save,{attributes:true,attributeFilter:['disabled']});
       }
-      for(const e of stageEditors)for(const input of [e.status,e.notes,e.date?.input].filter(Boolean))input.addEventListener('input',()=>{feedback.textContent='Unsaved changes';});
+      for(const e of stageEditors)for(const input of [e.status,e.date?.input].filter(Boolean))input.addEventListener('input',()=>{feedback.textContent='Unsaved changes';});
     }
 
     const recallBadge=el('span',recallLabel(v),title);recallBadge.className='vehicle-recall-badge';recallBadge.dataset.status=v.recall_status||'Not checked';
@@ -2844,7 +2934,8 @@ async function saveVehicleApiLookup(v,owner,options={}){
  const previous=v.vehicle_api_check||{};
  const history=Array.isArray(data.mot_history)?data.mot_history.slice(0,100):null;
  const snapshot={registration:data.registration,source:data.source,checked_at:data.checked_at,mot_expiry:expiry,mot_status:data.mot_status||null,last_mot_mileage:miles,last_mot_date:data.last_mot_date||null,possible_recalls:count,recall_notices:Array.isArray(data.recall_notices)?data.recall_notices.slice(0,30):[],recall_caveat:data.recall_caveat||'Confirm outstanding recalls by VIN.'};
- if(data.source==='DVSA MOT History'){snapshot.official_make=data.official_make||data.make;snapshot.official_model=data.official_model||data.model;snapshot.registration_date=data.registration_date||previous.registration_date||null;if(data.identity_match)snapshot.identity_match=data.identity_match;}
+ if(data.source==='DVSA MOT History'){snapshot.official_make=data.official_make||data.make||previous.official_make;snapshot.official_model=data.official_model||data.model||previous.official_model;snapshot.registration_date=data.registration_date||previous.registration_date||null;if(data.identity_match)snapshot.identity_match=data.identity_match;}
+ for(const key of ['official_colour','official_fuel','spec_checked_at','registration_date','official_make','official_model'])if(snapshot[key]==null&&previous[key]!=null)snapshot[key]=previous[key];
  if(previous.prior_manual_mot_expiry){snapshot.prior_manual_mot_expiry=previous.prior_manual_mot_expiry;snapshot.prior_manual_mot_date_source=previous.prior_manual_mot_date_source||'manual';}
  if(count!==null){snapshot.recall_source=data.source;snapshot.recall_checked_at=data.checked_at;}
  else if(Number.isInteger(previous.possible_recalls)&&previous.possible_recalls>=0){
