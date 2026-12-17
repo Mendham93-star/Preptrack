@@ -932,6 +932,12 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 #vehiclePhotoLarge{width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain!important;object-position:center;image-rendering:auto}
 .vehicle-photo-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 #vehiclePhotoFeedback{pointer-events:none}
+#vehicles .vehicle-card>.vehicle-summary:has(.vehicle-mot-button){grid-template-rows:auto 110px 26px 55px}
+#vehicles .vehicle-card .vehicle-header-actions:has(.vehicle-mot-button){grid-template-rows:34px 34px 34px;height:110px}
+#vehicles .vehicle-header-actions>.vehicle-mot-button{background:#e9f5ff;color:#1d5277;border:1px solid #b7d6ed;font-weight:650}
+#vehicles .vehicle-header-actions>.vehicle-mot-button[data-mot-state="success"]{background:#e2f4e7;color:#166534;border-color:#a7d9b4}
+#vehicles .vehicle-header-actions>.vehicle-mot-button[data-mot-state="error"]{background:#fee2e2;color:#991b1b;border-color:#e9b6b6}
+#vehicles .vehicle-header-actions>.vehicle-mot-button:disabled{opacity:.75;cursor:wait}
 </style>
 </head>
 
@@ -1108,6 +1114,7 @@ function stockArrivalEditor(v,host){const panel=el('div','',host);panel.classNam
 const bucket = db.storage.from('damage-photos');
 
 let vehicles = [];
+const vehicleMotInFlight=new Set();
 function activeVehicle(v){return !v.archived_at&&!v.deleted_at;}
 function isSoldVehicle(v){return !!v.sold||v.vehicle_status==='Sold';}
 function visibleRecord(v){const scope=$('recordScope').value;return scope==='archived'?!!v.archived_at&&!v.deleted_at:scope==='deleted'?!!v.deleted_at:activeVehicle(v)&&(scope==='sold'?isSoldVehicle(v):!isSoldVehicle(v));}
@@ -1839,10 +1846,12 @@ function motStrip(v, row) {
   const d = v.mot_expiry_date;
   el('span', 'MOT expiry: ' + fmt(d), strip);
   const days = d ? (Date.parse(d) - Date.parse(today())) / 86400000 : null;
-  const warning = el('strong', days === null ? 'MOT date not recorded' :
+  const noHistory=v.vehicle_api_check?.source==='DVSA MOT History'&&Array.isArray(v.vehicle_api_check.mot_history)&&v.vehicle_api_check.mot_history.length===0;
+  const latestFailed=v.vehicle_api_check?.source==='DVSA MOT History'&&v.vehicle_api_check.mot_status==='FAILED';
+  const warning = el('strong', latestFailed?'LATEST MOT FAILED — review':days === null ? (noHistory?'No MOT tests on record':'MOT date not recorded') :
     days < 0 ? 'MOT EXPIRED' : days <= 30 ? 'MOT EXPIRING SOON' : 'MOT valid', strip);
-  warning.style.color = days === null ? '#a16207' : days < 0 ? '#b42318' : days <= 30 ? '#a16207' : '#16845b';
-  strip.dataset.prepTone=days===null||days<=30&&days>=0?'amber':days<0?'red':'green';
+  warning.style.color = latestFailed?'#b42318':days === null ? '#a16207' : days < 0 ? '#b42318' : days <= 30 ? '#a16207' : '#16845b';
+  strip.dataset.prepTone=latestFailed?'red':days===null||days<=30&&days>=0?'amber':days<0?'red':'green';
   const remaining = el('span', days === null ? '' : days < 0 ?
     Math.abs(days) + ' days overdue' : days === 0 ? 'Expires today' : days + ' days remaining', strip);
   remaining.style.color = warning.style.color;
@@ -2369,12 +2378,12 @@ function renderMotHistory(parent,history,source,checkedAt){
   for(const d of (Array.isArray(test.defects)?test.defects:[]).slice(0,50))el('small',[d.dangerous?'DANGEROUS':d.type,d.text].filter(Boolean).join(' — '),block);
  }
 }
-function stockDetails(v,card){
- const api=v.vehicle_api_check;if(api){
-  const report=el('div','',card);report.className='advertised-meta';el('strong','Vehicle data check',report);el('span','Checked: '+fmt(String(api.checked_at||'').slice(0,10)),report);
+function renderVehicleApiReport(v,host){
+ host.replaceChildren();const api=v.vehicle_api_check;host.hidden=!api;if(api){
+  const report=el('div','',host);report.className='advertised-meta';el('strong','Vehicle data check',report);el('span','Checked: '+fmt(String(api.checked_at||'').slice(0,10)),report);
   if(api.mot_expiry)el('span','API MOT expiry: '+fmt(api.mot_expiry)+(v.mot_expiry_date&&v.mot_expiry_date!==api.mot_expiry?' — differs from saved date; review':''),report);
   if(api.last_mot_mileage!=null)el('span','Last recorded MOT mileage: '+Number(api.last_mot_mileage).toLocaleString('en-GB')+' mi'+(api.last_mot_date?' ('+fmt(api.last_mot_date)+')':''),report);
-  if(api.source==='DVSA MOT History'&&api.mot_status)el('span','Latest MOT result: '+api.mot_status,report);
+  if(api.source==='DVSA MOT History'&&api.mot_status)el('span',api.mot_status==='NO MOT RECORDS'?'No MOT tests on record':'Latest MOT result: '+api.mot_status,report);
   if(api.possible_recalls==null)el('span',api.source==='DVSA MOT History'?'Recall status unavailable from DVSA MOT data':'Recall notices unavailable',report);
   else{
    el('span',api.possible_recalls+' previously reported possible recall notice(s) — confirm outstanding status by VIN'+(api.recall_source?' · '+api.recall_source:''),report);
@@ -2384,6 +2393,9 @@ function stockDetails(v,card){
   const source=el('a','Data: '+(api.source||'GetFreeCarCheck'),report);source.href=api.source==='DVSA MOT History'?'https://www.gov.uk/check-mot-history':'https://getfreecarcheck.co.uk/';source.target='_blank';source.rel='noopener noreferrer';
   renderMotHistory(report,api.mot_history,api.history_source||api.source,api.history_checked_at||api.checked_at);
  }
+}
+function stockDetails(v,card){
+ const reportHost=el('div','',card);reportHost.className='vehicle-api-report-host';renderVehicleApiReport(v,reportHost);
  const photoCount=advertisedPhotoCount(v);const countLine=el('p',photoCount.text,card);countLine.title=photoCount.hint;countLine.className='vehicle-photo-count';countLine.dataset.prepTone=photoCount.tone;
  const stock=v.advertised_stock;if(!stock)return;
  if(stock.autotrader_status)el('p','AutoTrader status: '+stock.autotrader_status+' · Export '+fmt(stock.autotrader_export_date),card);
@@ -2475,6 +2487,29 @@ function render() {
           Object.assign(v,updated);render();
         }catch(e){dropdown.value=current;report(e);}finally{dropdown.disabled=false;}
       };
+      if(activeVehicle(v)&&!isSoldVehicle(v)){
+       const motButton=el('button','Update MOT',headerActions);motButton.type='button';motButton.className='vehicle-mot-button';motButton.setAttribute('aria-label','Update MOT for '+v.registration);motButton.setAttribute('aria-live','polite');
+       motButton.onclick=async event=>{
+        event.preventDefault();event.stopPropagation();
+        if(stockApiRunning||vehicleMotInFlight.size){report(Error('Another MOT check is in progress. Please wait.'));return;}
+        if(currentStaff?.role!=='admin'||!activeVehicle(v)||isSoldVehicle(v))return;
+        motButton.disabled=true;motButton.textContent='Checking MOT…';motButton.dataset.motState='loading';motButton.setAttribute('aria-busy','true');vehicleMotInFlight.add(v.id);
+        try{
+         $('message').textContent='';
+         const result=await saveVehicleApiLookup(v,currentStaff.id,{officialOnly:true,reconcileManual:true});
+         if(!result)return;
+         motButton.textContent='MOT updated ✓';motButton.dataset.motState='success';
+         motButton.title=result.expiry?'Official MOT expiry: '+fmt(result.expiry):'No MOT tests on record';
+         const reportHost=card.querySelector('.vehicle-api-report-host');if(reportHost)renderVehicleApiReport(v,reportHost);
+         for(const e of stageEditors)if(e.n==='MOT'){
+          if(e.date){const untouched=(e.date.input.value||null)===e.originalDate;e.originalDate=v.mot_expiry_date||null;if(untouched)e.date.input.value=e.originalDate||'';}
+          motStrip(v,e.row);
+         }
+         updateWorkspaceSnapshot();
+        }catch(e){motButton.textContent='Retry MOT';motButton.dataset.motState='error';motButton.title=e.message||'MOT update failed';report(e);}
+        finally{vehicleMotInFlight.delete(v.id);motButton.disabled=false;motButton.removeAttribute('aria-busy');}
+       };
+      }
     }else if(current){
       const label=el('span',current,headerActions);label.className='vehicle-status-select';label.dataset.status=current;
     }else{const label=el('span','No status selected',headerActions);label.className='vehicle-status-select vehicle-status-empty';}
@@ -2793,8 +2828,47 @@ const stockSample=[
 ];
 let stockApiRunning=false,stockApiStop=false;
 $('stockApiStop').onclick=()=>{stockApiStop=true;$('stockApiStatus').textContent='Stopping after the current check…';};
+async function saveVehicleApiLookup(v,owner,options={}){
+ if(currentStaff?.id!==owner||currentStaff?.role!=='admin'||!activeVehicle(v)||isSoldVehicle(v))throw Error('Active stock administrators only.');
+ const beforeDate=v.mot_expiry_date??null,beforeSource=v.mot_date_source??null,beforeCheck=v.vehicle_api_check?.checked_at??null;
+ const session=check(await db.auth.getSession()).session;if(!session)throw Error('Please sign in again.');
+ const res=await fetch("https://xckglhggkbhdcwkcqysy.supabase.co/functions/v1/preptrack-vehicle-check",{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:"sb_publishable_rFCs4W9XQ5iWKfQnjoRReA_yK72VO91",'Content-Type':'application/json'},body:JSON.stringify({id:v.id}),signal:AbortSignal.timeout(35000),cache:'no-store'});
+ const data=await res.json();if(!res.ok){const err=Error(data.error||'Lookup failed');err.http=res.status;err.provider=data.provider_status;err.retryable=data.retryable===true;throw err;}
+ if(currentStaff?.id!==owner||currentStaff?.role!=='admin')throw Error('Account changed during lookup; no update saved.');
+ if((v.mot_expiry_date??null)!==beforeDate||(v.mot_date_source??null)!==beforeSource||(v.vehicle_api_check?.checked_at??null)!==beforeCheck)throw Error('The MOT record changed during lookup. Refresh and try again.');
+ if(stockReg(data.registration)!==stockReg(v.registration)||!['GetFreeCarCheck','DVSA MOT History'].includes(data.source)||!Number.isFinite(Date.parse(data.checked_at)))throw Error('Unverified response; nothing saved.');
+ if(options.officialOnly&&data.source!=='DVSA MOT History')throw Error('Official DVSA lookup unavailable; MOT record unchanged.');
+ const expiry=typeof data.mot_expiry==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.mot_expiry)&&Number.isFinite(Date.parse(data.mot_expiry))?data.mot_expiry:null;
+ const miles=Number.isInteger(data.last_mot_mileage)&&data.last_mot_mileage>=0&&data.last_mot_mileage<=2000000?data.last_mot_mileage:null;
+ const count=Number.isInteger(data.possible_recalls)&&data.possible_recalls>=0?data.possible_recalls:null;
+ const previous=v.vehicle_api_check||{};
+ const history=Array.isArray(data.mot_history)?data.mot_history.slice(0,100):null;
+ const snapshot={registration:data.registration,source:data.source,checked_at:data.checked_at,mot_expiry:expiry,mot_status:data.mot_status||null,last_mot_mileage:miles,last_mot_date:data.last_mot_date||null,possible_recalls:count,recall_notices:Array.isArray(data.recall_notices)?data.recall_notices.slice(0,30):[],recall_caveat:data.recall_caveat||'Confirm outstanding recalls by VIN.'};
+ if(data.source==='DVSA MOT History'){snapshot.official_make=data.official_make||data.make;snapshot.official_model=data.official_model||data.model;snapshot.registration_date=data.registration_date||previous.registration_date||null;if(data.identity_match)snapshot.identity_match=data.identity_match;}
+ if(previous.prior_manual_mot_expiry){snapshot.prior_manual_mot_expiry=previous.prior_manual_mot_expiry;snapshot.prior_manual_mot_date_source=previous.prior_manual_mot_date_source||'manual';}
+ if(count!==null){snapshot.recall_source=data.source;snapshot.recall_checked_at=data.checked_at;}
+ else if(Number.isInteger(previous.possible_recalls)&&previous.possible_recalls>=0){
+  snapshot.possible_recalls=previous.possible_recalls;snapshot.recall_notices=previous.recall_notices||[];snapshot.recall_source=previous.recall_source||previous.source;snapshot.recall_checked_at=previous.recall_checked_at||previous.checked_at;
+ }
+ if(history!==null){snapshot.mot_history=history;snapshot.history_source=data.source;snapshot.history_checked_at=data.checked_at;}
+ else if(Array.isArray(previous.mot_history)){snapshot.mot_history=previous.mot_history;snapshot.history_source=previous.history_source||previous.source;snapshot.history_checked_at=previous.history_checked_at||previous.checked_at;}
+ if(expiry===null&&miles===null&&count===null&&history===null)throw Error('No recognised MOT, mileage or recall data returned; record unchanged.');
+ const patch={vehicle_api_check:snapshot};let dateReview=false;
+ if(expiry&&(!v.mot_expiry_date||['GetFreeCarCheck','DVSA MOT History'].includes(v.mot_date_source)||(options.reconcileManual&&data.source==='DVSA MOT History'))){
+  if(v.mot_expiry_date&&v.mot_expiry_date!==expiry&&v.mot_date_source==='manual'){snapshot.prior_manual_mot_expiry=v.mot_expiry_date;snapshot.prior_manual_mot_date_source=v.mot_date_source;}
+  patch.mot_expiry_date=expiry;patch.mot_date_source=data.source;
+ }
+ else if(expiry&&v.mot_expiry_date!==expiry)dateReview=true;
+ let q=db.from('vehicles').update(patch).eq('id',v.id).eq('registration',v.registration).eq('make',v.make).eq('model',v.model).eq('sold',false).is('archived_at',null).is('deleted_at',null);
+ if(previous.checked_at)q=q.eq('vehicle_api_check->>checked_at',previous.checked_at);
+ if('mot_expiry_date' in patch){q=v.mot_expiry_date?q.eq('mot_expiry_date',v.mot_expiry_date):q.is('mot_expiry_date',null);q=v.mot_date_source?q.eq('mot_date_source',v.mot_date_source):q.is('mot_date_source',null);}
+ const updated=check(await q.select('vehicle_api_check,mot_expiry_date,mot_date_source').single());Object.assign(v,updated);
+ const current=vehicles.find(x=>x.id===v.id);if(current&&current!==v)Object.assign(current,updated);
+ return {expiry,miles,count,history,dateReview};
+}
 async function runStockApi(single=false){
  if(stockApiRunning||currentStaff?.role!=='admin')return;
+ if(vehicleMotInFlight.size){$('stockApiStatus').textContent='An individual MOT check is in progress. Please wait.';return;}
  const reg=stockReg($('stockApiReg').value);if(single&&!reg){$('stockApiStatus').textContent='Enter a registration first.';return;}
  const list=vehicles.filter(v=>activeVehicle(v)&&!isSoldVehicle(v)&&(!single||stockReg(v.registration)===reg));
  if(!list.length){$('stockApiStatus').textContent=single?'Registration not found in active stock.':'No active stock.';return;}
@@ -2808,30 +2882,8 @@ async function runStockApi(single=false){
  $('stockApiStatus').textContent='Checking '+(processed+1)+' of '+list.length+' — '+v.registration;
  const line=el('p',v.registration+' · '+v.make+' '+v.model+' — checking…',root);
  try{
- const session=check(await db.auth.getSession()).session;if(!session)throw Error('Please sign in again.');
- const res=await fetch("https://xckglhggkbhdcwkcqysy.supabase.co/functions/v1/preptrack-vehicle-check",{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:"sb_publishable_rFCs4W9XQ5iWKfQnjoRReA_yK72VO91",'Content-Type':'application/json'},body:JSON.stringify({id:v.id}),signal:AbortSignal.timeout(35000),cache:'no-store'});
- const data=await res.json();if(!res.ok){const err=Error(data.error||'Lookup failed');err.http=res.status;err.provider=data.provider_status;err.retryable=data.retryable===true;throw err;}
- if(currentStaff?.id!==owner||currentStaff?.role!=='admin')break;
- if(stockReg(data.registration)!==stockReg(v.registration)||!['GetFreeCarCheck','DVSA MOT History'].includes(data.source)||!Number.isFinite(Date.parse(data.checked_at)))throw Error('Unverified response; nothing saved.');
- const expiry=typeof data.mot_expiry==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.mot_expiry)&&Number.isFinite(Date.parse(data.mot_expiry))?data.mot_expiry:null;
- const miles=Number.isInteger(data.last_mot_mileage)&&data.last_mot_mileage>=0&&data.last_mot_mileage<=2000000?data.last_mot_mileage:null;
- const count=Number.isInteger(data.possible_recalls)&&data.possible_recalls>=0?data.possible_recalls:null;
- const previous=v.vehicle_api_check||{};
- const history=Array.isArray(data.mot_history)?data.mot_history.slice(0,100):null;
- const snapshot={registration:data.registration,source:data.source,checked_at:data.checked_at,mot_expiry:expiry,mot_status:data.mot_status||null,last_mot_mileage:miles,last_mot_date:data.last_mot_date||null,possible_recalls:count,recall_notices:Array.isArray(data.recall_notices)?data.recall_notices.slice(0,30):[],recall_caveat:data.recall_caveat||'Confirm outstanding recalls by VIN.'};
- if(count!==null){snapshot.recall_source=data.source;snapshot.recall_checked_at=data.checked_at;}
- else if(Number.isInteger(previous.possible_recalls)&&previous.possible_recalls>=0){
-  snapshot.possible_recalls=previous.possible_recalls;snapshot.recall_notices=previous.recall_notices||[];snapshot.recall_source=previous.recall_source||previous.source;snapshot.recall_checked_at=previous.recall_checked_at||previous.checked_at;
- }
- if(history!==null){snapshot.mot_history=history;snapshot.history_source=data.source;snapshot.history_checked_at=data.checked_at;}
- else if(Array.isArray(previous.mot_history)){snapshot.mot_history=previous.mot_history;snapshot.history_source=previous.history_source||previous.source;snapshot.history_checked_at=previous.history_checked_at||previous.checked_at;}
- if(expiry===null&&miles===null&&count===null&&history===null)throw Error('No recognised MOT, mileage or recall data returned; record unchanged.');
- const patch={vehicle_api_check:snapshot};let dateReview=false;
- if(expiry&&(!v.mot_expiry_date||['GetFreeCarCheck','DVSA MOT History'].includes(v.mot_date_source))){patch.mot_expiry_date=expiry;patch.mot_date_source=data.source;}
- else if(expiry&&v.mot_expiry_date!==expiry)dateReview=true;
- let q=db.from('vehicles').update(patch).eq('id',v.id).eq('registration',v.registration).eq('sold',false).is('archived_at',null).is('deleted_at',null);
- if('mot_expiry_date' in patch){q=v.mot_expiry_date?q.eq('mot_expiry_date',v.mot_expiry_date):q.is('mot_expiry_date',null);q=v.mot_date_source?q.eq('mot_date_source',v.mot_date_source):q.is('mot_date_source',null);}
- const updated=check(await q.select('vehicle_api_check,mot_expiry_date,mot_date_source').single());Object.assign(v,updated);saved++;if(expiry)dates++;if(miles!==null)mileages++;if(count!==null)notices++;if(dateReview)review++;
+ const {expiry,miles,count,history,dateReview}=await saveVehicleApiLookup(v,owner);
+ saved++;if(expiry)dates++;if(miles!==null)mileages++;if(count!==null)notices++;if(dateReview)review++;
  line.textContent=v.registration+' — saved · MOT '+(expiry||'not supplied')+(dateReview?' (manual date retained; review difference)':'')+' · Last MOT mileage '+(miles===null?'not supplied':miles.toLocaleString('en-GB')+' mi')+' · '+(history!==null?history.length+' MOT test(s)':('Recall notices '+(count===null?'not supplied':count+' (VIN confirmation required)')));
  }catch(e){errors++;line.textContent=v.registration+' — not updated: '+e.message;if(e.retryable||[401,403,429,502,503].includes(e.http)||[401,403,429].includes(e.provider)){stockApiStop=true;}}
  processed++;if(!stockApiStop&&processed<list.length)await delay(2300);
