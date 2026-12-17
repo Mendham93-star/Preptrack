@@ -972,6 +972,29 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 #vehicles .recall-body>a{display:block;margin:4px 0;overflow-wrap:anywhere}
 #vehicles .recall-check-button{background:#e9f5ff;border:1px solid #b7d6ed;color:#1d5277;font-weight:650;width:100%;margin:4px 0 8px;box-sizing:border-box}
 #vehicles .recall-manual-title{display:block;border-top:1px solid #dce5ee;padding-top:8px;margin-top:5px;font-size:11px;color:#475569}
+
+/* Dashboard filters for MOT, service, recalls and preparation */
+#stockFiltersToggle{display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#e9f1f8;border:1px solid #c9dbea;color:#214b68;font-weight:700;min-height:42px;white-space:nowrap}
+#stockFiltersToggle[aria-expanded="true"],#stockFiltersToggle[data-active="true"]{background:#244e6b;border-color:#244e6b;color:white}
+.stock-filters-panel{display:block;border:1px solid #d9e4ed;border-radius:12px;background:#f8fafc;margin:0 12px 8px;padding:12px;color:#223c52;min-width:0}
+.stock-filters-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.stock-filters-heading h3{font-size:15px;line-height:1.4;margin:0;color:#1e405b}
+.stock-filters-heading button,.stock-filter-summary button{background:#fff;color:#245477;border:1px solid #cbdce9;font-size:11px;line-height:1.3;font-weight:650;padding:7px 10px;min-height:33px;white-space:nowrap}
+.stock-filters-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stock-filters-grid label,.stock-filters-caption label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:12px;font-weight:650;color:#314d64}
+.stock-filters-grid select,.stock-filters-caption select{width:100%;box-sizing:border-box;min-width:0;max-width:100%;border:1px solid #cbdce9;border-radius:7px;background:#fff;color:#193951;padding:9px 7px;font-size:12px;min-height:38px;font-weight:500;margin:0}
+.stock-filters-grid select[data-selected="true"]{background:#e9f4ff;border-color:#8eafd0}
+.stock-filters-caption{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:12px;align-items:center;margin-top:11px}
+.stock-filters-caption p{font-size:11px;line-height:1.45;color:#536b80;margin:0}
+.stock-filter-summary{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:3px 14px 8px;color:#50697d;font-size:12px;min-height:24px}
+.stock-filter-summary span{min-width:0;overflow-wrap:anywhere;font-weight:600}
+#vehicles>article[data-filtered-out="true"]{display:none!important}
+@media(max-width:900px){.stock-filters-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.stock-filters-panel{margin:0 8px 8px;padding:9px}.stock-filters-grid{gap:8px}.stock-filters-caption{grid-template-columns:minmax(0,1fr);gap:6px}.stock-filter-summary{padding:4px 9px 7px}.stock-filters-grid select,.stock-filters-caption select{font-size:11px}.stock-filters-heading h3{font-size:14px}}
+#vehicles .stock-filter-deadlines{display:flex;flex-wrap:wrap;gap:4px;min-width:0;padding:6px 7px 0}
+#vehicles .stock-filter-deadlines>span{border:1px solid #c7dced;border-radius:5px;background:#edf5ff;color:#245477;font-size:10px;font-weight:700;line-height:1.4;overflow-wrap:anywhere;padding:4px 6px;max-width:100%;box-sizing:border-box}
+#vehicles .stock-filter-deadlines>span[data-deadline-tone="red"]{background:#fee2e2;color:#991b1b;border-color:#f1b8b8}
+#vehicles .stock-filter-deadlines>span[data-deadline-tone="amber"]{background:#fef3c7;color:#92400e;border-color:#f7dfa1}
 </style>
 </head>
 
@@ -1016,7 +1039,26 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
     <nav class="stock-page-nav" aria-label="Stock pages"><button type="button" id="activeStockPage" aria-pressed="true">Active stock</button><button type="button" id="soldStockPage" aria-pressed="false">Sold vehicles <span id="soldStockCount"></span></button></nav><select id="recordScope" aria-label="Vehicle records view"><option value="active">Active stock</option><option value="sold">Sold vehicles</option><option value="archived">Archived</option><option value="deleted">Deleted / recycle bin</option></select>
     <input id="search"
       placeholder="Search registration, make or model" aria-label="Search vehicles">
-  </div><button id="adminCentreOpen" type="button" hidden>⚙ Admin Centre</button></div><p id="stockRefreshStatus" role="status" aria-live="polite" style="font-size:12px;margin:6px 12px;color:inherit"></p>
+    <button id="stockFiltersToggle" type="button" aria-expanded="false" aria-controls="stockFiltersPanel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/><circle cx="7" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/></svg><span id="stockFiltersButtonText">Filters</span></button>
+  </div><button id="adminCentreOpen" type="button" hidden>⚙ Admin Centre</button></div><section id="stockFiltersPanel" class="stock-filters-panel" aria-labelledby="stockFiltersHeading" hidden>
+ <div class="stock-filters-heading"><h3 id="stockFiltersHeading">Filter active stock</h3><button type="button" id="stockFiltersClear">Clear filters</button></div>
+ <div class="stock-filters-grid">
+  <label>MOT expiry<select id="stockFilterMot" aria-label="Filter by MOT expiry">
+   <option value="all">All MOT records</option><option value="30">Due within 30 days</option><option value="60">Due within 60 days</option><option value="90">Due within 90 days</option><option value="overdue">Expired MOT</option><option value="failed">Latest MOT failed</option><option value="missing">No expiry date recorded</option>
+  </select></label>
+  <label>Service due<select id="stockFilterService" aria-label="Filter by service due date">
+   <option value="all">All service records</option><option value="30">Due within 30 days</option><option value="60">Due within 60 days</option><option value="90">Due within 90 days</option><option value="overdue">Overdue service</option><option value="missing">No last-service date</option>
+  </select></label>
+  <label>Safety recalls<select id="stockFilterRecall" aria-label="Filter by safety recall status">
+   <option value="all">All recall records</option><option value="outstanding">Outstanding / earlier recall</option><option value="unknown">Unknown or not checked</option><option value="clear">No outstanding recall reported</option>
+  </select></label>
+  <label>Preparation<select id="stockFilterPrep" aria-label="Filter by preparation progress">
+   <option value="all">All preparation records</option><option value="outstanding">Outstanding preparation jobs</option><option value="complete">All preparation jobs complete</option>
+  </select></label>
+ </div>
+ <div class="stock-filters-caption"><label>Combine filters <select id="stockFilterMatch" aria-label="Choose how filters combine"><option value="all">Match all selected filters</option><option value="any">Match any selected filter</option></select></label><p>Service dates use PrepTrack's existing seven-month threshold. Upcoming dates include today; overdue and missing dates have their own filters.</p></div>
+</section>
+<div id="stockFilterSummary" class="stock-filter-summary" hidden><span id="stockFilterCount" role="status" aria-live="polite" aria-atomic="true"></span><button id="stockFiltersClearQuick" type="button" hidden>Clear filters</button></div><p id="stockRefreshStatus" role="status" aria-live="polite" style="font-size:12px;margin:6px 12px;color:inherit"></p>
 </section>
 
 <section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><article class="ac-card" id="prepAnalytics"><div class="ac-heading"><div><small class="analytics-eyebrow">PREPTRACK / INTELLIGENCE</small><h3>Stock performance</h3><p>Preparation, vehicle health and stock insights in one place.</p></div><button id="analyticsRefresh" type="button">Refresh analytics</button></div><p id="analyticsStatus" role="status"></p><div id="analyticsBody"></div></article><article id="ownerActivity" class="ac-card" hidden><div class="ac-heading"><div><small>OWNER ONLY · PRIVATE</small><h3>Active members & login history</h3><p>Recent browser check-ins and saved account activity. Online presence is approximate, not a measure of hours worked.</p></div><button id="ownerActivityRefresh" type="button">Refresh members</button></div><p id="ownerActivitySummary" role="status"></p><div id="ownerActivityRows"></div><p class="ac-note">Visible-tab check-ins every minute. Active means recent interaction; idle means no recent interaction. Away means no recent check-in, not necessarily signed out. Changes are matched by account and time, so overlapping sessions may show the same actions.</p></article><article id="steveAuditPanel" class="ac-card"><div class="ac-heading"><div><small>PREPTRACK / ACTIVITY</small><h3>Steve Bot — Question audit</h3><p>Read-only history of questions submitted by staff. Times shown in UK local time.</p></div><button id="steveAuditRefresh" type="button">Refresh questions</button></div><div class="steve-audit-toolbar"><label>Search questions or staff <input id="steveAuditSearch" type="search" placeholder="Search questions or names" maxlength="100"></label><button id="steveAuditPrev" type="button" disabled>Previous</button><button id="steveAuditNext" type="button" disabled>Next</button></div><p id="steveAuditStatus" role="status"></p><div id="steveAuditRows"></div></article><article id="staffManagement" class="ac-card" hidden><div class="ac-heading"><div><h3>Staff & accounts</h3><p>Manage login accounts and permissions. Existing passwords cannot be recovered.</p></div><button id="staffReload" type="button">Refresh users</button></div><details id="staffAdd"><summary>Add a new user</summary><form id="staffCreate" class="staff-form"><label>Full name<input name="name" required maxlength="100" autocomplete="off"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label><label>Access level<select name="role"><option value="staff">Staff — view stock and update preparation</option><option value="admin">Administrator — manage stock and settings</option></select></label><label>Initial password<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label><div class="staff-actions"><button type="button" id="staffGenerate">Generate password</button><button type="button" id="staffReveal">Show password</button><button type="submit">Create account</button></div></form><p class="ac-note">Only share the initial password securely with the intended person. It is not stored in PrepTrack as readable text.</p></details><p id="staffStatus" role="status"></p><div id="staffList"></div></article><div class="ac-grid"><article class="ac-card"><h3>Seasonal theme collection</h3><p class="ac-note">Choose a theme for everyone. Selecting a new seasonal theme turns off the Christmas effects, without changing vehicle information.</p><label class="season-select-label">Seasonal theme<select id="seasonTheme"><option value="off">Off / use Christmas controls</option><option value="newyear">🎆 New Year — fireworks & confetti</option><option value="valentine">💕 Valentine’s — hearts & roses</option><option value="spring">🌷 Spring — flowers & butterflies</option><option value="easter">🐣 Easter — eggs & hopping bunny</option><option value="summer">☀️ Summer — sunshine & beach</option><option value="autumn">🍂 Autumn — falling leaves</option><option value="halloween">🎃 Halloween — pumpkins, bats & ghosts</option><option value="bonfire">🎇 Bonfire Night — sparkles & fireworks</option></select></label><label class="ac-setting"><span><strong>Seasonal animation</strong><small>Floating decorations and occasional travelling characters.</small></span><input type="checkbox" data-pref="seasonal_motion" role="switch"></label><div class="ac-actions"><button id="seasonPreview" type="button">Preview animation</button><button id="seasonSurprisePreview" type="button">Preview surprise</button></div><p class="ac-note">The themed dashboard greeting also has a clickable surprise.</p></article><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Cold-white fairy lights with a subtle sparkle.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎅 Santa flyover</strong><small>Santa and reindeer fly across the screen every ten minutes.</small></span><input type="checkbox" data-pref="santa_flyover" role="switch"></label><label class="ac-setting"><span><strong>♫ Christmas background music</strong><small>Joyful instrumental Jingle Bells with layered chimes, bass and sleigh bells. Starts after a click.</small></span><input type="checkbox" data-pref="christmas_jingle" role="switch"></label><button id="santaPreview" type="button">Preview Santa</button> <button id="snowmanPreview" type="button">Preview snowman</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Import stock</button><button data-admin-link="active">Active stock</button><button data-admin-link="sold">Sold vehicles</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
@@ -1115,7 +1157,7 @@ function stockAge(v){
  return {days,tone:days>=60?'old':days>=30?'aging':'fresh',text:(confirmed?'':exportStart?'~ ':'≥ ')+days+'d in stock',hint:(confirmed?'Confirmed arrival: ':exportStart?'AutoTrader days in stock, estimated start: ':'Earliest recorded evidence (not confirmed arrival): ')+fmt(start)+(confirmed?'':exportStart?'. Based on CSV export date and reported stock age.':'. Actual stock age may be longer.')+(isSoldVehicle(v)?' · At sale':'')};
 }
 function comparePrepStock(a,b){const ap=prepPriority(a),bp=prepPriority(b);return bp.left-ap.left||(stockAge(b).days??-1)-(stockAge(a).days??-1)||String(a.registration).localeCompare(String(b.registration));}
-function reorderPrepCards(){if($('recordScope').value!=='active')return;const root=$('vehicles'),byId=new Map(vehicles.map(v=>[String(v.id),v]));const cards=Array.from(root.children).filter(e=>e.dataset.stockVehicle&&byId.has(e.dataset.stockVehicle));const sorted=[...cards].sort((a,b)=>comparePrepStock(byId.get(a.dataset.stockVehicle),byId.get(b.dataset.stockVehicle)));if(cards.some((e,i)=>e!==sorted[i]))for(const e of sorted)root.append(e);}
+function reorderPrepCards(){applyDashboardFilters();}
 function updateStockAgeBadge(v,badge){const a=stockAge(v);badge.textContent=a.text;badge.dataset.ageTone=a.tone;badge.title=a.hint;badge.setAttribute('aria-label',a.text+'. '+a.hint);}
 function stockAgeBadge(v,host){host.classList.add('ad-age-photo');const b=el('span','',host);b.className='advertising-age-badge stock-age-badge';b.dataset.stockAgeId=String(v.id);updateStockAgeBadge(v,b);return b;}
 function validVehicleMileage(value){if(value==null||String(value).trim()==='')return null;const n=Number(String(value).replace(/,/g,''));return Number.isInteger(n)&&n>=0&&n<=2000000?n:null;}
@@ -1152,7 +1194,126 @@ const vehicleMotInFlight=new Set();
 function activeVehicle(v){return !v.archived_at&&!v.deleted_at;}
 function isSoldVehicle(v){return !!v.sold||v.vehicle_status==='Sold';}
 function visibleRecord(v){const scope=$('recordScope').value;return scope==='archived'?!!v.archived_at&&!v.deleted_at:scope==='deleted'?!!v.deleted_at:activeVehicle(v)&&(scope==='sold'?isSoldVehicle(v):!isSoldVehicle(v));}
-function switchStockPage(scope){if(!currentStaff)return;closeAdminCentre();$('recordScope').value=scope;$('search').value='';expandedVehicles.clear();$('stockPanel').hidden=true;$('auditPanel').hidden=true;render();}
+// Dashboard filters — use saved dates and source-aware statuses, never modify records.
+const stockFilterInputs={mot:'stockFilterMot',service:'stockFilterService',recall:'stockFilterRecall',prep:'stockFilterPrep'};
+function filterValidDate(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(Date.parse(value)))return null;
+ return new Date(value).toISOString().slice(0,10)===value?value:null;
+}
+function filterDays(date,asOf=today()){
+ const d=filterValidDate(date),base=filterValidDate(asOf);
+ return d&&base?Math.round((Date.parse(d)-Date.parse(base))/86400000):null;
+}
+function filterServiceDue(v,asOf=today()){
+ const last=filterValidDate(v.last_service_date);
+ if(!last||last>asOf)return null;
+ return addMonths(last,7);
+}
+function filterDateWindow(days,choice){
+ if(choice==='all')return true;
+ if(choice==='missing')return days===null;
+ if(choice==='overdue')return days!==null&&days<0;
+ if(['30','60','90'].includes(choice))return days!==null&&days>=0&&days<=Number(choice);
+ return false;
+}
+function matchesStockFilter(v,category,choice,asOf=today()){
+ if(choice==='all')return true;
+ switch(category){
+  case 'mot':
+   if(choice==='failed')return v.vehicle_api_check?.source==='DVSA MOT History'&&String(v.vehicle_api_check?.mot_status||'').toUpperCase()==='FAILED';
+   return filterDateWindow(filterDays(v.mot_expiry_date,asOf),choice);
+  case 'service':return filterDateWindow(filterDays(filterServiceDue(v,asOf),asOf),choice);
+  case 'recall':return ({outstanding:'Outstanding',unknown:'Not checked',clear:'Clear'})[choice]===recallTone(v);
+  case 'prep':return choice==='outstanding'?prepPriority(v).left>0:choice==='complete'?prepPriority(v).left===0:false;
+  default:return false;
+ }
+}
+function stockFilterMatches(v,state,asOf=today()){
+ const selected=Object.entries(state).filter(([k,val])=>Object.hasOwn(stockFilterInputs,k)&&val!=='all');
+ if(!selected.length)return true;
+ const passes=selected.map(([k,val])=>matchesStockFilter(v,k,val,asOf));
+ return state.match==='any'?passes.some(Boolean):passes.every(Boolean);
+}
+function filterUrgency(v,state,asOf=today()){
+ const deadlines=[];
+ for(const category of ['mot','service']){
+  const choice=state[category];
+  if(!['30','60','90','overdue'].includes(choice)||!matchesStockFilter(v,category,choice,asOf))continue;
+  const days=filterDays(category==='mot'?v.mot_expiry_date:filterServiceDue(v,asOf),asOf);
+  if(days!==null)deadlines.push(days);
+ }
+ return deadlines.length?Math.min(...deadlines):Infinity;
+}
+function getStockFilters(){
+ const state={match:$('stockFilterMatch').value};
+ for(const [key,id] of Object.entries(stockFilterInputs))state[key]=$(id).value;
+ return state;
+}
+function stockFilterCountSelected(state){return Object.keys(stockFilterInputs).filter(k=>state[k]!=='all').length;}
+function setStockFiltersOpen(open){
+ $('stockFiltersPanel').hidden=!open;$('stockFiltersToggle').setAttribute('aria-expanded',String(open));
+}
+function resetStockFilters(close=false){
+ for(const id of Object.values(stockFilterInputs))$(id).value='all';
+ $('stockFilterMatch').value='all';
+ if(close)setStockFiltersOpen(false);
+}
+function stockFilterSearchMatch(v,q){
+ const reg=normaliseVehicleReg(q);
+ return !q||(reg&&normaliseVehicleReg(v.registration).includes(reg))||[v.registration,v.make,v.model,v.stock_number].join(' ').toLowerCase().includes(q);
+}
+function showStockFilterDeadline(card,v,state,asOf){
+ const notices=[];
+ for(const category of ['mot','service']){
+  const choice=state[category];
+  if(choice==='all'||!matchesStockFilter(v,category,choice,asOf))continue;
+  const label=category==='mot'?'MOT':'Service';
+  const date=category==='mot'?filterValidDate(v.mot_expiry_date):filterServiceDue(v,asOf);
+  const days=filterDays(date,asOf);
+  if(choice==='failed'){notices.push({text:'Latest MOT failed — review',tone:'red'});continue;}
+  if(!date){notices.push({text:label+(category==='mot'?' expiry':' date')+' not recorded',tone:'amber'});continue;}
+  const timing=days<0?Math.abs(days)+'d overdue':days===0?'Due today':days+'d remaining';
+  notices.push({text:label+' '+fmt(date)+' · '+timing,tone:days<0?'red':days<=30?'amber':'blue'});
+ }
+ let line=card.querySelector('.stock-filter-deadlines');
+ if(!notices.length){line?.remove();return;}
+ if(!line){line=document.createElement('div');line.className='stock-filter-deadlines';card.prepend(line);}
+ line.replaceChildren();
+ for(const notice of notices){const badge=el('span',notice.text,line);badge.dataset.deadlineTone=notice.tone;}
+}
+function applyDashboardFilters(){
+ const root=$('vehicles'),active=$('recordScope').value==='active',toggle=$('stockFiltersToggle'),summary=$('stockFilterSummary');
+ if(!root||!toggle||!summary)return;
+ toggle.hidden=!active;summary.hidden=!active;
+ if(!active){setStockFiltersOpen(false);for(const e of root.querySelectorAll('[data-filtered-out]')){delete e.dataset.filteredOut;e.hidden=false;}for(const banner of root.querySelectorAll('.stock-filter-deadlines'))banner.remove();root.querySelector('.stock-filter-empty')?.remove();return;}
+ const state=getStockFilters(),selected=stockFilterCountSelected(state),asOf=today(),byId=new Map(vehicles.map(v=>[String(v.id),v]));
+ const cards=Array.from(root.children).filter(e=>e.dataset.stockVehicle&&byId.has(e.dataset.stockVehicle));
+ const base=cards.map(e=>byId.get(e.dataset.stockVehicle));
+ const matching=new Set(base.filter(v=>stockFilterMatches(v,state,asOf)).map(v=>String(v.id)));
+ for(const e of cards){const show=matching.has(e.dataset.stockVehicle);e.hidden=!show;e.dataset.filteredOut=String(!show);showStockFilterDeadline(e,byId.get(e.dataset.stockVehicle),state,asOf);}
+ const sorted=[...cards].sort((a,b)=>{
+  const v=byId.get(a.dataset.stockVehicle),w=byId.get(b.dataset.stockVehicle),ua=filterUrgency(v,state,asOf),ub=filterUrgency(w,state,asOf);
+  if(ua!==ub)return ua<ub?-1:1;
+  return comparePrepStock(v,w);
+ });
+ if(cards.some((e,i)=>e!==sorted[i]))for(const e of sorted)root.append(e);
+ for(const [category,id] of Object.entries(stockFilterInputs)){
+  const select=$(id);select.dataset.selected=String(select.value!=='all');
+  for(const option of select.options){if(!option.dataset.baseLabel)option.dataset.baseLabel=option.textContent;const count=option.value==='all'?base.length:base.filter(v=>matchesStockFilter(v,category,option.value,asOf)).length;option.textContent=option.dataset.baseLabel+' ('+count+')';}
+ }
+ $('stockFilterMatch').disabled=selected<2;
+ $('stockFiltersClear').disabled=!selected;$('stockFiltersClearQuick').hidden=!selected;
+ toggle.dataset.active=String(selected>0);$('stockFiltersButtonText').textContent=selected?'Filters ('+selected+')':'Filters';
+ $('stockFilterCount').textContent='Showing '+matching.size+' of '+base.length+' vehicle'+(base.length===1?'':'s')+(selected?' · '+selected+' active filter'+(selected===1?'':'s'):'');
+ let empty=root.querySelector('.stock-filter-empty');
+ if(base.length&&!matching.size){if(!empty){empty=el('p','No vehicles match these filters. Change or clear them to see your stock.',root);empty.className='stock-page-empty stock-filter-empty';}}
+ else empty?.remove();
+}
+$('stockFiltersToggle').onclick=()=>setStockFiltersOpen($('stockFiltersPanel').hidden);
+for(const id of [...Object.values(stockFilterInputs),'stockFilterMatch'])$(id).addEventListener('change',applyDashboardFilters);
+$('stockFiltersClear').onclick=$('stockFiltersClearQuick').onclick=()=>{resetStockFilters();applyDashboardFilters();};
+
+function switchStockPage(scope){if(!currentStaff)return;resetStockFilters(true);closeAdminCentre();$('recordScope').value=scope;$('search').value='';expandedVehicles.clear();$('stockPanel').hidden=true;$('auditPanel').hidden=true;render();}
 function updateStockPage(){const scope=$('recordScope').value;const labels={active:'Vehicle Dashboard',sold:'Sold Vehicles',archived:'Archived Vehicles',deleted:'Recycle Bin'};$('vehicleWorkspaceTitle').textContent=labels[scope]||labels.active;$('soldPageIntro').hidden=scope!=='sold';$('stockPriorityLegend').hidden=scope!=='active';$('activeStockPage').setAttribute('aria-pressed',String(scope==='active'));$('soldStockPage').setAttribute('aria-pressed',String(scope==='sold'));$('soldStockCount').textContent='('+vehicles.filter(v=>activeVehicle(v)&&isSoldVehicle(v)).length+')';$('admin').hidden=currentStaff?.role!=='admin'||scope!=='active';$('search').placeholder=scope==='sold'?'Search sold registration, make or model':'Search registration, make or model';}
 $('recordScope').onchange=()=>switchStockPage($('recordScope').value);
 $('activeStockPage').onclick=()=>switchStockPage('active');
@@ -1649,7 +1810,7 @@ function renderAnalytics(){
  const filter=el('select','',details);for(const [val,label] of [['all','All unsold vehicles'],['recall','Outstanding safety recalls'],['recallUnknown','Recall status unavailable / not checked'],['mot','MOT missing / expired / due soon'],['service','Service information missing / threshold reached'],['photo','Missing physical photo'],['ready','All road stages completed']]){const o=el('option',label,filter);o.value=val;}
  const tableWrap=el('div','',details);tableWrap.className='analytics-table-wrap';
  function drawPriority(){tableWrap.replaceChildren();const table=el('table','',tableWrap);const head=el('thead','',table),hr=el('tr','',head);for(const label of ['Registration / vehicle','Prep','Next checkpoint','MOT expiry','Last service','Price','Mileage','Recorded since'])el('th',label,hr);const body=el('tbody','',table);const mode=filter.value;const list=stock.filter(v=>mode==='all'||mode==='recall'&&recallTone(v)==='Outstanding'||mode==='recallUnknown'&&recallTone(v)==='Not checked'||mode==='mot'&&[...motMissing,...motExpired,...motSoon].includes(v)||mode==='service'&&[...serviceMissing,...serviceDue].includes(v)||mode==='photo'&&missingPhoto.includes(v)||mode==='ready'&&ready.includes(v)).sort((a,b)=>progress(a)-progress(b)||String(a.created_at||'').localeCompare(String(b.created_at||'')));
- for(const v of list){const tr=el('tr','',body),td=el('td','',tr);const link=el('button',v.registration||'Unknown',td);link.type='button';link.className='analytics-reg';link.onclick=()=>{closeAdminCentre();$('recordScope').value='active';$('search').value=v.registration||'';expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});};el('small',[v.make,v.model].join(' '),td);for(const val of [pct(progress(v),stages.length),stages.find(n=>!done(v,n))||'All complete',fmt(v.mot_expiry_date),fmt(v.last_service_date),Number(v.advertised_stock?.price_gbp)>0?money(Number(v.advertised_stock.price_gbp)):'Not recorded',vehicleMileage(v)!==null?vehicleMileage(v).toLocaleString('en-GB')+' mi':'Not recorded',v.created_at?fmt(String(v.created_at).slice(0,10)):'Not recorded'])el('td',val,tr);}
+ for(const v of list){const tr=el('tr','',body),td=el('td','',tr);const link=el('button',v.registration||'Unknown',td);link.type='button';link.className='analytics-reg';link.onclick=()=>{closeAdminCentre();$('recordScope').value='active';resetStockFilters(true);$('search').value=v.registration||'';expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});};el('small',[v.make,v.model].join(' '),td);for(const val of [pct(progress(v),stages.length),stages.find(n=>!done(v,n))||'All complete',fmt(v.mot_expiry_date),fmt(v.last_service_date),Number(v.advertised_stock?.price_gbp)>0?money(Number(v.advertised_stock.price_gbp)):'Not recorded',vehicleMileage(v)!==null?vehicleMileage(v).toLocaleString('en-GB')+' mi':'Not recorded',v.created_at?fmt(String(v.created_at).slice(0,10)):'Not recorded'])el('td',val,tr);}
  if(!list.length){const tr=el('tr','',body),td=el('td','No matching vehicles.',tr);td.colSpan=8;}}
  filter.onchange=drawPriority;drawPriority();
  const groups=[['Overview',[stagesPanel,bottleneck,urgent,coverage]],['Stock mix',[mix]],['Priority vehicles',[details]]];
@@ -1702,7 +1863,7 @@ $('adminCentreOpen').onclick=()=>{
  for(const [label,total] of [['Active stock',vehicles.filter(v=>activeVehicle(v)&&!isSoldVehicle(v)).length],['Sold vehicles',vehicles.filter(v=>activeVehicle(v)&&isSoldVehicle(v)).length],['Archived',vehicles.filter(v=>v.archived_at&&!v.deleted_at).length],['Recycle bin',vehicles.filter(v=>v.deleted_at).length]]){const item=el('div','',counts);el('strong',String(total),item);el('small',label,item);}
  $('adminCentre').hidden=false;renderAnalytics();$('ownerActivity').hidden=!canManageStaff();if(canManageStaff())loadOwnerActivity();loadSteveAudit(0);refreshAnalytics();$('staffManagement').hidden=!canManageStaff();if(canManageStaff())refreshStaff();$('dashboard').classList.add('admin-centre-mode');readSnowSetting();$('adminCentre').scrollIntoView({block:'start'});
 };
-function goPrepTrackHome(){if(!currentStaff||!$('login').hidden)return;if(!$('appraisalPage').hidden){if(!apCanLeave())return;closeAppraisal();}closeAdminCentre();$('auditPanel').hidden=true;$('stockPanel').hidden=true;$('gallery').hidden=true;activeGallery=null;galleryRequest++;$('dashboard').hidden=false;$('recordScope').value='active';$('search').value='';render();$('vehicles').hidden=false;window.scrollTo({top:0,behavior:'auto'});}
+function goPrepTrackHome(){if(!currentStaff||!$('login').hidden)return;if(!$('appraisalPage').hidden){if(!apCanLeave())return;closeAppraisal();}closeAdminCentre();$('auditPanel').hidden=true;$('stockPanel').hidden=true;$('gallery').hidden=true;activeGallery=null;galleryRequest++;$('dashboard').hidden=false;$('recordScope').value='active';resetStockFilters(true);$('search').value='';render();$('vehicles').hidden=false;window.scrollTo({top:0,behavior:'auto'});}
 $('ptHome').onclick=()=>{try{goPrepTrackHome();}catch(e){report(e);}};
 $('adminCentreClose').onclick=$('ptHome').onclick;
 function syncHomeNav(){$('ptHomeNav').hidden=!$('login').hidden||!currentStaff;}
@@ -1869,6 +2030,7 @@ function updateRecallUi(v,card){
  const tone=recallTone(v),label=recallLabel(v),panel=card.querySelector('.recall-panel'),badge=card.closest('.vehicle-card')?.querySelector('.vehicle-recall-badge');
  if(badge){badge.textContent=label;badge.dataset.status=tone;badge.title=label;}
  if(panel){panel.dataset.status=tone;const state=panel.querySelector('.recall-state');if(state)state.textContent=label;const automatic=panel.querySelector('.recall-dvsa-result');if(automatic)automatic.textContent=officialRecallMessage(v);}
+ applyDashboardFilters();
 }
 function recallPanel(v,host,badge){
  const panel=el('details','',host);panel.className='recall-panel';panel.dataset.status=recallTone(v);
@@ -2576,14 +2738,7 @@ function render() {
 
   const q = $('search').value.trim().toLowerCase();
 
-  const filtered = vehicles.filter(v => visibleRecord(v) && (normaliseVehicleReg(v.registration).includes(normaliseVehicleReg(q)) ||
-    [ 
-      v.registration,
-      v.make,
-      v.model,
-      v.stock_number
-    ].join(' ').toLowerCase().includes(q))
-  );
+  const filtered = vehicles.filter(v => visibleRecord(v) && stockFilterSearchMatch(v,q));
 
   if($('recordScope').value==='sold')filtered.sort((a,b)=>(Date.parse(b.sold_at)||0)-(Date.parse(a.sold_at)||0)||String(a.registration).localeCompare(String(b.registration)));else if($('recordScope').value==='active')filtered.sort(comparePrepStock);
   if(!filtered.length){const empty=el('p',$('search').value?'No matching vehicles.':$('recordScope').value==='sold'?'No sold vehicles yet. Cars marked Sold will appear here automatically.':'No vehicles in this view.',root);empty.className='stock-page-empty';}
@@ -2923,6 +3078,7 @@ function render() {
       );
     }
   }
+  applyDashboardFilters();
 }
 
 // ADMIN ONLY AUDIT LOG — database RLS enforces access
@@ -3270,7 +3426,7 @@ $('fetchVehicleDetails').onclick=async()=>{
  const info=el('div','',result);el('p',[v.registration,v.make,v.model,v.deleted_at?'(Recycle bin)':v.archived_at?'(Archived)':v.sold?'(Sold)':'(In stock)'].join(' '),info);
  const st=v.advertised_stock||{};
  for(const [label,value] of [['Year',st.year],['Colour',st.colour],['Fuel',st.fuel],['Transmission',st.transmission],['Advertised mileage',st.mileage],['MOT expiry',fmt(v.mot_expiry_date)],['Recall status',v.recall_status||'Not checked']])if(value!=null&&value!=='')el('small',label+': '+value,info);
- action('Open existing vehicle',info,async()=>{await load();closeAdminCentre();$('recordScope').value=v.deleted_at?'deleted':v.archived_at?'archived':isSoldVehicle(v)?'sold':'active';$('search').value=v.registration;expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});});
+ action('Open existing vehicle',info,async()=>{await load();closeAdminCentre();$('recordScope').value=v.deleted_at?'deleted':v.archived_at?'archived':isSoldVehicle(v)?'sold':'active';resetStockFilters(true);$('search').value=v.registration;expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});});
  }
  }else if(data.external){
  const car=data.external;
