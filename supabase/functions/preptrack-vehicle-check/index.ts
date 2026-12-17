@@ -24,7 +24,7 @@ function mapDvsa(car:any,reg:string){
  }).sort((a:any,b:any)=>b.sort_date.localeCompare(a.sort_date)).slice(0,100);
  const latest=history[0],passed=history.find((t:any)=>t.result==='PASSED'&&t.expiry),latestMileage=history.find((t:any)=>t.miles!==null);
  const registered=date(car.registrationDate)??date(car.firstUsedDate)??date(car.manufactureDate);
- return {registration:reg,make,model,year:registered?Number(registered.slice(0,4)):null,colour:safeText(car.primaryColour),fuel:safeText(car.fuelType),source:dvsaSource,checked_at:new Date().toISOString(),mot_expiry:passed?.expiry??null,mot_status:latest?.result||null,last_mot_mileage:latestMileage?.miles??null,last_mot_date:latestMileage?.date??null,mot_history:history.map(({sort_date,...item}:any)=>item),possible_recalls:null,recall_notices:[],recall_caveat:'DVSA MOT history does not provide outstanding recall status.'};
+ return {registration:reg,make,model,year:registered?Number(registered.slice(0,4)):null,registration_date:registered,colour:safeText(car.primaryColour),fuel:safeText(car.fuelType),source:dvsaSource,checked_at:new Date().toISOString(),mot_expiry:passed?.expiry??null,mot_status:latest?.result||'NO MOT RECORDS',last_mot_mileage:latestMileage?.miles??null,last_mot_date:latestMileage?.date??null,mot_history:history.map(({sort_date,...item}:any)=>item),possible_recalls:null,recall_notices:[],recall_caveat:'DVSA MOT history does not provide outstanding recall status.'};
 }
 Deno.serve(async(req)=>{
  if(req.headers.get('origin')&&req.headers.get('origin')!==origin)return reply({error:'Origin not permitted'},403);
@@ -48,7 +48,7 @@ Deno.serve(async(req)=>{
  if(lookup){v={registration:body.registration};}else{
  if(typeof id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))return reply({error:'Invalid vehicle ID'},400);
  stage='Active stock lookup';
- const vr=await fetch(base+'/rest/v1/vehicles?select=id,registration,make,model,sold,vehicle_status,deleted_at,archived_at&id=eq.'+encodeURIComponent(id),{headers:auth,redirect:'error'});
+ const vr=await fetch(base+'/rest/v1/vehicles?select=id,registration,make,model,sold,vehicle_status,deleted_at,archived_at,vehicle_api_check&id=eq.'+encodeURIComponent(id),{headers:auth,redirect:'error'});
  if(!vr.ok)return reply({error:'Stock lookup failed'},502);
  const list=await vr.json();v=list[0];if(!v||v.sold||v.vehicle_status==='Sold'||v.deleted_at||v.archived_at)return reply({error:'Active stock only'},404);}
  const reg=norm(v.registration);if(!/^[A-Z0-9]{2,8}$/.test(reg))return reply({error:'Registration needs review'},422);
@@ -63,8 +63,10 @@ Deno.serve(async(req)=>{
     if(official.status===200&&official.vehicle){
      const data=mapDvsa(official.vehicle,reg);
      if(!data)return reply({error:'DVSA vehicle identity requires review'},409);
-     if(!lookup&&(norm(data.make)!==norm(v.make)||!modelMatches(data.model,v.model)))return reply({error:'Vehicle identity requires review — DVSA: '+[data.registration,data.make,data.model].join(' '),provider_vehicle:{registration:data.registration,make:data.make,model:data.model}},409);
-     return reply(data);
+     const old=v.vehicle_api_check;
+     const verifiedAlias=!lookup&&old?.source===dvsaSource&&typeof old.identity_match==='string'&&old.identity_match.trim()&&norm(old.registration)===reg&&norm(old.official_make)===norm(data.make)&&norm(old.official_model)===norm(data.model);
+     if(!lookup&&(norm(data.make)!==norm(v.make)||(!modelMatches(data.model,v.model)&&!verifiedAlias)))return reply({error:'Vehicle identity requires review — DVSA: '+[data.registration,data.make,data.model].join(' '),provider_vehicle:{registration:data.registration,make:data.make,model:data.model}},409);
+     return reply({...data,official_make:data.make,official_model:data.model,...(verifiedAlias?{identity_match:old.identity_match}:{})});
     }
     dvsaFailure=official;
    }else dvsaFailure={status:502,error:'DVSA server lookup unavailable'};
