@@ -965,6 +965,13 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 #vehicles .vehicle-card .task-list .task>.service-strip,#vehicles .vehicle-card .task-list .task>.mot-strip{grid-row:3}
 @media(min-width:1000px){#vehicles .vehicle-spec-grid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}}
 @media(max-width:420px){#vehicles .vehicle-spec-panel{padding:7px}#vehicles .vehicle-spec-grid{gap:4px}#vehicles .vehicle-spec-grid>div{padding:4px}#vehicles .vehicle-spec-grid dd{font-size:11px}}
+
+/* Individual DVSA recall checks and source-aware recall badges */
+#vehicles .recall-dvsa-result{margin:0 0 6px;color:#28465d;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+#vehicles .recall-panel[data-status="Outstanding"] .recall-dvsa-result{color:#991b1b;font-weight:650}
+#vehicles .recall-body>a{display:block;margin:4px 0;overflow-wrap:anywhere}
+#vehicles .recall-check-button{background:#e9f5ff;border:1px solid #b7d6ed;color:#1d5277;font-weight:650;width:100%;margin:4px 0 8px;box-sizing:border-box}
+#vehicles .recall-manual-title{display:block;border-top:1px solid #dce5ee;padding-top:8px;margin-top:5px;font-size:11px;color:#475569}
 </style>
 </head>
 
@@ -1627,11 +1634,11 @@ function renderAnalytics(){
  for(const n of stages){const count=stock.filter(v=>stages.find(x=>!done(v,x))===n).length;bar(bottleneck,n,count,total);}
  bar(bottleneck,'All road stages completed',ready.length,total);
  const urgent=panel('MOT, recalls, service & photography');
- const rows=[['Outstanding safety recalls',stock.filter(v=>v.recall_status==='Outstanding')],['Recall status not checked',stock.filter(v=>!v.recall_status||v.recall_status==='Not checked')],['MOT expired',motExpired],['MOT due within 30 days',motSoon],['MOT date missing',motMissing],['Service threshold reached (7 months)',serviceDue],['Last service date missing',serviceMissing],['Photo missing / not physical',missingPhoto]];
+ const rows=[['Outstanding safety recalls',stock.filter(v=>recallTone(v)==='Outstanding')],['Recall status unavailable / not checked',stock.filter(v=>recallTone(v)==='Not checked')],['MOT expired',motExpired],['MOT due within 30 days',motSoon],['MOT date missing',motMissing],['Service threshold reached (7 months)',serviceDue],['Last service date missing',serviceMissing],['Photo missing / not physical',missingPhoto]];
  for(const [label,list] of rows){const d=el('details','',urgent);d.className='analytics-alert';d.dataset.severity=list.length?((label==='MOT expired'||label==='Outstanding safety recalls')?'critical':'attention'):'clear';const sum=el('summary','',d);el('strong',label,sum);el('span',String(list.length)+' · '+pct(list.length,total),sum);if(!list.length)el('p','No matching vehicles.',d);else for(const v of list.slice().sort((a,b)=>String(a.registration).localeCompare(String(b.registration))))el('small',[v.registration,v.make,v.model].join(' '),d);}
  el('p','MOT dates and service thresholds use recorded dates only. Missing dates are not assumed valid.',urgent).className='ac-note';
  const coverage=panel('Vehicle information coverage');
- const fields=[['Recall status verified',v=>['Outstanding','Clear'].includes(v.recall_status)],['MOT expiry',v=>days(v.mot_expiry_date)!==null],['Last service',v=>days(v.last_service_date)!==null],['VIN',v=>!!v.vin],['Asking price',v=>Number(v.advertised_stock?.price_gbp)>0],['Mileage',v=>vehicleMileage(v)!==null],['Fuel type',v=>!!v.advertised_stock?.fuel],['Transmission',v=>!!v.advertised_stock?.transmission],['Colour',v=>!!v.advertised_stock?.colour],['Year',v=>!!v.advertised_stock?.year],['Photograph available',v=>!missingPhoto.includes(v)]];
+ const fields=[['Recall status recorded',v=>recallTone(v)!=='Not checked'],['MOT expiry',v=>days(v.mot_expiry_date)!==null],['Last service',v=>days(v.last_service_date)!==null],['VIN',v=>!!v.vin],['Asking price',v=>Number(v.advertised_stock?.price_gbp)>0],['Mileage',v=>vehicleMileage(v)!==null],['Fuel type',v=>!!v.advertised_stock?.fuel],['Transmission',v=>!!v.advertised_stock?.transmission],['Colour',v=>!!v.advertised_stock?.colour],['Year',v=>!!v.advertised_stock?.year],['Photograph available',v=>!missingPhoto.includes(v)]];
  for(const [label,test] of fields)bar(coverage,label,stock.filter(test).length,total);
  const mix=panel('Stock breakdown');
  for(const [title,get] of [['Make',v=>v.make],['Fuel',v=>v.advertised_stock?.fuel],['Transmission',v=>v.advertised_stock?.transmission],['Vehicle status',v=>vehicleStatus(v)||'Not set']]){
@@ -1639,9 +1646,9 @@ function renderAnalytics(){
  }
  const details=panel('Vehicle priority list');details.classList.add('analytics-wide');
  el('p','Sort by lowest road-stage completion. Use the registration to open the corresponding stock record.',details).className='ac-note';
- const filter=el('select','',details);for(const [val,label] of [['all','All unsold vehicles'],['recall','Outstanding safety recalls'],['recallUnknown','Recall status not checked'],['mot','MOT missing / expired / due soon'],['service','Service information missing / threshold reached'],['photo','Missing physical photo'],['ready','All road stages completed']]){const o=el('option',label,filter);o.value=val;}
+ const filter=el('select','',details);for(const [val,label] of [['all','All unsold vehicles'],['recall','Outstanding safety recalls'],['recallUnknown','Recall status unavailable / not checked'],['mot','MOT missing / expired / due soon'],['service','Service information missing / threshold reached'],['photo','Missing physical photo'],['ready','All road stages completed']]){const o=el('option',label,filter);o.value=val;}
  const tableWrap=el('div','',details);tableWrap.className='analytics-table-wrap';
- function drawPriority(){tableWrap.replaceChildren();const table=el('table','',tableWrap);const head=el('thead','',table),hr=el('tr','',head);for(const label of ['Registration / vehicle','Prep','Next checkpoint','MOT expiry','Last service','Price','Mileage','Recorded since'])el('th',label,hr);const body=el('tbody','',table);const mode=filter.value;const list=stock.filter(v=>mode==='all'||mode==='recall'&&v.recall_status==='Outstanding'||mode==='recallUnknown'&&(!v.recall_status||v.recall_status==='Not checked')||mode==='mot'&&[...motMissing,...motExpired,...motSoon].includes(v)||mode==='service'&&[...serviceMissing,...serviceDue].includes(v)||mode==='photo'&&missingPhoto.includes(v)||mode==='ready'&&ready.includes(v)).sort((a,b)=>progress(a)-progress(b)||String(a.created_at||'').localeCompare(String(b.created_at||'')));
+ function drawPriority(){tableWrap.replaceChildren();const table=el('table','',tableWrap);const head=el('thead','',table),hr=el('tr','',head);for(const label of ['Registration / vehicle','Prep','Next checkpoint','MOT expiry','Last service','Price','Mileage','Recorded since'])el('th',label,hr);const body=el('tbody','',table);const mode=filter.value;const list=stock.filter(v=>mode==='all'||mode==='recall'&&recallTone(v)==='Outstanding'||mode==='recallUnknown'&&recallTone(v)==='Not checked'||mode==='mot'&&[...motMissing,...motExpired,...motSoon].includes(v)||mode==='service'&&[...serviceMissing,...serviceDue].includes(v)||mode==='photo'&&missingPhoto.includes(v)||mode==='ready'&&ready.includes(v)).sort((a,b)=>progress(a)-progress(b)||String(a.created_at||'').localeCompare(String(b.created_at||'')));
  for(const v of list){const tr=el('tr','',body),td=el('td','',tr);const link=el('button',v.registration||'Unknown',td);link.type='button';link.className='analytics-reg';link.onclick=()=>{closeAdminCentre();$('recordScope').value='active';$('search').value=v.registration||'';expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});};el('small',[v.make,v.model].join(' '),td);for(const val of [pct(progress(v),stages.length),stages.find(n=>!done(v,n))||'All complete',fmt(v.mot_expiry_date),fmt(v.last_service_date),Number(v.advertised_stock?.price_gbp)>0?money(Number(v.advertised_stock.price_gbp)):'Not recorded',vehicleMileage(v)!==null?vehicleMileage(v).toLocaleString('en-GB')+' mi':'Not recorded',v.created_at?fmt(String(v.created_at).slice(0,10)):'Not recorded'])el('td',val,tr);}
  if(!list.length){const tr=el('tr','',body),td=el('td','No matching vehicles.',tr);td.colSpan=8;}}
  filter.onchange=drawPriority;drawPriority();
@@ -1830,14 +1837,58 @@ function dateControl(v, n, row) {
   return input ? { input, key, mot } : null;
 }
 
-function recallLabel(v){return v.recall_status==='Outstanding'?'Outstanding recall':v.recall_status==='Clear'?'No outstanding recalls recorded':'Recall not checked';}
+function officialRecallStatus(v){const status=v.vehicle_api_check?.dvsa_recall_status;return ['Yes','No','Unknown','Unavailable'].includes(status)?status:null;}
+function recallPresentation(v){
+ const api=v.vehicle_api_check||{},status=officialRecallStatus(v);
+ if(status==='Yes')return {tone:'Outstanding',label:'Recall outstanding — DVSA'};
+ if(v.recall_status==='Outstanding')return {tone:'Outstanding',label:'Recall outstanding — recorded'};
+ if(status!=='No'&&api.dvsa_recall_last_known==='Yes')return {tone:'Outstanding',label:'Earlier recall — verify'};
+ if(status==='No')return {tone:'Clear',label:'No recalls reported — DVSA'};
+ if(v.recall_status==='Clear'&&v.recall_checked_date&&v.recall_source)return {tone:'Clear',label:'No recalls recorded — manual'};
+ return {tone:'Not checked',label:status?'Recall data unavailable':'Recall not checked'};
+}
+function recallLabel(v){return recallPresentation(v).label;}
+function recallTone(v){return recallPresentation(v).tone;}
+function officialRecallMessage(v){
+ const status=officialRecallStatus(v),api=v.vehicle_api_check||{};
+ if(!status)return 'DVSA recall check not run yet.';
+ const result=status==='Yes'?'DVSA reports an outstanding safety recall. Contact the manufacturer.':status==='No'?'DVSA reports no outstanding safety recalls in its available data.':'DVSA has no definitive recall result for this vehicle. Confirm directly with the manufacturer using its VIN.';
+ return result+(api.dvsa_recall_checked_at?' Checked '+fmt(String(api.dvsa_recall_checked_at).slice(0,10))+'.':'')+(status!=='No'&&status!=='Yes'&&api.dvsa_recall_last_known==='Yes'?' An earlier outstanding recall remains unconfirmed.':'');
+}
+function recallApiSnapshot(data,previous){
+ const fields={};
+ for(const key of ['dvsa_recall_status','dvsa_recall_checked_at','dvsa_recall_last_known','dvsa_recall_last_known_at'])if(previous[key]!=null)fields[key]=previous[key];
+ if(data.source==='DVSA MOT History'){
+  const status=['Yes','No','Unknown','Unavailable'].includes(data.dvsa_recall_status)?data.dvsa_recall_status:'Unavailable';
+  fields.dvsa_recall_status=status;fields.dvsa_recall_checked_at=data.checked_at;
+  if(status==='Yes'||status==='No'){fields.dvsa_recall_last_known=status;fields.dvsa_recall_last_known_at=data.checked_at;}
+ }
+ return fields;
+}
+function updateRecallUi(v,card){
+ const tone=recallTone(v),label=recallLabel(v),panel=card.querySelector('.recall-panel'),badge=card.closest('.vehicle-card')?.querySelector('.vehicle-recall-badge');
+ if(badge){badge.textContent=label;badge.dataset.status=tone;badge.title=label;}
+ if(panel){panel.dataset.status=tone;const state=panel.querySelector('.recall-state');if(state)state.textContent=label;const automatic=panel.querySelector('.recall-dvsa-result');if(automatic)automatic.textContent=officialRecallMessage(v);}
+}
 function recallPanel(v,host,badge){
- const panel=el('details','',host);panel.className='recall-panel';panel.dataset.status=v.recall_status||'Not checked';
+ const panel=el('details','',host);panel.className='recall-panel';panel.dataset.status=recallTone(v);
  const heading=el('summary','',panel);el('strong','Safety recalls',heading);const state=el('span',recallLabel(v),heading);state.className='recall-state';
  const body=el('div','',panel);body.className='recall-body';
- const link=el('a','Check official GOV.UK recalls ↗',body);link.href='https://www.gov.uk/check-vehicle-recall';link.target='_blank';link.rel='noopener noreferrer';
- el('p','Manual verification only. Check the individual registration or VIN before marking clear.',body).className='recall-help';
- const refresh=()=>{panel.dataset.status=v.recall_status||'Not checked';state.textContent=recallLabel(v);badge.textContent=recallLabel(v);badge.dataset.status=v.recall_status||'Not checked';};
+ const automatic=el('p',officialRecallMessage(v),body);automatic.className='recall-dvsa-result';automatic.setAttribute('role','status');
+ const link=el('a','Check this registration on GOV.UK ↗',body);link.href='https://www.check-mot.service.gov.uk/results?registration='+encodeURIComponent(stockReg(v.registration));link.target='_blank';link.rel='noopener noreferrer';
+ const recallHelp=el('a','Official recall guidance ↗',body);recallHelp.href='https://www.gov.uk/check-vehicle-recall';recallHelp.target='_blank';recallHelp.rel='noopener noreferrer';
+ el('p','Manufacturer coverage varies. Check the registration or VIN directly before marking a vehicle clear; automatic results never overwrite manual records.',body).className='recall-help';
+ const refresh=()=>updateRecallUi(v,host);
+ if(currentStaff?.role==='admin'&&activeVehicle(v)&&!isSoldVehicle(v)){
+  const button=action('Check recalls',body,async()=>{
+   if(stockApiRunning||vehicleMotInFlight.size)throw Error('Another vehicle check is in progress. Please wait.');
+   vehicleMotInFlight.add(v.id);automatic.textContent='Checking DVSA recall status…';
+   try{await saveVehicleApiLookup(v,currentStaff.id,{officialOnly:true,recallOnly:true});refresh();const reportHost=host.querySelector('.vehicle-api-report-host');if(reportHost)renderVehicleApiReport(v,reportHost);if(!$('adminCentre').hidden)renderAnalytics();}
+   catch(e){automatic.textContent='Recall check failed. Previous result retained. '+(e.message||'Retry or confirm with manufacturer.');throw e;}
+   finally{vehicleMotInFlight.delete(v.id);}
+  });button.className='recall-check-button';
+ }
+ el('strong','Manual verification',body).className='recall-manual-title';
  if(currentStaff?.role!=='admin'){
  for(const [label,val] of [['Status',v.recall_status||'Not checked'],['Description',v.recall_description],['Last checked',fmt(v.recall_checked_date)],['Rectification',v.recall_rectification],['Source',v.recall_source]]){const line=el('div','',body);el('strong',label+': ',line);el('span',val||'Not recorded',line);}
  return;
@@ -2410,8 +2461,9 @@ function renderVehicleApiReport(v,host){
   if(api.mot_expiry)el('span','API MOT expiry: '+fmt(api.mot_expiry)+(v.mot_expiry_date&&v.mot_expiry_date!==api.mot_expiry?' — differs from saved date; review':''),report);
   if(api.last_mot_mileage!=null)el('span','Last recorded MOT mileage: '+Number(api.last_mot_mileage).toLocaleString('en-GB')+' mi'+(api.last_mot_date?' ('+fmt(api.last_mot_date)+')':''),report);
   if(api.source==='DVSA MOT History'&&api.mot_status)el('span',api.mot_status==='NO MOT RECORDS'?'No MOT tests on record':'Latest MOT result: '+api.mot_status,report);
-  if(api.possible_recalls==null)el('span',api.source==='DVSA MOT History'?'Recall status unavailable from DVSA MOT data':'Recall notices unavailable',report);
-  else{
+  if(officialRecallStatus(v))el('span',officialRecallMessage(v),report);
+  if(api.possible_recalls==null&&!officialRecallStatus(v))el('span','Recall notices unavailable',report);
+  else if(api.possible_recalls!=null){
    el('span',api.possible_recalls+' previously reported possible recall notice(s) — confirm outstanding status by VIN'+(api.recall_source?' · '+api.recall_source:''),report);
    if(api.recall_checked_at)el('small','Recall notices checked '+fmt(String(api.recall_checked_at).slice(0,10)),report);
    for(const item of api.recall_notices||[])if(item.reference||item.description)el('span',[item.reference,item.description].filter(Boolean).join(' — '),report);
@@ -2585,7 +2637,7 @@ function render() {
         }catch(e){dropdown.value=current;report(e);}finally{dropdown.disabled=false;}
       };
       if(activeVehicle(v)&&!isSoldVehicle(v)){
-       const motButton=el('button','Update MOT',headerActions);motButton.type='button';motButton.className='vehicle-mot-button';motButton.setAttribute('aria-label','Update MOT for '+v.registration);motButton.setAttribute('aria-live','polite');
+       const motButton=el('button','Update MOT',headerActions);motButton.type='button';motButton.className='vehicle-mot-button';motButton.setAttribute('aria-label','Update MOT for '+v.registration);motButton.setAttribute('aria-live','polite');motButton.title='Update the MOT record and DVSA recall status';
        motButton.onclick=async event=>{
         event.preventDefault();event.stopPropagation();
         if(stockApiRunning||vehicleMotInFlight.size){report(Error('Another MOT check is in progress. Please wait.'));return;}
@@ -2597,7 +2649,7 @@ function render() {
          if(!result)return;
          motButton.textContent='MOT updated ✓';motButton.dataset.motState='success';
          motButton.title=result.expiry?'Official MOT expiry: '+fmt(result.expiry):'No MOT tests on record';
-         const reportHost=card.querySelector('.vehicle-api-report-host');if(reportHost)renderVehicleApiReport(v,reportHost);refreshVehicleSpecPanel(v,card);
+         const reportHost=card.querySelector('.vehicle-api-report-host');if(reportHost)renderVehicleApiReport(v,reportHost);refreshVehicleSpecPanel(v,card);updateRecallUi(v,card);
          for(const e of stageEditors)if(e.n==='MOT'){
           if(e.date){const untouched=(e.date.input.value||null)===e.originalDate;e.originalDate=v.mot_expiry_date||null;if(untouched)e.date.input.value=e.originalDate||'';}
           motStrip(v,e.row);
@@ -2848,7 +2900,7 @@ function render() {
       for(const e of stageEditors)for(const input of [e.status,e.date?.input].filter(Boolean))input.addEventListener('input',()=>{feedback.textContent='Unsaved changes';});
     }
 
-    const recallBadge=el('span',recallLabel(v),title);recallBadge.className='vehicle-recall-badge';recallBadge.dataset.status=v.recall_status||'Not checked';
+    const recallBadge=el('span',recallLabel(v),title);recallBadge.className='vehicle-recall-badge';recallBadge.dataset.status=recallTone(v);recallBadge.title=recallLabel(v);
     recallPanel(v,card,recallBadge);
     mileageEditor(v,extraInfo,mileageBadge);stockArrivalEditor(v,extraInfo);advertisingDateEditor(v,extraInfo);
     card.append(extraInfo);
@@ -2932,8 +2984,18 @@ async function saveVehicleApiLookup(v,owner,options={}){
  const miles=Number.isInteger(data.last_mot_mileage)&&data.last_mot_mileage>=0&&data.last_mot_mileage<=2000000?data.last_mot_mileage:null;
  const count=Number.isInteger(data.possible_recalls)&&data.possible_recalls>=0?data.possible_recalls:null;
  const previous=v.vehicle_api_check||{};
+ const recallFields=recallApiSnapshot(data,previous);
+ if(options.recallOnly){
+  if(data.source!=='DVSA MOT History')throw Error('Official DVSA recall data unavailable.');
+  let rq=db.from('vehicles').update({vehicle_api_check:{...previous,...recallFields}}).eq('id',v.id).eq('registration',v.registration).eq('make',v.make).eq('model',v.model).eq('sold',false).is('archived_at',null).is('deleted_at',null);
+  if(previous.checked_at)rq=rq.eq('vehicle_api_check->>checked_at',previous.checked_at);
+  rq=previous.dvsa_recall_checked_at?rq.eq('vehicle_api_check->>dvsa_recall_checked_at',previous.dvsa_recall_checked_at):rq.is('vehicle_api_check->>dvsa_recall_checked_at',null);
+  const updated=check(await rq.select('vehicle_api_check').single());Object.assign(v,updated);
+  const current=vehicles.find(x=>x.id===v.id);if(current&&current!==v)Object.assign(current,updated);
+  return {recallStatus:recallFields.dvsa_recall_status};
+ }
  const history=Array.isArray(data.mot_history)?data.mot_history.slice(0,100):null;
- const snapshot={registration:data.registration,source:data.source,checked_at:data.checked_at,mot_expiry:expiry,mot_status:data.mot_status||null,last_mot_mileage:miles,last_mot_date:data.last_mot_date||null,possible_recalls:count,recall_notices:Array.isArray(data.recall_notices)?data.recall_notices.slice(0,30):[],recall_caveat:data.recall_caveat||'Confirm outstanding recalls by VIN.'};
+ const snapshot={...recallFields,registration:data.registration,source:data.source,checked_at:data.checked_at,mot_expiry:expiry,mot_status:data.mot_status||null,last_mot_mileage:miles,last_mot_date:data.last_mot_date||null,possible_recalls:count,recall_notices:Array.isArray(data.recall_notices)?data.recall_notices.slice(0,30):[],recall_caveat:data.recall_caveat||'Confirm outstanding recalls by VIN.'};
  if(data.source==='DVSA MOT History'){snapshot.official_make=data.official_make||data.make||previous.official_make;snapshot.official_model=data.official_model||data.model||previous.official_model;snapshot.registration_date=data.registration_date||previous.registration_date||null;if(data.identity_match)snapshot.identity_match=data.identity_match;}
  for(const key of ['official_colour','official_fuel','spec_checked_at','registration_date','official_make','official_model'])if(snapshot[key]==null&&previous[key]!=null)snapshot[key]=previous[key];
  if(previous.prior_manual_mot_expiry){snapshot.prior_manual_mot_expiry=previous.prior_manual_mot_expiry;snapshot.prior_manual_mot_date_source=previous.prior_manual_mot_date_source||'manual';}
@@ -2952,10 +3014,11 @@ async function saveVehicleApiLookup(v,owner,options={}){
  else if(expiry&&v.mot_expiry_date!==expiry)dateReview=true;
  let q=db.from('vehicles').update(patch).eq('id',v.id).eq('registration',v.registration).eq('make',v.make).eq('model',v.model).eq('sold',false).is('archived_at',null).is('deleted_at',null);
  if(previous.checked_at)q=q.eq('vehicle_api_check->>checked_at',previous.checked_at);
+ q=previous.dvsa_recall_checked_at?q.eq('vehicle_api_check->>dvsa_recall_checked_at',previous.dvsa_recall_checked_at):q.is('vehicle_api_check->>dvsa_recall_checked_at',null);
  if('mot_expiry_date' in patch){q=v.mot_expiry_date?q.eq('mot_expiry_date',v.mot_expiry_date):q.is('mot_expiry_date',null);q=v.mot_date_source?q.eq('mot_date_source',v.mot_date_source):q.is('mot_date_source',null);}
  const updated=check(await q.select('vehicle_api_check,mot_expiry_date,mot_date_source').single());Object.assign(v,updated);
  const current=vehicles.find(x=>x.id===v.id);if(current&&current!==v)Object.assign(current,updated);
- return {expiry,miles,count,history,dateReview};
+ return {expiry,miles,count,history,dateReview,recallStatus:recallFields.dvsa_recall_status};
 }
 async function runStockApi(single=false){
  if(stockApiRunning||currentStaff?.role!=='admin')return;
@@ -2973,9 +3036,9 @@ async function runStockApi(single=false){
  $('stockApiStatus').textContent='Checking '+(processed+1)+' of '+list.length+' — '+v.registration;
  const line=el('p',v.registration+' · '+v.make+' '+v.model+' — checking…',root);
  try{
- const {expiry,miles,count,history,dateReview}=await saveVehicleApiLookup(v,owner);
- saved++;if(expiry)dates++;if(miles!==null)mileages++;if(count!==null)notices++;if(dateReview)review++;
- line.textContent=v.registration+' — saved · MOT '+(expiry||'not supplied')+(dateReview?' (manual date retained; review difference)':'')+' · Last MOT mileage '+(miles===null?'not supplied':miles.toLocaleString('en-GB')+' mi')+' · '+(history!==null?history.length+' MOT test(s)':('Recall notices '+(count===null?'not supplied':count+' (VIN confirmation required)')));
+ const {expiry,miles,count,history,dateReview,recallStatus}=await saveVehicleApiLookup(v,owner);
+ saved++;if(expiry)dates++;if(miles!==null)mileages++;if(count!==null||recallStatus==='Yes'||recallStatus==='No')notices++;if(dateReview)review++;
+ line.textContent=v.registration+' — saved · MOT '+(expiry||'not supplied')+(dateReview?' (manual date retained; review difference)':'')+' · Last MOT mileage '+(miles===null?'not supplied':miles.toLocaleString('en-GB')+' mi')+' · '+(history!==null?history.length+' MOT test(s)':('Recall notices '+(count===null?'not supplied':count+' (VIN confirmation required)')))+' · DVSA recall: '+(recallStatus||'not supplied');
  }catch(e){errors++;line.textContent=v.registration+' — not updated: '+e.message;if(e.retryable||[401,403,429,502,503].includes(e.http)||[401,403,429].includes(e.provider)){stockApiStop=true;}}
  processed++;if(!stockApiStop&&processed<list.length)await delay(2300);
  }
