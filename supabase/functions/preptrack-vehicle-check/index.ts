@@ -3,6 +3,24 @@ const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Header
 const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers});
 const norm=(x:unknown)=>String(x??'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const date=(x:unknown)=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x?x:null;
+const dvsaSource='DVSA MOT History';
+const safeText=(v:unknown,n=100)=>typeof v==='string'?v.trim().slice(0,n):'';
+const dvsaDate=(v:unknown)=>typeof v==='string'?date(v.slice(0,10)):null;
+function mapDvsa(car:any,reg:string){
+ const actualReg=norm(car.registration),make=safeText(car.make),model=safeText(car.model);
+ if(actualReg!==reg||!make||!model)return null;
+ const history=(Array.isArray(car.motTests)?car.motTests:[]).filter((t:any)=>t&&typeof t==='object'&&dvsaDate(t.completedDate)).map((t:any)=>{
+   const unit=String(t.odometerUnit??'').toUpperCase();
+   const value=typeof t.odometerValue==='number'||(typeof t.odometerValue==='string'&&/^\d+$/.test(t.odometerValue))?Number(t.odometerValue):null;
+   const reading=String(t.odometerResultType??'').toUpperCase();
+   const miles=value!==null&&Number.isInteger(value)&&value>=0&&value<=2000000&&['MI','KM'].includes(unit)&&!['NO_ODOMETER','UNREADABLE'].includes(reading)?Math.round(unit==='KM'?value/1.609344:value):null;
+   const defects=(Array.isArray(t.defects)?t.defects:[]).filter((d:any)=>d&&typeof d==='object').slice(0,50).map((d:any)=>({type:safeText(d.type,40),text:safeText(d.text,500),dangerous:d.dangerous===true})).filter((d:any)=>d.type||d.text);
+   return {date:dvsaDate(t.completedDate),sort_date:String(t.completedDate),result:safeText(t.testResult,30).toUpperCase(),expiry:date(t.expiryDate),miles,odometer_value:miles!==null?value:null,odometer_unit:miles!==null?unit:null,defects};
+ }).sort((a:any,b:any)=>b.sort_date.localeCompare(a.sort_date)).slice(0,100);
+ const latest=history[0],passed=history.find((t:any)=>t.result==='PASSED'&&t.expiry),latestMileage=history.find((t:any)=>t.miles!==null);
+ const registered=date(car.registrationDate)??date(car.firstUsedDate)??date(car.manufactureDate);
+ return {registration:reg,make,model,year:registered?Number(registered.slice(0,4)):null,colour:safeText(car.primaryColour),fuel:safeText(car.fuelType),source:dvsaSource,checked_at:new Date().toISOString(),mot_expiry:passed?.expiry??null,mot_status:latest?.result||null,last_mot_mileage:latestMileage?.miles??null,last_mot_date:latestMileage?.date??null,mot_history:history.map(({sort_date,...item}:any)=>item),possible_recalls:null,recall_notices:[],recall_caveat:'DVSA MOT history does not provide outstanding recall status.'};
+}
 Deno.serve(async(req)=>{
  if(req.headers.get('origin')&&req.headers.get('origin')!==origin)return reply({error:'Origin not permitted'},403);
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
@@ -19,7 +37,6 @@ Deno.serve(async(req)=>{
  stage='Staff permissions';
  const staff=await fetch(base+'/rest/v1/staff?select=role&id=eq.'+encodeURIComponent(u.id),{headers:auth,redirect:'error'});if(!staff.ok)return reply({error:'Staff authorization failed'},403);
  const rows=await staff.json();if(rows.length!==1||rows[0].role!=='admin')return reply({error:'Administrator only'},403);
- const key=Deno.env.get('GETFREECARCHECK_API_KEY');if(!key)return reply({error:'Vehicle provider key not configured in Supabase Edge Function Secrets (GETFREECARCHECK_API_KEY)'},503);
  const body=await req.json();const id=body.id;
  const lookup=id==null && typeof body.registration==='string';
  let v:any;
@@ -30,6 +47,29 @@ Deno.serve(async(req)=>{
  if(!vr.ok)return reply({error:'Stock lookup failed'},502);
  const list=await vr.json();v=list[0];if(!v||v.sold||v.vehicle_status==='Sold'||v.deleted_at||v.archived_at)return reply({error:'Active stock only'},404);}
  const reg=norm(v.registration);if(!/^[A-Z0-9]{2,8}$/.test(reg))return reply({error:'Registration needs review'},422);
+ stage='DVSA MOT History connection';
+ const serviceKey=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+ let dvsaFailure:any={status:503,error:'DVSA server configuration missing'};
+ if(serviceKey){
+  try{
+   const upstream=await fetch(base+'/rest/v1/rpc/preptrack_dvsa_lookup',{method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({plate:reg}),signal:AbortSignal.timeout(16000),redirect:'error'});
+   if(upstream.ok){
+    const official=await upstream.json();
+    if(official.status===200&&official.vehicle){
+     const data=mapDvsa(official.vehicle,reg);
+     if(!data)return reply({error:'DVSA vehicle identity requires review'},409);
+     if(!lookup&&(norm(data.make)!==norm(v.make)||norm(data.model)!==norm(v.model)))return reply({error:'Vehicle identity requires review — DVSA: '+[data.registration,data.make,data.model].join(' '),provider_vehicle:{registration:data.registration,make:data.make,model:data.model}},409);
+     return reply(data);
+    }
+    dvsaFailure=official;
+   }else dvsaFailure={status:502,error:'DVSA server lookup unavailable'};
+  }catch{dvsaFailure={status:502,error:'DVSA lookup timed out or connection failed',retryable:true};}
+ }
+ const key=Deno.env.get('GETFREECARCHECK_API_KEY');
+ if(!key){
+  const status=[400,404,429,502,503].includes(dvsaFailure.status)?dvsaFailure.status:502;
+  return reply({error:typeof dvsaFailure.error==='string'?dvsaFailure.error:'DVSA lookup failed',provider_status:dvsaFailure.provider_status??null,retryable:dvsaFailure.retryable===true},status);
+ }
  stage='GetFreeCarCheck connection';
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),20000);
  let up:Response;try{up=await fetch('https://api.getfreecarcheck.co.uk/v1/vehicles/'+reg+'/check',{headers:{'X-Api-Key':key,Accept:'application/json'},signal:controller.signal,redirect:'error'});}finally{clearTimeout(timeout);}
