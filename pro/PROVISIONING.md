@@ -1,0 +1,14 @@
+# Commercial readiness — 24 December 2026
+## Safe automation
+- `node tools/provision.mjs <private-manifest.json>` plans installation only.
+- The owner must create or approve a new project in a separately authorised organisation. The script rejects both existing PrepTrack projects and the old organisation; refuses populated projects; never creates a paid resource.
+- With a scoped Supabase management token and modern publishable key supplied through the local secure environment, and an exact `PT_CONFIRM_PROJECT` match, `--apply` disables public signups, pins Auth redirects, installs schemas, verifies RLS flags, deploys the correct Edge function, and writes only public deployable assets/config.
+- Billing deployments default to `BILLING_DELIVERY_MODE=disabled`; even if issuer settings are enabled, this prevents generating or sending live invoices.
+- Create an Auth account through a secure invite or Auth console, then use `node tools/enrol.mjs <manifest> <confirmed-auth-uuid> "<name>" admin` (dry run); with the same explicit project confirmation, add `--apply` to enrol and verify. Existing differing memberships are rejected rather than elevated.
+- Keep generated deployment folders, manifests, credentials, real account/customer data outside the repository. The existing GitHub repo is public; a private commercial repo is recommended before adding proprietary or customer-specific material.
+
+## Tests
+`node --test tests/vehicle.test.mjs tests/billing-delivery.test.mjs tests/provision.test.mjs` and `node tests/core.test.cjs` pass using mocked external services and demo data. Tests exercise identity, credentials/role checks, provider errors, no secret exposure, rate-limiting response, notification delivery gating, idempotency key, retries, no retry on an audit failure after provider acceptance, refusal to modify existing projects and demo invoice cycle. SQL rollback-only staging tests are in `tests/dealer-security.sql` and `tests/billing-security.sql`. These must be run against newly provisioned isolated projects. Run browser smoke tests, RLS/advisors, cross-project access denial, private storage access, session renewal/revocation, Auth signup denial, backup recovery, and actual DVSA and controlled sender delivery before launch. No real billing, customer communication or payment collection is enabled.
+
+## Remaining account gates
+Separate Supabase organisation/account access is pending sign-in. Do not repurpose Seacroft or its paused project. Domain purchase has expressly been deferred. A verified sender and configured transactional email provider are required before genuine billing email tests. A single dedicated free project may be useful for staging; each paid customer and owner-billing deployment needs a separate isolated project under this architecture, so confirm costs and commercial suitability before onboarding clients. No real payment gateway is connected.

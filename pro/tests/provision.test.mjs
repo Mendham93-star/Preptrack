@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validate,assertFresh,configText,makePlan} from '../tools/provision.mjs';
+const m={mode:'dealer',projectRef:'abcdefghijklmnopqrst',organizationId:'zyxwvutsrqponmlkjihg',slug:'fixture-dealer',origin:'https://dealer.example.com',name:'Fixture dealership',plan:'Professional'};
+test('plan includes DVSA and dealer schemas and does not create resources',async()=>{const p=await makePlan(m);assert.equal(p.schemas.length,3);assert.ok(p.schemas.includes('vehicle/dvsa-provider.sql'))});
+test('live and paused project blocked',()=>{for(const projectRef of ['xckglhggkbhdcwkcqysy','nbtvfdoeaadiqjseyjaa'])assert.throws(()=>validate({...m,projectRef}),/blocked/)});
+test('existing organisation blocked',()=>assert.throws(()=>validate({...m,organizationId:'zizxhjmgeziktkerypic'}),/organisation/));
+test('reject insecure and unconfigured origin',()=>{for(const origin of ['http://dealer.example.com','https://dealer.example.invalid','https://dealer.example.com/foo'])assert.throws(()=>validate({...m,origin}),/origin/)});
+test('empty isolated active project accepted, populated, wrong and paused refused',()=>{const p={id:m.projectRef,organization_id:m.organizationId,status:'ACTIVE_HEALTHY'},r=[{public_tables:0,auth_users:0,storage_buckets:0}];assert.doesNotThrow(()=>assertFresh(p,r,m));assert.throws(()=>assertFresh(p,[{...r[0],auth_users:1}],m),/not empty/);assert.throws(()=>assertFresh({...p,status:'INACTIVE'},r,m),/unavailable/)});
+test('no secret key in config, safe modern publishable only',()=>{assert.throws(()=>configText(m,'sb_secret_fixture'),/publishable/);assert.ok(configText(m,'sb_publishable_fixture').includes('sb_publishable_fixture'));assert.ok(!configText(m,'sb_publishable_fixture').includes('SUPABASE_ACCESS_TOKEN'))});

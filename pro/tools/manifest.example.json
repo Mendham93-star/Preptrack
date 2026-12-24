@@ -1,0 +1,10 @@
+{
+  "mode": "dealer",
+  "projectRef": "replacewithfreshprojectref",
+  "organizationId": "replacewithseparateorganisationid",
+  "slug": "example-dealer",
+  "origin": "https://dealer.example.invalid",
+  "name": "Example Motors",
+  "plan": "Professional",
+  "defaultTasks": "Mechanical inspection\nMOT check\nValet\nFinal inspection"
+}
