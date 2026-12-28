@@ -1027,6 +1027,75 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 .ptscan-controls{background:#142534;padding:13px 18px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px;flex:none}.ptscan-controls p{margin:0;line-height:1.4;font-size:14px}.ptscan-controls small{color:#b5c9d7;font-size:12px}.ptscan-controls button{background:#24746d;color:#fff;margin:0;min-height:44px}.ptscan-manual summary{cursor:pointer;color:#c2d3df;font-size:13px}.ptscan-manual form{display:flex;gap:8px;align-items:center;margin-top:9px}.ptscan-manual input{flex:1;min-width:0;margin:0;text-transform:uppercase;background:white;color:#172c3b}
 .ptscan-plate{margin:auto;color:#111a22;background:#f6d04c;border:2px solid #101820;border-radius:6px;padding:8px 14px;font-size:clamp(23px,6vw,34px);font-weight:800;letter-spacing:2px;text-align:center;font-variant-numeric:tabular-nums}.ptscan-plate[hidden],#ptScanStart[hidden]{display:none!important}
 .dvla-tax-strip{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;border-top:1px solid #dce4eb;padding:8px 0 0;margin-top:5px;font-size:12px;width:100%;box-sizing:border-box}.dvla-tax-strip strong{font-size:13px;color:#475569}.dvla-tax-strip[data-tone=good] strong{color:#147449}.dvla-tax-strip[data-tone=bad] strong{color:#aa281f}.dvla-tax-strip button{font-size:11px;padding:6px 8px;min-height:32px;margin:0}.dvla-tax-strip small{flex-basis:100%;overflow-wrap:anywhere}.dvla-tax-strip a{font-size:12px}
+
+/* Phone layout: fit the actual device viewport, including iOS form focus. */
+@media screen and (max-width: 740px) {
+  html { width:100%; max-width:100%; overflow-x:hidden; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body { width:100%; max-width:100%; overflow-x:clip; min-width:0; }
+  main { width:100%; max-width:100%; min-width:0; padding:10px max(10px,env(safe-area-inset-right)) 16px max(10px,env(safe-area-inset-left)); }
+  header, #ptHomeNav, #dashboard, #dashboard > *, #appraisalPage, #login, #vehicles, #vehicles > article { min-width:0; max-width:100%; }
+  #ptHomeNav { flex-wrap:wrap; padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right)); }
+  #ptHomeNav > button { min-width:0; flex:1 1 auto; white-space:normal; }
+  #ptHomeNav #logout { margin-left:0; }
+  .workspace-intro { padding:14px; gap:12px; }
+  .workspace-intro > *, #workspaceSnapshot { min-width:0; max-width:100%; }
+  #workspaceSnapshot > div { flex:1 1 74px; min-width:0; }
+  .workspace-shell > .workspace-toolbar { padding:10px; gap:8px; }
+  .workspace-toolbar-main { width:100%; min-width:0; flex:1 1 100%; gap:7px; }
+  .workspace-toolbar-main > *, .stock-page-nav > * { min-width:0; max-width:100%; }
+  .workspace-toolbar-main > button { white-space:normal; overflow-wrap:anywhere; }
+  .workspace-toolbar-main #search { flex:1 1 100%; width:100%; }
+  .workspace-toolbar-main #recordScope { flex:1 1 130px; }
+  .stock-page-nav { flex:1 1 100%; }
+  .stock-page-nav button { flex:1 1 auto; white-space:normal; }
+  #vehicles { gap:9px; }
+  #vehicles > article:has(> .vehicle-card[open]) { grid-column:1/-1; }
+  #vehicles .vehicle-card[open] .stock-summary-thumb { max-width:100%; }
+  #vehicles .vehicle-card[open] > .vehicle-summary { --stock-photo-height:clamp(116px,36vw,210px); }
+  #vehicles .vehicle-card[open] .vehicle-details { min-width:0; max-width:100%; padding:12px; }
+  #vehicles .vehicle-card[open] .vehicle-details > * { min-width:0; max-width:100%; }
+  #vehicles .vehicle-card .task-list .task { min-width:0; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  #vehicles .vehicle-card .task-list .task .notes,
+  #vehicles .vehicle-card .task-list .task .date,
+  #vehicles .vehicle-card .task-list .task .mot-strip,
+  #vehicles .vehicle-card .task-list .task .service-strip { min-width:0; max-width:100%; }
+  #vehicles .vehicle-card .task-list .task > .mot-strip,
+  #vehicles .vehicle-card .task-list .task > .service-strip { grid-row:4; grid-column:1/-1; }
+  #vehicles .vehicle-card .task-list .task > .notes { grid-row:2; }
+  #vehicles .vehicle-card .task-list .task.task-with-date > .notes { grid-row:3; }
+  #vehicles .vehicle-card .task-list .task.task-with-date > .date { grid-row:2; }
+  fieldset, form, details, .ac-card, .analytics-panel, .ptops-main, .ptops-card, .ptops-form, .ap-card, .ap-grid { min-width:0; max-width:100%; }
+  .analytics-table-wrap, .task-list { max-width:100%; }
+  .ap-check-row { grid-template-columns:minmax(0,1fr); }
+  .ap-tick-options { min-width:0; }
+  .ptops-toolbar label { min-width:0; flex:1 1 150px; }
+  .ptops-calendar { min-width:0; }
+  .stock-coverage-row, .stock-filters-heading { flex-wrap:wrap; }
+  #stevePanel { right:max(10px,env(safe-area-inset-right)); width:min(390px,calc(100% - 24px)); }
+  dialog:not(#ptScanDialog):not(#vehiclePhotoDialog) { max-width:calc(100% - 20px); max-height:calc(100dvh - 24px); overflow:auto; }
+  #ptScanDialog { max-width:calc(100% - 28px); }
+  #vehiclePhotoDialog { width:calc(100% - 12px); max-width:calc(100% - 12px); }
+  /* iOS Safari zooms text inputs with computed font sizes under 16px.
+     Keep pinch-zoom available; fix the controls rather than disabling zoom. */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]):not([type=button]):not([type=submit]),
+  select, textarea { font-size:16px!important; max-width:100%; min-width:0; }
+  #vehicles .vehicle-card .task-list .task input,
+  #vehicles .vehicle-card .task-list .task select,
+  #vehicles .vehicle-card .task-list .task textarea { min-height:40px; height:auto; padding:7px; line-height:1.25; }
+  #vehicleForm > .reg-fetch-row > input, #vehicleForm > input { padding-inline:7px; }
+  input[type=date], input[type=datetime-local], input[type=time] { min-inline-size:0; }
+  #stockFiltersPanel select { min-height:42px; }
+  #ptScanManualForm { flex-wrap:wrap; }
+  #ptScanManualInput { flex:1 1 150px; }
+}
+@media screen and (max-width: 380px) {
+  #vehicles { grid-template-columns:minmax(0,1fr); }
+  #vehicles .vehicle-card > .vehicle-summary { --stock-photo-height:135px; }
+  .stock-filters-grid { grid-template-columns:minmax(0,1fr); }
+  .workspace-toolbar-main > button { flex:1 1 125px; }
+  #vehicleForm { grid-template-columns:minmax(0,1fr); }
+}
+
 </style>
 </head>
 
