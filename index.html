@@ -1108,6 +1108,29 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 
 #ptPriceAlertsOpen{background:#244d6c;color:#fff;white-space:normal}#ptPriceAlertsOpen[data-unread=true]{background:#b45309;color:white;font-weight:750}.pt-price-admin{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}.pt-price-admin h3,.pt-price-admin p{margin:0}.pt-price-admin p{font-size:13px;color:#536b7d;margin-top:5px}#ptPriceAlertsDialog{width:min(680px,calc(100% - 24px));max-width:none;max-height:90dvh;padding:0;border:1px solid #cbd9e4;border-radius:16px;color:#20384b;background:#f5f8fb;overflow:auto;box-shadow:0 20px 65px #142c4350}#ptPriceAlertsDialog::backdrop{background:#132535b5}#ptPriceAlertsStatus{margin:0;font-size:13px}.pt-price-row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;min-width:0;padding:6px 0}.pt-price-row>div:first-child{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}.pt-price-values{color:#193c56;font-size:14px;font-weight:750}.pt-price-delta{font-weight:700;font-size:12px;color:#64748b}.pt-price-delta[data-direction=down]{color:#166534}.pt-price-delta[data-direction=up]{color:#9a3412}.pt-price-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pt-price-actions button{font-size:12px;padding:7px 9px;margin:0}.pt-price-history{border:1px solid #dce5ee;border-radius:10px;padding:10px;margin:10px 0;background:#f8fafc;color:#223d52;min-width:0}.pt-price-history summary{font-weight:700;cursor:pointer;font-size:13px}.pt-price-history-content{display:grid;gap:3px;padding-top:6px}.pt-price-history-content .pt-price-row+.pt-price-row{border-top:1px solid #dce5ee}.pt-price-history-content small{font-size:11px;color:#53677d}.pt-price-history-content p{font-size:12px;margin:5px 0}
 @media (display-mode:standalone){header{padding-top:max(18px,env(safe-area-inset-top))}main{padding-bottom:max(20px,env(safe-area-inset-bottom))}#steveLauncher{bottom:max(12px,env(safe-area-inset-bottom))}}
+
+/* Compact mobile cards: eliminate reserved rows for empty or short information. */
+@media screen and (max-width:740px){
+ #vehicles{gap:8px}
+ #vehicles .vehicle-card>.vehicle-summary,#vehicles .vehicle-card>.vehicle-summary:has(.vehicle-mot-button){grid-template-rows:auto auto auto auto;gap:5px;padding:8px;align-items:start}
+ #vehicles .vehicle-card .vehicle-title{display:flex;flex-direction:column;gap:4px;height:auto;align-items:stretch;overflow:visible}
+ #vehicles .vehicle-card .stock-summary-photo-wrap{height:var(--stock-photo-height);flex:none}
+ #vehicles .vehicle-card .vehicle-identity{display:flex;flex-direction:column;gap:3px;height:auto;min-height:0;overflow:visible}
+ #vehicles .vehicle-card .vehicle-reg-line{max-height:none;line-height:1.25;gap:2px 5px}
+ #vehicles .vehicle-card .vehicle-card-model{max-height:none;line-height:1.25;font-weight:700}
+ #vehicles .vehicle-card .vehicle-card-trim{line-height:1.25}
+ #vehicles .vehicle-card .vehicle-card-quick-spec{display:flex;flex-direction:column;gap:1px}
+ #vehicles .vehicle-card .vehicle-summary-badges{height:auto;min-height:0;flex-wrap:wrap;gap:3px}
+ #vehicles .vehicle-card .vehicle-summary-badges:not(:has(>:not([hidden]))){display:none}
+ #vehicles .vehicle-card .vehicle-photo-count{height:auto;padding:3px 5px;line-height:1.3}
+ #vehicles .vehicle-title .vehicle-recall-badge{height:auto;max-height:none;padding:3px 5px;line-height:1.2}
+ #vehicles .vehicle-card .vehicle-header-actions,#vehicles .vehicle-card .vehicle-header-actions:has(.vehicle-mot-button){grid-template-rows:none;grid-auto-rows:minmax(32px,auto);height:auto;gap:4px}
+ #vehicles .vehicle-header-actions>button,#vehicles .vehicle-header-actions>.vehicle-status-select{height:auto;min-height:34px;max-height:none;padding:5px;line-height:1.2}
+ #vehicles .vehicle-card .vehicle-progress{height:auto;grid-template-rows:auto 5px;gap:3px}
+ #vehicles .vehicle-card .vehicle-mini-road{height:auto;min-height:0}
+ #vehicles .vehicle-card .mini-road-track{margin-bottom:3px}
+ #vehicles .vehicle-card .mini-road-labels{height:auto;line-height:1.1}
+}
 </style>
 </head>
 
