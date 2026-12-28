@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "PrepTrack — Vehicle Preparation",
+  "short_name": "PrepTrack",
+  "description": "Seacroft vehicle preparation workspace",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#142b45",
+  "icons": [
+    {
+      "src": "/preptrack-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/preptrack-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
