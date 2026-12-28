@@ -1017,6 +1017,16 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 .ptops-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}.ptops-day{min-height:64px;min-width:0;background:#f5f8fb;border:1px solid #e1e7ee;border-radius:6px;padding:5px;font-size:11px;overflow-wrap:anywhere;display:grid;align-content:start;gap:3px}.ptops-day b{display:block}.ptops-day span{background:#dce9f6;color:#244d6c;padding:2px;border-radius:3px}.ptops-day[data-today=true]{border-color:#198471}.ptops-weekday{text-align:center;color:#647789;font-size:11px}
 .ptops-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.ptops-card-actions button{font-size:12px}.ptops-handover-badge{display:inline-block;background:#e3ecfa;color:#174777;padding:4px 7px;border-radius:5px;font-weight:700;font-size:11px}#ptOpsStatus{font-size:12px;min-height:17px;color:#435f73;margin:0}.ptops-muted{font-size:12px;color:#5b7081}
 @media(max-width:580px){.ptops-main,.ptops-head{padding:12px}.ptops-form{grid-template-columns:1fr}.ptops-tile strong{font-size:20px}.ptops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ptops-calendar{gap:2px}.ptops-day{padding:3px;min-height:50px}.ptops-day span{font-size:9px}}
+/* Full-screen live number plate scanner */
+#ptScanOpen{background:#174f58;color:white;font-weight:750}
+#ptScanDialog{position:fixed;inset:0;margin:0;border:0;border-radius:0;padding:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;overflow:auto;background:#101b26;color:#fff}#ptScanDialog[open]{display:flex;flex-direction:column}#ptScanDialog::backdrop{background:#101b26}
+.ptscan-head{padding:max(14px,env(safe-area-inset-top)) 18px 12px;background:#142534;display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none}.ptscan-head h2{color:#fff;margin:0;font-size:20px}.ptscan-head small{color:#b9cbd6;font-size:12px}.ptscan-head button{background:#263c4d;color:#fff;min-height:42px;min-width:78px;margin:0;border:1px solid #40596c}
+.ptscan-viewport{position:relative;display:grid;place-items:center;flex:1 1 45vh;min-height:230px;overflow:hidden;background:#080e14;isolation:isolate}#ptScanVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#ptScanGuide{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(85%,680px);aspect-ratio:3.5/1;border:2px solid #ecf7f7;border-radius:12px;box-shadow:0 0 0 9999px #0006;pointer-events:none;z-index:2}#ptScanGuide[data-state=match]{border-color:#59e7a2;box-shadow:0 0 0 9999px #0006,0 0 22px #59e7a255}
+.ptscan-hint{position:absolute;top:calc(50% + min(13vw,100px));font-size:13px;color:#fff;background:#101c26b8;border-radius:8px;padding:7px 11px;z-index:3;text-align:center;max-width:85%}
+.ptscan-controls{background:#142534;padding:13px 18px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px;flex:none}.ptscan-controls p{margin:0;line-height:1.4;font-size:14px}.ptscan-controls small{color:#b5c9d7;font-size:12px}.ptscan-controls button{background:#24746d;color:#fff;margin:0;min-height:44px}.ptscan-manual summary{cursor:pointer;color:#c2d3df;font-size:13px}.ptscan-manual form{display:flex;gap:8px;align-items:center;margin-top:9px}.ptscan-manual input{flex:1;min-width:0;margin:0;text-transform:uppercase;background:white;color:#172c3b}
+.ptscan-plate{margin:auto;color:#111a22;background:#f6d04c;border:2px solid #101820;border-radius:6px;padding:8px 14px;font-size:clamp(23px,6vw,34px);font-weight:800;letter-spacing:2px;text-align:center;font-variant-numeric:tabular-nums}.ptscan-plate[hidden],#ptScanStart[hidden]{display:none!important}
+.dvla-tax-strip{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;border-top:1px solid #dce4eb;padding:8px 0 0;margin-top:5px;font-size:12px;width:100%;box-sizing:border-box}.dvla-tax-strip strong{font-size:13px;color:#475569}.dvla-tax-strip[data-tone=good] strong{color:#147449}.dvla-tax-strip[data-tone=bad] strong{color:#aa281f}.dvla-tax-strip button{font-size:11px;padding:6px 8px;min-height:32px;margin:0}.dvla-tax-strip small{flex-basis:100%;overflow-wrap:anywhere}.dvla-tax-strip a{font-size:12px}
 </style>
 </head>
 
@@ -1056,7 +1066,7 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 
   <div class="toolbar workspace-toolbar"><div class="workspace-toolbar-main">
     <button id="snowToggle" type="button" aria-pressed="false" hidden>❄ Snow: Off</button>
-    <button id="refresh" type="button" title="Refresh saved PrepTrack records from the database, not the external dealership feed">Refresh saved stock</button><button id="ptOpsOpen" type="button">Morning briefing / Operations</button><button id="auditOpen" type="button" hidden>Audit log</button><button id="stockOpen" type="button" hidden>Import stock</button>
+    <button id="refresh" type="button" title="Refresh saved PrepTrack records from the database, not the external dealership feed">Refresh saved stock</button><button id="ptScanOpen" type="button" aria-label="Open live registration plate scanner">Scan plate</button><button id="ptOpsOpen" type="button">Morning briefing / Operations</button><button id="auditOpen" type="button" hidden>Audit log</button><button id="stockOpen" type="button" hidden>Import stock</button>
 
     <nav class="stock-page-nav" aria-label="Stock pages"><button type="button" id="activeStockPage" aria-pressed="true">Active stock</button><button type="button" id="soldStockPage" aria-pressed="false">Sold vehicles <span id="soldStockCount"></span></button></nav><select id="recordScope" aria-label="Vehicle records view"><option value="active">Active stock</option><option value="sold">Sold vehicles</option><option value="archived">Archived</option><option value="deleted">Deleted / recycle bin</option></select>
     <input id="search"
@@ -1140,6 +1150,7 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 </main><button id="steveLauncher" type="button" hidden aria-expanded="false" aria-controls="stevePanel"><span class="steve-avatar" aria-hidden="true">S</span><span>Ask Steve<small>PrepTrack help</small></span></button>
 <aside id="stevePanel" hidden aria-labelledby="steveTitle"><div class="steve-head"><span class="steve-avatar" aria-hidden="true">S</span><div><strong id="steveTitle">Steve</strong><small>PrepTrack AI assistant</small></div><button id="steveClose" type="button" aria-label="Close Steve">×</button></div><div id="steveMessages" role="log" aria-live="polite" aria-label="Chat messages"></div><div id="steveSuggestions"><button type="button">How do I save preparation?</button><button type="button">What do the road stages mean?</button><button type="button">How do I add damage photos?</button></div><details id="steveReplyInbox"><summary id="steveReplySummary">Admin replies</summary><div id="steveReplyBody"><button type="button" id="steveReplyRefresh">Refresh replies</button><p id="steveReplyStatus" role="status"></p><div id="steveReplyRows"></div></div></details><p class="steve-audit-notice">Questions are recorded for PrepTrack administrators. They can send you a private reply. Do not include passwords or sensitive personal information.</p><form id="steveForm"><label class="steve-sr" for="steveInput">Ask Steve a question</label><input id="steveInput" required maxlength="1000" placeholder="Ask me about PrepTrack…" autocomplete="off"><button id="steveSend" type="submit">Send</button></form><div class="steve-foot"><small>AI help can be wrong. Do not share passwords or customer information.</small><button id="steveClear" type="button">Clear chat</button></div></aside>
 
+<dialog id="ptScanDialog" aria-labelledby="ptScanTitle"><div class="ptscan-head"><div><h2 id="ptScanTitle">Scan registration</h2><small>Point your camera at the number plate</small></div><button id="ptScanClose" type="button">Close</button></div><div class="ptscan-viewport"><video id="ptScanVideo" autoplay muted playsinline aria-label="Live rear camera"></video><div id="ptScanGuide" aria-hidden="true"></div><span class="ptscan-hint">Fit the whole number plate inside the frame</span></div><div class="ptscan-controls"><div id="ptScanDetected" class="ptscan-plate" hidden></div><p id="ptScanStatus" role="status" aria-live="polite">Starting camera…</p><button id="ptScanStart" type="button" hidden>Start camera</button><small>A matching saved plate opens its vehicle record automatically. Camera images are not saved.</small><details class="ptscan-manual"><summary>Enter a registration instead</summary><form id="ptScanManualForm"><input id="ptScanManualInput" placeholder="e.g. AB12 CDE" aria-label="Registration number" autocapitalize="characters" maxlength="16" autocomplete="off" required><button type="submit">Open car</button></form></details></div></dialog>
 <dialog id="ptOpsDialog" aria-labelledby="ptOpsTitle"><div class="ptops-head"><div><h2 id="ptOpsTitle">Dealership operations</h2><p id="ptOpsSubtitle">Today’s priorities and vehicle management</p></div><button id="ptOpsClose" type="button">Close</button></div><div class="ptops-main"><div class="ptops-toolbar"><label>Vehicle<select id="ptOpsVehicle"></select></label><button id="ptOpsRefresh" type="button">Refresh</button></div><div id="ptOpsTabs" class="ptops-tabs" aria-label="Operations sections"></div><p id="ptOpsStatus" role="status" aria-live="polite"></p><div id="ptOpsEditor"></div><div id="ptOpsContent" class="ptops-list"></div></div></dialog>
 <dialog id="photoQrDialog" aria-labelledby="photoQrTitle"><h2 id="photoQrTitle">Vehicle photo QR code</h2><p id="photoQrVehicle"></p><div id="photoQrImage"></div><p>Scan with your phone camera, sign in if prompted, then take or upload photos for this vehicle.</p><input id="photoQrLink" readonly aria-label="Vehicle photo upload link"><p id="photoQrStatus" role="status"></p><div class="toolbar"><button type="button" id="photoQrCopy">Copy link</button><button type="button" id="photoQrPrint" disabled>Print QR label</button><button type="button" id="photoQrClose">Close</button></div></dialog>
 <dialog id="vehiclePhotoDialog" aria-labelledby="vehiclePhotoTitle"><div class="vehicle-photo-head"><h2 id="vehiclePhotoTitle">Vehicle photograph</h2><button id="vehiclePhotoClose" type="button" autofocus aria-label="Close enlarged photograph">× Close</button></div><div class="vehicle-photo-stage"><img id="vehiclePhotoLarge" alt="" referrerpolicy="no-referrer"><p id="vehiclePhotoFeedback" role="status"></p></div><div class="vehicle-photo-footer"><button id="vehiclePhotoPrev" type="button" aria-label="Previous photograph">‹ Previous</button><span id="vehiclePhotoPosition" aria-live="polite"></span><button id="vehiclePhotoNext" type="button" aria-label="Next photograph">Next ›</button></div></dialog>
@@ -2143,6 +2154,7 @@ function motStrip(v, row) {
   const remaining = el('span', days === null ? '' : days < 0 ?
     Math.abs(days) + ' days overdue' : days === 0 ? 'Expires today' : days + ' days remaining', strip);
   remaining.style.color = warning.style.color;
+  ptTaxStrip(v,strip);
 }
 
 function serviceStrip(v, row) {
@@ -2842,7 +2854,7 @@ function render() {
         }catch(e){dropdown.value=current;report(e);}finally{dropdown.disabled=false;}
       };
       if(activeVehicle(v)&&!isSoldVehicle(v)){
-       const motButton=el('button','Update MOT',headerActions);motButton.type='button';motButton.className='vehicle-mot-button';motButton.setAttribute('aria-label','Update MOT for '+v.registration);motButton.setAttribute('aria-live','polite');motButton.title='Update the MOT record and DVSA recall status';
+       const motButton=el('button','Update MOT',headerActions);motButton.type='button';motButton.className='vehicle-mot-button';motButton.setAttribute('aria-label','Update MOT for '+v.registration);motButton.setAttribute('aria-live','polite');motButton.title='Update the DVSA MOT record, recalls and DVLA tax status';
        motButton.onclick=async event=>{
         event.preventDefault();event.stopPropagation();
         if(stockApiRunning||vehicleMotInFlight.size){report(Error('Another MOT check is in progress. Please wait.'));return;}
@@ -2852,8 +2864,9 @@ function render() {
          $('message').textContent='';
          const result=await saveVehicleApiLookup(v,currentStaff.id,{officialOnly:true,reconcileManual:true});
          if(!result)return;
-         motButton.textContent='MOT updated ✓';motButton.dataset.motState='success';
-         motButton.title=result.expiry?'Official MOT expiry: '+fmt(result.expiry):'No MOT tests on record';
+         motButton.textContent='Checking tax…';let taxError='';try{await ptTaxUpdate(v);}catch(error){taxError=error.message||'DVLA lookup unavailable';}
+         motButton.textContent=taxError?'MOT updated · tax not checked':'MOT & tax updated ✓';motButton.dataset.motState='success';
+         motButton.title=(result.expiry?'Official MOT expiry: '+fmt(result.expiry):'No MOT tests on record')+(taxError?' · Tax: '+taxError:' · Tax checked');if(taxError)report(Error('MOT saved. Tax not updated: '+taxError));
          const reportHost=card.querySelector('.vehicle-api-report-host');if(reportHost)renderVehicleApiReport(v,reportHost);refreshVehicleSpecPanel(v,card);updateRecallUi(v,card);
          for(const e of stageEditors)if(e.n==='MOT'){
           if(e.date){const untouched=(e.date.input.value||null)===e.originalDate;e.originalDate=v.mot_expiry_date||null;if(untouched)e.date.input.value=e.originalDate||'';}
@@ -3550,7 +3563,7 @@ $('refresh').onclick=async()=>{
  finally{b.disabled=false;b.textContent='Refresh saved stock';}
 };
 
-$('logout').onclick = async () => {clearOwnerActivity();clearSteveAudit();setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
+$('logout').onclick = async () => {ptScanClose();clearOwnerActivity();clearSteveAudit();setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
   snowReadVersion++;applyPreferences({seasonal_theme:'off',snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false,christmas_jingle:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
 
   try {
@@ -3820,23 +3833,108 @@ function ptOpsEdit(kind,row=null){
 }
 async function ptOpsDownload(row){try{const blob=check(await db.storage.from('vehicle-documents').download(row.file_path)),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=row.file_name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){$('ptOpsStatus').textContent='Download failed: '+e.message;}}
 function ptOpsPriceView(root,selected){const list=vehicles.filter(v=>activeVehicle(v)&&(!selected?!isSoldVehicle(v):v.id===selected)).sort((a,b)=>(stockAge(b).days??-1)-(stockAge(a).days??-1));el('p','Price tracking begins with the verified price at setup. Historical price changes before today are not inferred.',root).className='ptops-muted';for(const v of list){const c=ptOpsCard(root),head=el('div','',c);head.className='ptops-line';el('strong',ptOpsLabel(v.id),head);const age=stockAge(v);ptOpsTag(head,age.text,age.days>=60?'urgent':'');const history=ptOpsPrices.filter(p=>p.vehicle_id===v.id);el('p','Current advertised price: '+(v.advertised_stock?.price_gbp?ptOpsMoney(v.advertised_stock.price_gbp):'Not recorded'),c);if(history.length){const d=el('details','',c);el('summary',history.length+' recorded price observation(s)',d);for(const p of history)el('p',ptOpsMoney(p.price)+' · '+p.event+' · '+new Date(p.observed_at).toLocaleString('en-GB',{timeZone:'Europe/London'}),d);}else el('p','No saved price observations.',c);ptOpsButton(c,'Open vehicle',()=>ptOpsGoCar(v.id));}}
-// Plate capture: OCR is isolated from the authenticated app and the photo is processed in-browser.
-function ptOpsScannerMatches(text){const full=String(text||'').toUpperCase(),compact=full.replace(/[^A-Z0-9]/g,'');return vehicles.filter(v=>activeVehicle(v)&&(()=>{const reg=normaliseVehicleReg(v.registration);return reg&&(reg.length>=5?compact.includes(reg):full.split(/\s+/).some(t=>normaliseVehicleReg(t)===reg));})());}
-function ptOpsLocalOCR(file){return new Promise((resolve,reject)=>{
- const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts');frame.hidden=true;const id=crypto.randomUUID();let done=false;
- const finish=(err,text)=>{if(done)return;done=true;clearTimeout(timer);window.removeEventListener('message',listener);frame.remove();err?reject(err):resolve(text);};
- const listener=e=>{if(e.source!==frame.contentWindow||e.data?.id!==id)return;if(e.data.type==='ready')frame.contentWindow.postMessage({id,file,type:'recognize'},'*');else if(e.data.type==='answer')finish(null,e.data.text);else if(e.data.type==='failure')finish(Error(e.data.message||'OCR unavailable'));};
- const timer=setTimeout(()=>finish(Error('Recognition timed out. Enter the plate manually.')),75000);window.addEventListener('message',listener);
- const scriptCode="const id="+JSON.stringify(id)+";addEventListener('message',async e=>{if(e.source!==parent||e.data?.type!=='recognize'||e.data.id!==id)return;let worker;try{if(!self.Tesseract)throw Error('Recognition engine unavailable');worker=await Tesseract.createWorker('eng',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1'});await worker.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '});const result=await worker.recognize(e.data.file);parent.postMessage({id,type:'answer',text:result.data.text},'*')}catch(err){parent.postMessage({id,type:'failure',message:String(err.message||err)},'*')}finally{if(worker)await worker.terminate()}});parent.postMessage({id,type:'ready'},'*');";
+// Live registration scan: camera frames stay on this device.
+let ptScanGeneration=0,ptScanStream=null,ptScanTimer=null,ptScanOCR=null,ptScanPrevious=null,ptScanCount=0;
+function ptOpsScannerMatches(text){
+ const wanted=new Set();
+ for(const line of String(text||'').toUpperCase().split(/[\r\n]+/)){
+  const tokens=line.match(/[A-Z0-9]+/g)||[];
+  for(let i=0;i<tokens.length;i++){let candidate='';for(let j=i;j<Math.min(i+8,tokens.length);j++){candidate+=tokens[j];if(candidate.length>8)break;if(candidate.length>=2)wanted.add(candidate);}}
+ }
+ return vehicles.filter(v=>activeVehicle(v)&&wanted.has(normaliseVehicleReg(v.registration)));
+}
+function ptScanStatus(message){$('ptScanStatus').textContent=message;}
+function ptScanStop(){ptScanGeneration++;clearTimeout(ptScanTimer);ptScanTimer=null;ptScanStream?.getTracks().forEach(t=>t.stop());ptScanStream=null;$('ptScanVideo').srcObject=null;ptScanOCR?.close();ptScanOCR=null;ptScanPrevious=null;ptScanCount=0;}
+function ptScanClose(){ptScanStop();if($('ptScanDialog').open)$('ptScanDialog').close();}
+function ptScanNavigate(v){if(!v||!activeVehicle(v)||!currentStaff)return;ptScanClose();ptOpsGoCar(v.id);}
+function ptScanOpen(){
+ if(!currentStaff||ptOpsBusy)return;
+ if(Array.from($('vehicles').querySelectorAll('.prep-save-footer [role="status"]')).some(e=>e.textContent==='Unsaved changes')&&!confirm('Discard unsaved preparation changes and scan a plate?'))return;
+ if($('ptOpsDialog').open)$('ptOpsDialog').close();
+ if(!$('ptScanDialog').open)$('ptScanDialog').showModal();
+ $('ptScanManualInput').value='';$('ptScanDetected').hidden=true;ptScanStart();
+}
+function ptScanCreateOCR(){
+ const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts');frame.hidden=true;
+ const id=crypto.randomUUID();let pending=null,closed=false,ready=false,readyResolve,readyReject,readyTimer;
+ const waitReady=new Promise((resolve,reject)=>{readyResolve=resolve;readyReject=reject;});waitReady.catch(()=>{});
+ const listener=e=>{if(e.source!==frame.contentWindow||e.data?.id!==id)return;const d=e.data;
+  if(d.type==='ready'){ready=true;clearTimeout(readyTimer);readyResolve();}
+  else if(d.type==='init-error'){clearTimeout(readyTimer);readyReject(Error('Recognition engine failed to load'));}
+  else if(pending&&d.request===pending.request){const p=pending;pending=null;clearTimeout(p.timer);d.type==='answer'?p.resolve(d.text):p.reject(Error('Recognition failed'));}
+ };
+ window.addEventListener('message',listener);
+ const scriptCode="const id="+JSON.stringify(id)+";let worker;const send=(x)=>parent.postMessage({id,...x},'*');(async()=>{try{if(!self.Tesseract)throw Error('No OCR');worker=await Tesseract.createWorker('eng',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',cacheMethod:'none'});await worker.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ',tessedit_pageseg_mode:6});send({type:'ready'})}catch(e){send({type:'init-error'})}})();addEventListener('message',async e=>{const d=e.data;if(e.source!==parent||d?.id!==id||d.type!=='recognize'||!worker)return;try{const result=await worker.recognize(d.file);send({type:'answer',request:d.request,text:result.data.text})}catch(e){send({type:'failure',request:d.request})}});";
  frame.srcdoc='<!doctype html><meta charset="utf-8"><scr'+'ipt src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></scr'+'ipt><scr'+'ipt>'+scriptCode+'</scr'+'ipt>';
- document.body.append(frame);
- });}
-function ptOpsScanView(root){const c=ptOpsCard(root);el('h3','Scan a registration plate',c);el('p','Take a close, straight photograph of the plate. Recognition runs in your browser; confirm the matching registration before opening the car.',c);
- const file=el('input','',c);file.type='file';file.accept='image/*';file.setAttribute('capture','environment');file.setAttribute('aria-label','Photograph registration plate');
- const status=el('p','',c);status.setAttribute('role','status');const results=el('div','',c);results.className='ptops-list';const manual=el('input','',c);manual.placeholder='Or enter registration';manual.maxLength=16;manual.autocapitalize='characters';
- const show=matches=>{results.replaceChildren();if(!matches.length)el('p','No matching saved registration. Try a clearer image or enter the plate manually.',results);for(const v of matches)ptOpsButton(results,'Open '+ptOpsLabel(v.id),()=>ptOpsGoCar(v.id));};
- ptOpsButton(c,'Find registration',()=>{const plate=normaliseVehicleReg(manual.value);show(plate?vehicles.filter(v=>activeVehicle(v)&&normaliseVehicleReg(v.registration)===plate):[]);});
- file.onchange=async()=>{const selected=file.files?.[0];if(!selected)return;if(selected.size>10485760){status.textContent='Photo is too large; use an image under 10 MB.';return;}file.disabled=true;status.textContent='Reading plate… First use may take a little longer while the recognition engine loads.';results.replaceChildren();try{let text='';if('TextDetector' in window){try{const bitmap=await createImageBitmap(selected);const matches=await new TextDetector().detect(bitmap);bitmap.close();text=matches.map(x=>x.rawValue).join(' ');}catch{}}if(!text)text=await ptOpsLocalOCR(selected);const matches=ptOpsScannerMatches(text);status.textContent=matches.length?'Confirm the correct vehicle below.':'Plate not recognised in active or sold stock.';show(matches);}catch(e){status.textContent='Automatic scan unavailable on this device. Enter the registration manually.';}finally{file.disabled=false;}};
+ document.body.append(frame);readyTimer=setTimeout(()=>readyReject(Error('Recognition engine timed out')),75000);
+ return {async recognize(file){await waitReady;if(closed||!ready)throw Error('Scanner closed');return new Promise((resolve,reject)=>{const request=crypto.randomUUID();pending={request,resolve,reject,timer:setTimeout(()=>{pending=null;reject(Error('Recognition timed out'));},20000)};frame.contentWindow.postMessage({id,type:'recognize',request,file},'*');});},close(){closed=true;clearTimeout(readyTimer);readyReject(Error('Scanner closed'));if(pending){clearTimeout(pending.timer);pending.reject(Error('Scanner closed'));pending=null;}window.removeEventListener('message',listener);frame.remove();}};
+}
+function ptScanFrame(){
+ const video=$('ptScanVideo'),guide=$('ptScanGuide'),vr=video.getBoundingClientRect(),gr=guide.getBoundingClientRect();
+ if(!video.videoWidth||!vr.width||!gr.width)return null;
+ const scale=Math.max(vr.width/video.videoWidth,vr.height/video.videoHeight),ox=(vr.width-video.videoWidth*scale)/2,oy=(vr.height-video.videoHeight*scale)/2;
+ const sx=Math.max(0,(gr.left-vr.left-ox)/scale),sy=Math.max(0,(gr.top-vr.top-oy)/scale),sw=Math.min(video.videoWidth-sx,gr.width/scale),sh=Math.min(video.videoHeight-sy,gr.height/scale);
+ if(sw<10||sh<10)return null;
+ const c=document.createElement('canvas');c.width=Math.min(960,Math.round(sw));c.height=Math.max(1,Math.round(sh*c.width/sw));c.getContext('2d').drawImage(video,sx,sy,sw,sh,0,0,c.width,c.height);return c;
+}
+async function ptScanTick(g){
+ if(g!==ptScanGeneration||!$('ptScanDialog').open||!ptScanStream)return;
+ try{
+  const canvas=ptScanFrame();if(canvas){
+   let result='';
+   if('TextDetector'in window){try{result=(await new TextDetector().detect(canvas)).map(x=>x.rawValue).join('\n');}catch{}}
+   if(!result){if(!ptScanOCR)ptScanOCR=ptScanCreateOCR();const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.9));if(!blob)throw Error('Camera frame unavailable');result=await ptScanOCR.recognize(blob);}
+   if(g!==ptScanGeneration)return;
+   const matches=ptOpsScannerMatches(result);
+   const display=$('ptScanDetected');
+   if(matches.length===1){const v=matches[0];ptScanCount=ptScanPrevious===v.id?ptScanCount+1:1;ptScanPrevious=v.id;display.textContent=v.registration;display.hidden=false;ptScanStatus('Plate recognised — checking one more frame…');if(ptScanCount>=2){ptScanNavigate(v);return;}}
+   else{ptScanPrevious=null;ptScanCount=0;display.hidden=true;ptScanStatus(matches.length?'Multiple possible vehicles — centre one plate.':'Align a saved registration inside the frame.');}
+  }
+ }catch(e){if(g!==ptScanGeneration)return;ptScanStop();ptScanStatus('Automatic recognition unavailable. Restart the camera or enter the registration below.');$('ptScanStart').hidden=false;return;}
+ if(g===ptScanGeneration)ptScanTimer=setTimeout(()=>ptScanTick(g),650);
+}
+async function ptScanStart(){
+ ptScanStop();const g=ptScanGeneration;$('ptScanStart').hidden=true;$('ptScanDetected').hidden=true;ptScanStatus('Starting rear camera…');
+ try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera unavailable');
+ const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+ if(g!==ptScanGeneration||!$('ptScanDialog').open){stream.getTracks().forEach(t=>t.stop());return;}
+ ptScanStream=stream;$('ptScanVideo').srcObject=stream;await $('ptScanVideo').play();if(g!==ptScanGeneration)return;
+ ptScanStatus('Align the number plate in the frame. First scan may take a moment.');ptScanTick(g);
+ }catch(e){if(g!==ptScanGeneration)return;ptScanStop();ptScanStatus('Camera not available or permission denied. Try Start camera or enter the registration.');$('ptScanStart').hidden=false;}
+}
+$('ptScanOpen').onclick=ptScanOpen;$('ptScanClose').onclick=ptScanClose;$('ptScanStart').onclick=ptScanStart;
+$('ptScanDialog').addEventListener('close',()=>{if(!$('ptScanDialog').open)ptScanStop();});
+$('ptScanDialog').addEventListener('cancel',e=>{e.preventDefault();ptScanClose();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('ptScanDialog').open){ptScanStop();ptScanStatus('Camera paused. Tap Start camera to resume.');$('ptScanStart').hidden=false;}});
+$('ptScanManualForm').onsubmit=e=>{e.preventDefault();const reg=normaliseVehicleReg($('ptScanManualInput').value);const matches=vehicles.filter(v=>activeVehicle(v)&&normaliseVehicleReg(v.registration)===reg);if(reg&&matches.length===1)ptScanNavigate(matches[0]);else ptScanStatus(matches.length?'Multiple stored registrations — review stock manually.':'No saved vehicle matches this registration.');};
+function ptOpsScanView(root){const c=ptOpsCard(root);el('h3','Scan a registration plate',c);el('p','Open the camera and point it at the plate to go straight to that vehicle.',c);ptOpsButton(c,'Open live plate scanner',ptScanOpen);}
+const ptTaxBusy=new Set();
+async function ptTaxUpdate(v){
+ if(currentStaff?.role!=='admin'||!activeVehicle(v)||isSoldVehicle(v))throw Error('Active stock and administrator access required');
+ if(ptTaxBusy.has(v.id))throw Error('Tax check already in progress');
+ const owner=currentStaff.id,prior=v.dvla_tax_check?.checked_at,reg=normaliseVehicleReg(v.registration),make=v.make;
+ ptTaxBusy.add(v.id);
+ try{
+  const {data:session,error:sessionError}=await db.auth.getSession();if(sessionError||!session?.session?.access_token)throw Error('Sign in again');
+  const response=await fetch('https://xckglhggkbhdcwkcqysy.supabase.co/functions/v1/preptrack-dvla-tax',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_rFCs4W9XQ5iWKfQnjoRReA_yK72VO91',Authorization:'Bearer '+session.session.access_token},body:JSON.stringify({id:v.id}),signal:AbortSignal.timeout(35000)});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'DVLA lookup unavailable (HTTP '+response.status+')');
+  if(data.source!=='DVLA Vehicle Enquiry Service'||data.registration!==reg||!['Taxed','Untaxed','SORN','Not Taxed for on Road Use'].includes(data.tax_status)||!Number.isFinite(Date.parse(data.checked_at)))throw Error('Unverified DVLA response');
+  if(currentStaff?.id!==owner||currentStaff?.role!=='admin'||!activeVehicle(v)||isSoldVehicle(v)||normaliseVehicleReg(v.registration)!==reg||v.make!==make)throw Error('Vehicle or session changed; tax not saved');
+  let update=db.from('vehicles').update({dvla_tax_check:data}).eq('id',v.id).eq('registration',v.registration).eq('make',make).eq('sold',false).is('archived_at',null).is('deleted_at',null).or('vehicle_status.is.null,vehicle_status.neq.Sold');
+  update=prior?update.eq('dvla_tax_check->>checked_at',prior):update.is('dvla_tax_check->>checked_at',null);
+  const saved=await update.select('dvla_tax_check').single();if(saved.error||!saved.data?.dvla_tax_check)throw Error('Tax record changed or could not be saved; refresh and try again');
+  v.dvla_tax_check=saved.data.dvla_tax_check;return v.dvla_tax_check;
+ }finally{ptTaxBusy.delete(v.id);}
+}
+function ptTaxStrip(v,host){
+ host.querySelector('.dvla-tax-strip')?.remove();
+ const section=el('div','',host);section.className='dvla-tax-strip';
+ const d=v.dvla_tax_check,valid=d?.source==='DVLA Vehicle Enquiry Service'&&d.registration===normaliseVehicleReg(v.registration);
+ const title=el('strong',valid?'Road tax: '+d.tax_status:'Road tax: Not checked',section);title.dataset.tone=valid?(d.tax_status==='Taxed'?'ok':'warn'):'';
+ if(valid){el('span','Tax due / liability: '+fmt(d.tax_due_date),section);if(d.last_observed_taxed_at)el('span','Last verified taxed: '+new Date(d.last_observed_taxed_at).toLocaleDateString('en-GB'),section);el('small','DVLA checked: '+new Date(d.checked_at).toLocaleString('en-GB'),section);}
+ el('small','DVLA does not provide the date tax was last purchased.',section);
+ const link=el('a','Check on GOV.UK',section);link.href='https://www.gov.uk/check-vehicle-tax';link.target='_blank';link.rel='noopener noreferrer';
+ if(currentStaff?.role==='admin'&&activeVehicle(v)&&!isSoldVehicle(v)){const button=el('button','Update tax',section);button.type='button';const status=el('small','',section);status.setAttribute('role','status');button.onclick=async()=>{button.disabled=true;status.textContent='Checking DVLA…';try{await ptTaxUpdate(v);ptTaxStrip(v,host);}catch(e){status.textContent=e.message||'Tax lookup unavailable';button.disabled=false;}};}
 }
 function ptOpsAlertCount(){const root=$('ptOpsOpen');const opsDue=ptOpsRows.filter(o=>(o.kind==='job'&&!ptOpsClosed.has(o.status)&&o.due_date&&o.due_date<=today())||(o.kind==='handover'&&!ptOpsClosed.has(o.status)&&o.due_date&&filterDays(o.due_date)<=7)).length;const healthDue=vehicles.filter(v=>activeVehicle(v)&&!isSoldVehicle(v)&&([filterDays(v.mot_expiry_date),filterDays(filterServiceDue(v))].some(d=>d!==null&&d<=30)||recallTone(v)==='Outstanding')).length;const urgent=opsDue+healthDue;root.textContent='Morning briefing / Operations'+(urgent?' ('+urgent+' alerts)':'');}
 setInterval(async()=>{if(currentStaff&&$('login').hidden&&!document.hidden&&!ptOpsBusy){if(!$('ptOpsDialog').open||ptOpsTab==='overview'){await ptOpsRefreshData($('ptOpsDialog').open);ptOpsAlertCount();}}},60000);
