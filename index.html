@@ -1220,6 +1220,15 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
  #steveLauncher>span:not(.steve-avatar){display:none}
 }
 @media(max-width:350px){.pt-action-grid{grid-template-columns:minmax(0,1fr)}}
+/* Responsive feedback and draft controls; kept out of view when there are no edits. */
+.pt-filter-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.pt-filter-actions>[hidden],#ptPrepDraftNotice[hidden],.pt-prep-draft-tools[hidden],.pt-prep-draft-tools>[hidden]{display:none!important}
+#ptPrepDraftNotice{display:flex;align-items:center;justify-content:space-between;gap:7px;background:#fff4d6;color:#78420a;padding:7px 10px;margin:0 9px 8px;border:1px solid #efce89;border-radius:8px;font-size:12px}
+#ptPrepDraftNotice button,.pt-prep-draft-tools button{background:#fff;color:#77440c;border:1px solid #e7c987;border-radius:7px;min-height:34px;padding:6px 9px;font-size:11px;font-weight:650}
+.pt-prep-draft-tools{display:flex;flex-wrap:wrap;gap:5px;flex-basis:100%;grid-column:1/-1}
+.pt-prep-conflict{outline:2px solid #de951f;outline-offset:-2px;border-radius:6px}
+.advert-gallery-panel>summary{cursor:pointer;font-weight:700;padding:7px 0;color:#234c65}
+.advert-gallery-panel>div{min-width:0}
 </style>
 </head>
 
@@ -1258,7 +1267,7 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
   <div class="workspace-intro"><div><small class="workspace-eyebrow">PREPTRACK / WORKSPACE</small><h2 id="vehicleWorkspaceTitle">Vehicle Dashboard</h2><p id="welcome"></p><details class="pt-privacy-notice"><summary>Session activity is recorded</summary><p class="presence-notice">PrepTrack records sign-in sessions, recent activity and saved changes for the business owner. No typed content or activity outside PrepTrack is tracked by session monitoring.</p></details></div><div id="workspaceSnapshot" aria-label="Stock overview"></div></div>
 
   <div class="toolbar workspace-toolbar pt-dashboard-toolbar">
-    <div class="pt-stock-controls"><nav class="stock-page-nav" aria-label="Stock pages"><button type="button" id="activeStockPage" aria-pressed="true">Active stock</button><button type="button" id="soldStockPage" aria-pressed="false">Sold vehicles <span id="soldStockCount"></span></button></nav><div class="pt-search-row"><input id="search"
+    <div class="pt-stock-controls"><nav class="stock-page-nav" aria-label="Stock pages"><button type="button" id="activeStockPage" aria-pressed="true">Active stock</button><button type="button" id="soldStockPage" aria-pressed="false">Sold vehicles <span id="soldStockCount"></span></button></nav><div class="pt-search-row"><input id="search" type="search" autocapitalize="off" autocomplete="off" spellcheck="false"
       placeholder="Search registration, make or model" aria-label="Search vehicles"><button id="stockFiltersToggle" type="button" aria-expanded="false" aria-controls="stockFiltersPanel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/><circle cx="7" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/></svg><span id="stockFiltersButtonText">Filters</span></button></div></div>
     <div class="pt-action-grid"><button id="ptOpsOpen" type="button">Operations</button><button id="ptPriceAlertsOpen" type="button" hidden aria-live="polite">Price alerts</button><button id="refresh" type="button" title="Refresh saved PrepTrack records from the database, not the external dealership feed">Refresh stock</button><button id="adminCentreOpen" type="button" hidden>⚙ Admin Centre</button></div>
     <details class="pt-more-tools" id="ptMoreTools"><summary>More stock tools</summary><div class="pt-more-grid"><button id="stockOpen" type="button" hidden>Import stock</button><button id="auditOpen" type="button" hidden>Audit log</button><select id="recordScope" aria-label="Vehicle records view"><option value="active">Active stock</option><option value="sold">Sold vehicles</option><option value="archived">Archived</option><option value="deleted">Deleted / recycle bin</option></select><button id="snowToggle" type="button" aria-pressed="false" hidden>❄ Snow: Off</button></div></details>
@@ -1280,7 +1289,7 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
  </div>
  <div class="stock-filters-caption"><label>Combine filters <select id="stockFilterMatch" aria-label="Choose how filters combine"><option value="all">Match all selected filters</option><option value="any">Match any selected filter</option></select></label><p>Service dates use PrepTrack's existing seven-month threshold. Upcoming dates include today; overdue and missing dates have their own filters.</p></div>
 </section>
-<div id="stockFilterSummary" class="stock-filter-summary" hidden><span id="stockFilterCount" role="status" aria-live="polite" aria-atomic="true"></span><button id="stockFiltersClearQuick" type="button" hidden>Clear filters</button></div><p id="stockRefreshStatus" role="status" aria-live="polite" style="font-size:12px;margin:6px 12px;color:inherit"></p>
+<div id="stockFilterSummary" class="stock-filter-summary" hidden><span id="stockFilterCount" role="status" aria-live="polite" aria-atomic="true"></span><div class="pt-filter-actions"><button id="ptClearSearch" type="button" hidden>Clear search</button><button id="stockFiltersClearQuick" type="button" hidden>Clear filters</button></div></div><div id="ptPrepDraftNotice" hidden role="status"><span id="ptPrepDraftText"></span><button id="ptReviewDraft" type="button">Review changes</button></div><p id="stockRefreshStatus" role="status" aria-live="polite" style="font-size:12px;margin:6px 12px;color:inherit"></p>
 </section>
 
 <section id="adminCentre" hidden aria-labelledby="adminCentreTitle"><div class="ac-heading"><div><small>PREPTRACK · ADMINISTRATION</small><h2 id="adminCentreTitle">Admin Centre</h2><p>Manage the workspace and customise the experience for your team.</p></div><button id="adminCentreClose" type="button">Back to dashboard</button></div><div class="ac-counts" id="adminCounts"></div><article class="ac-card pt-price-admin"><div><h3>Stock price alerts</h3><p id="ptPriceAdminStatus">Checking saved prices…</p></div><button id="ptPriceAlertsAdminOpen" type="button">Open price alerts</button></article><article class="ac-card" id="prepAnalytics"><div class="ac-heading"><div><small class="analytics-eyebrow">PREPTRACK / INTELLIGENCE</small><h3>Stock performance</h3><p>Preparation, vehicle health and stock insights in one place.</p></div><button id="analyticsRefresh" type="button">Refresh analytics</button></div><p id="analyticsStatus" role="status"></p><div id="analyticsBody"></div></article><article id="ownerActivity" class="ac-card" hidden><div class="ac-heading"><div><small>OWNER ONLY · PRIVATE</small><h3>Active members & login history</h3><p>Recent browser check-ins and saved account activity. Online presence is approximate, not a measure of hours worked.</p></div><button id="ownerActivityRefresh" type="button">Refresh members</button></div><p id="ownerActivitySummary" role="status"></p><div id="ownerActivityRows"></div><p class="ac-note">Visible-tab check-ins every minute. Active means recent interaction; idle means no recent interaction. Away means no recent check-in, not necessarily signed out. Changes are matched by account and time, so overlapping sessions may show the same actions.</p></article><article id="steveAuditPanel" class="ac-card"><div class="ac-heading"><div><small>PREPTRACK / ACTIVITY</small><h3>Steve Bot — Staff questions</h3><p>Reply privately to staff questions or delete individual entries. Times shown in UK local time.</p></div><button id="steveAuditRefresh" type="button">Refresh questions</button></div><div class="steve-audit-toolbar"><label>Search questions or staff <input id="steveAuditSearch" type="search" placeholder="Search questions or names" maxlength="100"></label><button id="steveAuditPrev" type="button" disabled>Previous</button><button id="steveAuditNext" type="button" disabled>Next</button></div><p id="steveAuditStatus" role="status"></p><div id="steveAuditRows"></div></article><article id="staffManagement" class="ac-card" hidden><div class="ac-heading"><div><h3>Staff & accounts</h3><p>Manage login accounts and permissions. Existing passwords cannot be recovered.</p></div><button id="staffReload" type="button">Refresh users</button></div><details id="staffAdd"><summary>Add a new user</summary><form id="staffCreate" class="staff-form"><label>Full name<input name="name" required maxlength="100" autocomplete="off"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label><label>Access level<select name="role"><option value="staff">Staff — view stock and update preparation</option><option value="admin">Administrator — manage stock and settings</option></select></label><label>Initial password<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label><div class="staff-actions"><button type="button" id="staffGenerate">Generate password</button><button type="button" id="staffReveal">Show password</button><button type="submit">Create account</button></div></form><p class="ac-note">Only share the initial password securely with the intended person. It is not stored in PrepTrack as readable text.</p></details><p id="staffStatus" role="status"></p><div id="staffList"></div></article><div class="ac-grid"><article class="ac-card"><h3>Seasonal theme collection</h3><p class="ac-note">Choose a theme for everyone. Selecting a new seasonal theme turns off the Christmas effects, without changing vehicle information.</p><label class="season-select-label">Seasonal theme<select id="seasonTheme"><option value="off">Off / use Christmas controls</option><option value="newyear">🎆 New Year — fireworks & confetti</option><option value="valentine">💕 Valentine’s — hearts & roses</option><option value="spring">🌷 Spring — flowers & butterflies</option><option value="easter">🐣 Easter — eggs & hopping bunny</option><option value="summer">☀️ Summer — sunshine & beach</option><option value="autumn">🍂 Autumn — falling leaves</option><option value="halloween">🎃 Halloween — pumpkins, bats & ghosts</option><option value="bonfire">🎇 Bonfire Night — sparkles & fireworks</option></select></label><label class="ac-setting"><span><strong>Seasonal animation</strong><small>Floating decorations and occasional travelling characters.</small></span><input type="checkbox" data-pref="seasonal_motion" role="switch"></label><div class="ac-actions"><button id="seasonPreview" type="button">Preview animation</button><button id="seasonSurprisePreview" type="button">Preview surprise</button></div><p class="ac-note">The themed dashboard greeting also has a clickable surprise.</p></article><article class="ac-card"><h3>Christmas & seasonal effects</h3><label class="ac-setting"><span><strong>❄ Falling snow</strong><small>Gentle snow across the app.</small></span><input type="checkbox" data-pref="snow_enabled" role="switch"></label><label class="ac-setting"><span><strong>☃ Christmas snowmen</strong><small>A snowman rolls across the screen every so often.</small></span><input type="checkbox" data-pref="snowmen_enabled" role="switch"></label><label class="ac-setting"><span><strong>🎄 Christmas greeting</strong><small>A Merry Christmas banner on the dashboard.</small></span><input type="checkbox" data-pref="festive_banner" role="switch"></label><label class="ac-setting"><span><strong>❄ Winter header</strong><small>Frosted blue header with settled snow and gently falling flakes.</small></span><input type="checkbox" data-pref="winter_header" role="switch"></label><label class="ac-setting"><span><strong>✦ Christmas lights</strong><small>Cold-white fairy lights with a subtle sparkle.</small></span><input type="checkbox" data-pref="christmas_lights" role="switch"></label><label class="ac-setting"><span><strong>🎅 Santa flyover</strong><small>Santa and reindeer fly across the screen every ten minutes.</small></span><input type="checkbox" data-pref="santa_flyover" role="switch"></label><label class="ac-setting"><span><strong>♫ Christmas background music</strong><small>Joyful instrumental Jingle Bells with layered chimes, bass and sleigh bells. Starts after a click.</small></span><input type="checkbox" data-pref="christmas_jingle" role="switch"></label><button id="santaPreview" type="button">Preview Santa</button> <button id="snowmanPreview" type="button">Preview snowman</button></article><article class="ac-card"><h3>Dashboard appearance</h3><label class="ac-setting"><span><strong>🚙 Road animation</strong><small>Continuous road movement and animated journeys.</small></span><input type="checkbox" data-pref="road_animation" role="switch"></label><label class="ac-setting"><span><strong>▦ Compact vehicle grid</strong><small>Four or five cards across on larger screens.</small></span><input type="checkbox" data-pref="compact_grid" role="switch"></label><p class="ac-note">Settings are shared across your team. Changes save automatically.</p></article><article class="ac-card"><h3>Stock management</h3><div class="ac-actions"><button data-admin-link="add">Add new vehicle</button><button data-admin-link="import">Import stock</button><button data-admin-link="active">Active stock</button><button data-admin-link="sold">Sold vehicles</button><button data-admin-link="archived">Archived vehicles</button><button data-admin-link="deleted">Recycle bin</button></div></article><article class="ac-card"><h3>Administration & history</h3><div class="ac-actions"><button data-admin-link="audit">View audit log</button><button data-admin-link="refresh">Refresh records</button></div><p class="ac-note">Vehicle changes and preparation updates remain recorded in the existing audit history.</p></article></div><p id="adminSettingsStatus" role="status"></p></section>
@@ -1529,36 +1538,31 @@ function showStockFilterDeadline(card,v,state,asOf){
 function applyDashboardFilters(){
  const root=$('vehicles'),active=$('recordScope').value==='active',toggle=$('stockFiltersToggle'),summary=$('stockFilterSummary');
  if(!root||!toggle||!summary)return;
- toggle.hidden=!active;summary.hidden=!active;
- if(!active){setStockFiltersOpen(false);for(const e of root.querySelectorAll('[data-filtered-out]')){delete e.dataset.filteredOut;e.hidden=false;}for(const banner of root.querySelectorAll('.stock-filter-deadlines'))banner.remove();root.querySelector('.stock-filter-empty')?.remove();return;}
- const state=getStockFilters(),selected=stockFilterCountSelected(state),asOf=today(),byId=new Map(vehicles.map(v=>[String(v.id),v]));
+ toggle.hidden=!active;summary.hidden=false;
+ if(!active)setStockFiltersOpen(false);
+ const q=$('search').value.trim().toLowerCase(),state=active?getStockFilters():{},selected=active?stockFilterCountSelected(state):0,asOf=today(),byId=new Map(vehicles.map(v=>[String(v.id),v]));
  const cards=Array.from(root.children).filter(e=>e.dataset.stockVehicle&&byId.has(e.dataset.stockVehicle));
- const base=cards.map(e=>byId.get(e.dataset.stockVehicle));
- const matching=new Set(base.filter(v=>stockFilterMatches(v,state,asOf)).map(v=>String(v.id)));
- for(const e of cards){const show=matching.has(e.dataset.stockVehicle);e.hidden=!show;e.dataset.filteredOut=String(!show);showStockFilterDeadline(e,byId.get(e.dataset.stockVehicle),state,asOf);}
- const sorted=[...cards].sort((a,b)=>{
-  const v=byId.get(a.dataset.stockVehicle),w=byId.get(b.dataset.stockVehicle),ua=filterUrgency(v,state,asOf),ub=filterUrgency(w,state,asOf);
-  if(ua!==ub)return ua<ub?-1:1;
-  return comparePrepStock(v,w);
- });
- if(cards.some((e,i)=>e!==sorted[i]))for(const e of sorted)root.append(e);
- for(const [category,id] of Object.entries(stockFilterInputs)){
-  const select=$(id);select.dataset.selected=String(select.value!=='all');
-  for(const option of select.options){if(!option.dataset.baseLabel)option.dataset.baseLabel=option.textContent;const count=option.value==='all'?base.length:base.filter(v=>matchesStockFilter(v,category,option.value,asOf)).length;option.textContent=option.dataset.baseLabel+' ('+count+')';}
+ const base=cards.map(e=>byId.get(e.dataset.stockVehicle)),searched=base.filter(v=>stockFilterSearchMatch(v,q));
+ const matching=new Set(searched.filter(v=>!active||stockFilterMatches(v,state,asOf)).map(v=>String(v.id)));
+ for(const e of cards){const show=matching.has(e.dataset.stockVehicle);e.hidden=!show;e.dataset.filteredOut=String(!show);if(active&&show)showStockFilterDeadline(e,byId.get(e.dataset.stockVehicle),state,asOf);else e.querySelector('.stock-filter-deadlines')?.remove();}
+ if(active){
+  const sorted=[...cards].sort((a,b)=>{const v=byId.get(a.dataset.stockVehicle),w=byId.get(b.dataset.stockVehicle),ua=filterUrgency(v,state,asOf),ub=filterUrgency(w,state,asOf);if(ua!==ub)return ua<ub?-1:1;return comparePrepStock(v,w);});
+  if(cards.some((e,i)=>e!==sorted[i]))for(const e of sorted)root.append(e);
+  for(const [category,id] of Object.entries(stockFilterInputs)){const select=$(id);select.dataset.selected=String(select.value!=='all');for(const option of select.options){if(!option.dataset.baseLabel)option.dataset.baseLabel=option.textContent;const count=option.value==='all'?searched.length:searched.filter(v=>matchesStockFilter(v,category,option.value,asOf)).length;option.textContent=option.dataset.baseLabel+' ('+count+')';}}
+  $('stockFilterMatch').disabled=selected<2;$('stockFiltersClear').disabled=!selected;
  }
- $('stockFilterMatch').disabled=selected<2;
- $('stockFiltersClear').disabled=!selected;$('stockFiltersClearQuick').hidden=!selected;
- toggle.dataset.active=String(selected>0);$('stockFiltersButtonText').textContent=selected?'Filters ('+selected+')':'Filters';
+ $('stockFiltersClearQuick').hidden=!selected;toggle.dataset.active=String(selected>0);$('stockFiltersButtonText').textContent=selected?'Filters ('+selected+')':'Filters';
  $('stockFilterCount').textContent='Showing '+matching.size+' of '+base.length+' vehicle'+(base.length===1?'':'s')+(selected?' · '+selected+' active filter'+(selected===1?'':'s'):'');
+ $('ptClearSearch').hidden=!q;
  let empty=root.querySelector('.stock-filter-empty');
- if(base.length&&!matching.size){if(!empty){empty=el('p','No vehicles match these filters. Change or clear them to see your stock.',root);empty.className='stock-page-empty stock-filter-empty';}}
- else empty?.remove();
+ if(!matching.size){if(!empty){empty=el('p','',root);empty.className='stock-page-empty stock-filter-empty';}empty.textContent=base.length?'No matching vehicles. Clear the search or filters.':$('recordScope').value==='sold'?'No sold vehicles yet.':'No vehicles in this view.';}else empty?.remove();
+ ptPrepDraftNotice();
 }
 $('stockFiltersToggle').onclick=()=>setStockFiltersOpen($('stockFiltersPanel').hidden);
 for(const id of [...Object.values(stockFilterInputs),'stockFilterMatch'])$(id).addEventListener('change',applyDashboardFilters);
 $('stockFiltersClear').onclick=$('stockFiltersClearQuick').onclick=()=>{resetStockFilters();applyDashboardFilters();};
 
-function switchStockPage(scope){if(!currentStaff)return;resetStockFilters(true);closeAdminCentre();$('recordScope').value=scope;$('search').value='';expandedVehicles.clear();$('stockPanel').hidden=true;$('auditPanel').hidden=true;render();}
+function switchStockPage(scope){if(!currentStaff)return;if(ptPrepWrites.size){$('recordScope').value=$('activeStockPage').getAttribute('aria-pressed')==='true'?'active':$('soldStockPage').getAttribute('aria-pressed')==='true'?'sold':$('vehicleWorkspaceTitle').textContent==='Archived Vehicles'?'archived':'deleted';report(Error('Please wait for preparation changes to finish saving.'));return;}resetStockFilters(true);closeAdminCentre();$('recordScope').value=scope;$('search').value='';expandedVehicles.clear();$('stockPanel').hidden=true;$('auditPanel').hidden=true;render();}
 function updateStockPage(){const scope=$('recordScope').value;if(scope==='archived'||scope==='deleted')$('ptMoreTools').open=true;const labels={active:'Vehicle Dashboard',sold:'Sold Vehicles',archived:'Archived Vehicles',deleted:'Recycle Bin'};$('vehicleWorkspaceTitle').textContent=labels[scope]||labels.active;$('soldPageIntro').hidden=scope!=='sold';$('stockPriorityLegend').hidden=scope!=='active';$('activeStockPage').setAttribute('aria-pressed',String(scope==='active'));$('soldStockPage').setAttribute('aria-pressed',String(scope==='sold'));$('soldStockCount').textContent='('+vehicles.filter(v=>activeVehicle(v)&&isSoldVehicle(v)).length+')';$('admin').hidden=currentStaff?.role!=='admin'||scope!=='active';$('search').placeholder=scope==='sold'?'Search sold registration, make or model':'Search registration, make or model';}
 $('recordScope').onchange=()=>switchStockPage($('recordScope').value);
 $('activeStockPage').onclick=()=>switchStockPage('active');
@@ -1568,6 +1572,13 @@ let tasks = [];
 let currentStaff;
 let activeGallery = null;
 const expandedVehicles = new Set();
+const ptPrepDrafts=new Map(),ptPrepWrites=new Set();let ptPrepDraftOwner=null,ptRenderPending=false;
+function ptPrepDraftNotice(){const box=$('ptPrepDraftNotice');if(!box)return;const n=ptPrepDrafts.size;box.hidden=!n;$('ptPrepDraftText').textContent=n+' vehicle'+(n===1?' has':'s have')+' unsaved preparation changes';}
+function ptPrepSyncDraft(v,editors){const changed=editors.filter(e=>e.status.value!==e.originalStatus||(e.date&&(e.date.input.value||null)!==e.originalDate)).map(e=>({id:e.t.id,oldStatus:e.originalStatus,status:e.status.value,statusChanged:e.status.value!==e.originalStatus,oldDate:e.originalDate,date:e.date?(e.date.input.value||null):null,dateChanged:!!e.date&&(e.date.input.value||null)!==e.originalDate,statusConflict:!!e.statusConflict,dateConflict:!!e.dateConflict}));if(changed.length)ptPrepDrafts.set(String(v.id),changed);else ptPrepDrafts.delete(String(v.id));ptPrepDraftNotice();return changed.length;}
+function ptPrepRestoreDraft(v,editors){const existing=ptPrepDrafts.get(String(v.id))||[];for(const e of editors){const d=existing.find(x=>x.id===e.t.id);if(!d)continue;if(d.statusChanged&&d.status!==e.originalStatus){e.status.value=d.status;e.statusConflict=d.statusConflict||d.oldStatus!==e.originalStatus;e.status.dispatchEvent(new Event('change'));}if(e.date&&d.dateChanged&&d.date!==e.originalDate){e.date.input.value=d.date||'';e.dateConflict=d.dateConflict||d.oldDate!==e.originalDate;}}return ptPrepSyncDraft(v,editors);}
+function ptPrepFinishWrite(v){ptPrepWrites.delete(String(v.id));if(!ptPrepWrites.size&&ptRenderPending){ptRenderPending=false;render();}}
+$('ptReviewDraft').onclick=()=>{const id=ptPrepDrafts.keys().next().value;if(id)ptOpsGoCar(id);};
+window.addEventListener('beforeunload',e=>{if(ptPrepDrafts.size||ptPrepWrites.size){e.preventDefault();e.returnValue='';}});
 let galleryRequest = 0;
 
 function check(r) {
@@ -2133,7 +2144,7 @@ $('adminCentreOpen').onclick=()=>{
  for(const [label,total] of [['Active stock',vehicles.filter(v=>activeVehicle(v)&&!isSoldVehicle(v)).length],['Sold vehicles',vehicles.filter(v=>activeVehicle(v)&&isSoldVehicle(v)).length],['Archived',vehicles.filter(v=>v.archived_at&&!v.deleted_at).length],['Recycle bin',vehicles.filter(v=>v.deleted_at).length]]){const item=el('div','',counts);el('strong',String(total),item);el('small',label,item);}
  $('adminCentre').hidden=false;renderAnalytics();$('ownerActivity').hidden=!canManageStaff();if(canManageStaff())loadOwnerActivity();loadSteveAudit(0);refreshAnalytics();$('staffManagement').hidden=!canManageStaff();if(canManageStaff())refreshStaff();$('dashboard').classList.add('admin-centre-mode');readSnowSetting();$('adminCentre').scrollIntoView({block:'start'});
 };
-function goPrepTrackHome(){if(!currentStaff||!$('login').hidden)return;if(!$('appraisalPage').hidden){if(!apCanLeave())return;closeAppraisal();}closeAdminCentre();$('auditPanel').hidden=true;$('stockPanel').hidden=true;$('gallery').hidden=true;activeGallery=null;galleryRequest++;$('dashboard').hidden=false;$('recordScope').value='active';resetStockFilters(true);$('search').value='';render();$('vehicles').hidden=false;window.scrollTo({top:0,behavior:'auto'});}
+function goPrepTrackHome(){if(!currentStaff||!$('login').hidden)return;if(ptPrepWrites.size){report(Error('Please wait for preparation changes to finish saving.'));return;}if(!$('appraisalPage').hidden){if(!apCanLeave())return;closeAppraisal();}closeAdminCentre();$('auditPanel').hidden=true;$('stockPanel').hidden=true;$('gallery').hidden=true;activeGallery=null;galleryRequest++;$('dashboard').hidden=false;$('recordScope').value='active';resetStockFilters(true);$('search').value='';render();$('vehicles').hidden=false;window.scrollTo({top:0,behavior:'auto'});}
 $('ptHome').onclick=()=>{try{goPrepTrackHome();}catch(e){report(e);}};
 $('adminCentreClose').onclick=$('ptHome').onclick;
 function syncHomeNav(){$('ptHomeNav').hidden=!$('login').hidden||!currentStaff;}
@@ -2161,19 +2172,10 @@ async function load() {
       .single()
   );
 
-  if (!currentStaff) {
-    throw Error(
-      'No staff profile linked to this account.'
-    );
-  }
-
-  vehicles = check(
-    await db.from('vehicles').select('*')
-  );
-
-  tasks = check(
-    await db.from('prep_tasks').select('*')
-  );
+  if (!currentStaff) throw Error('No staff profile linked to this account.');
+  if(ptPrepDraftOwner!==currentStaff.id){ptPrepDrafts.clear();ptPrepDraftOwner=currentStaff.id;}
+  const [stockResult,taskResult]=await Promise.all([db.from('vehicles').select('*'),db.from('prep_tasks').select('*')]);
+  const nextVehicles=check(stockResult),nextTasks=check(taskResult);vehicles=nextVehicles;tasks=nextTasks;
 
   $('login').hidden = true;
   startStaffPresence();
@@ -2188,7 +2190,7 @@ async function load() {
   $('snowToggle').hidden=true;
   $('adminCentreOpen').hidden=currentStaff.role!=='admin';
   if(currentStaff.role!=='admin')closeAdminCentre();
-  await readSnowSetting();
+  const appearanceLoad=readSnowSetting();
   if(!snowPoll)snowPoll=setInterval(()=>{if(currentStaff&&!$('login').hidden)return;if(currentStaff&&document.visibilityState==='visible')readSnowSetting();},30000);
 
   $('welcome').textContent =
@@ -2200,8 +2202,9 @@ async function load() {
   $('auditOpen').hidden = currentStaff.role !== 'admin';
   $('auditPanel').hidden = true;
   $('auditRows').replaceChildren();
-  await ptOpsRefreshData(false);
+  if(ptOpsUser!==currentStaff.id){ptOpsRows=[];ptOpsPrices=[];ptOpsStaff=[];ptPriceReset();}
   render();
+  await Promise.all([appearanceLoad,ptOpsRefreshData(false)]);
   const photoId = new URL(location.href).searchParams.get('photos');
   if(photoId){
     const vehicle=vehicles.find(v=>String(v.id)===photoId);
@@ -2849,17 +2852,17 @@ function jlrServicePanel(v,card){
  }
 }
 function advertGalleryPanel(v,host){
- const panel=el('section','',host);panel.className='advert-gallery-panel';
+ const panel=el('details','',host);panel.className='advert-gallery-panel';const summary=el('summary','Advert photographs · '+advertisedPhotoCount(v).text,panel);const body=el('div','',panel);let drawn=false;
  function draw(){
- panel.replaceChildren();const urls=vehicleGallery(v),heading=el('div','',panel);heading.className='advert-gallery-heading';
+ body.replaceChildren();const urls=vehicleGallery(v),heading=el('div','',body);heading.className='advert-gallery-heading';
  el('h3','Advert photographs',heading);const coverage=advertisedPhotoCount(v);const label=el('span',coverage.text,heading);label.className='vehicle-photo-count';label.dataset.prepTone=coverage.tone;
- el('p','Sales photographs only. Staff damage and appraisal photographs are kept in their own gallery.',panel);
+ el('p','Sales photographs only. Staff damage and appraisal photographs are kept in their own gallery.',body);
  if(urls.length){
- const grid=el('div','',panel);grid.className='advert-gallery-grid';
+ const grid=el('div','',body);grid.className='advert-gallery-grid';
  urls.forEach((url,i)=>{const b=el('button','',grid);b.type='button';b.setAttribute('aria-label','Open advert photograph '+(i+1)+' of '+urls.length);const img=el('img','',b);img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.alt='Advert photograph '+(i+1);loadStockImage(img,url,480,360,()=>{img.hidden=true;el('small','Photo unavailable',b);});el('span',String(i+1),b);b.onclick=()=>openVehiclePhoto(v,b,'',i);});
- }else el('p','Awaiting advert photographs.',panel);
+ }else el('p','Awaiting advert photographs.',body);
  if(currentStaff?.role==='admin'&&activeVehicle(v)&&!isSoldVehicle(v)){
- const manage=el('details','',panel);el('summary','Import confirmed advert photo links',manage);
+ const manage=el('details','',body);el('summary','Import confirmed advert photo links',manage);
  el('p','Copy original image addresses from the matching Seacroft vehicle advert, or use a verified photo export. Only HTTPS NetDirector vehicle photo links are accepted. Confirm that every image belongs to '+v.registration+'.',manage);
  const area=el('textarea','',manage);area.rows=4;area.placeholder='One vehicle photograph URL per line';area.setAttribute('aria-label','Advert photograph links for '+v.registration);
  const status=el('p','',manage);status.setAttribute('role','status');
@@ -2872,7 +2875,7 @@ function advertGalleryPanel(v,host){
  });
  }
  }
- draw();
+ panel.addEventListener('toggle',()=>{if(panel.open&&!drawn){drawn=true;draw();}});
 }
 function renderMotHistory(parent,history,source,checkedAt){
  if(!Array.isArray(history))return;
@@ -3003,17 +3006,15 @@ function updateWorkspaceSnapshot(){
  for(const [label,value] of [['In stock',stock.length],['In preparation',stock.length-ready],['All prep complete',ready]]){const card=el('div','',host);el('strong',String(value),card);el('small',label,card);}
 }
 function render() {
+ if(ptPrepWrites.size){ptRenderPending=true;return;}
  updateStockPage();
  updateWorkspaceSnapshot();
   const root = $('vehicles');
   root.replaceChildren();
 
-  const q = $('search').value.trim().toLowerCase();
-
-  const filtered = vehicles.filter(v => visibleRecord(v) && stockFilterSearchMatch(v,q));
+  const filtered = vehicles.filter(v => visibleRecord(v));
 
   if($('recordScope').value==='sold')filtered.sort((a,b)=>(Date.parse(b.sold_at)||0)-(Date.parse(a.sold_at)||0)||String(a.registration).localeCompare(String(b.registration)));else if($('recordScope').value==='active')filtered.sort(comparePrepStock);
-  if(!filtered.length){const empty=el('p',$('search').value?'No matching vehicles.':$('recordScope').value==='sold'?'No sold vehicles yet. Cars marked Sold will appear here automatically.':'No vehicles in this view.',root);empty.className='stock-page-empty';}
   for (const v of filtered) {
     const article = el('article', '', root);article.dataset.stockVehicle=String(v.id);article.dataset.prepTone=prepPriority(v).tone;
     const details = el('details', '', article);
@@ -3098,47 +3099,6 @@ function render() {
     arrow.setAttribute('aria-hidden', 'true');
     const card = el('div', '', details);
     card.className = 'vehicle-details';
-    const opsActions=el('div','',card);opsActions.className='ptops-card-actions';action('Vehicle operations',opsActions,()=>ptOpsOpen(v.id,'overview'));
-    if(currentStaff.role==='admin'){
-      const management=el('div','',card);management.className='vehicle-management';
-      if(v.deleted_at||v.archived_at){
-        action('Restore vehicle',management,async()=>{
-          if(!confirm('Restore '+v.registration+' to active stock?'))return;
-          const updated=check(await db.from('vehicles').update({archived_at:null,deleted_at:null}).eq('id',v.id).select().single());Object.assign(v,updated);expandedVehicles.delete(v.id);render();
-        });
-      }else{
-        const archive=action('Archive',management,async()=>{
-          if(!confirm('Archive '+v.registration+'? Its records and photos will be retained.'))return;
-          const updated=check(await db.from('vehicles').update({archived_at:new Date().toISOString()}).eq('id',v.id).select().single());Object.assign(v,updated);expandedVehicles.delete(v.id);render();
-        });archive.className='archive-action';
-      }
-      if(!v.deleted_at){
-        const del=action('Delete',management,async()=>{
-          if(!confirm('Move '+v.registration+' to the recycle bin? You can restore it later.'))return;
-          const updated=check(await db.from('vehicles').update({deleted_at:new Date().toISOString()}).eq('id',v.id).select().single());Object.assign(v,updated);expandedVehicles.delete(v.id);render();
-        });del.className='delete-vehicle-action';
-      }
-    }
-
-    const vehicleArt=el('div','',card);vehicleArt.className='vehicle-art sold-image';
-    vehicleArt.innerHTML='<svg viewBox="0 0 100 45" aria-hidden="true"><path d="M8 29L15 16L33 13L43 4H70L84 16L94 22V34H8Z" fill="#59799c"/><path d="M39 13L46 7H68L76 14Z" fill="#dbeafe"/><circle cx="25" cy="33" r="8" fill="#27384b"/><circle cx="78" cy="33" r="8" fill="#27384b"/></svg>';
-    prepPhotoLabel(v,vehicleArt,true);
-    advertisedPhoto(v,vehicleArt);
-    if(isSoldVehicle(v)) el('span','SOLD',vehicleArt).className='sold-stamp';
-    stockDetails(v,card);
-    ptPriceVehiclePanel(v,card);
-    advertGalleryPanel(v,card);
-    jlrServicePanel(v,card);
-    if(v.sold_at && isSoldVehicle(v))el('p','Sold on '+new Date(v.sold_at).toLocaleDateString('en-GB',{timeZone:'Europe/London'}),card);
-
-    el(
-      'p',
-      'Stock number: ' + (v.stock_number || '—'),
-      card
-    );
-
-    // Existing vehicle notes are retained in storage; not shown on cards.
-
     // MECHANICAL HIDDEN
 
     const vt = tasks.filter(t =>
@@ -3212,6 +3172,51 @@ function render() {
 
     updateProgress();
 
+    const recallBadge=el('span',recallLabel(v),title);recallBadge.className='vehicle-recall-badge';recallBadge.dataset.status=recallTone(v);recallBadge.title=recallLabel(v);
+    const stageEditors=[];let detailsBuilt=false;
+    function buildVehicleDetails(){
+      if(detailsBuilt)return;detailsBuilt=true;
+    const opsActions=el('div','',card);opsActions.className='ptops-card-actions';action('Vehicle operations',opsActions,()=>ptOpsOpen(v.id,'overview'));
+    if(currentStaff.role==='admin'){
+      const management=el('div','',card);management.className='vehicle-management';
+      if(v.deleted_at||v.archived_at){
+        action('Restore vehicle',management,async()=>{
+          if(!confirm('Restore '+v.registration+' to active stock?'))return;
+          const updated=check(await db.from('vehicles').update({archived_at:null,deleted_at:null}).eq('id',v.id).select().single());Object.assign(v,updated);expandedVehicles.delete(v.id);render();
+        });
+      }else{
+        const archive=action('Archive',management,async()=>{
+          if(!confirm('Archive '+v.registration+'? Its records and photos will be retained.'))return;
+          const updated=check(await db.from('vehicles').update({archived_at:new Date().toISOString()}).eq('id',v.id).select().single());Object.assign(v,updated);expandedVehicles.delete(v.id);render();
+        });archive.className='archive-action';
+      }
+      if(!v.deleted_at){
+        const del=action('Delete',management,async()=>{
+          if(!confirm('Move '+v.registration+' to the recycle bin? You can restore it later.'))return;
+          const updated=check(await db.from('vehicles').update({deleted_at:new Date().toISOString()}).eq('id',v.id).select().single());Object.assign(v,updated);expandedVehicles.delete(v.id);render();
+        });del.className='delete-vehicle-action';
+      }
+    }
+
+    const vehicleArt=el('div','',card);vehicleArt.className='vehicle-art sold-image';
+    vehicleArt.innerHTML='<svg viewBox="0 0 100 45" aria-hidden="true"><path d="M8 29L15 16L33 13L43 4H70L84 16L94 22V34H8Z" fill="#59799c"/><path d="M39 13L46 7H68L76 14Z" fill="#dbeafe"/><circle cx="25" cy="33" r="8" fill="#27384b"/><circle cx="78" cy="33" r="8" fill="#27384b"/></svg>';
+    prepPhotoLabel(v,vehicleArt,true);
+    advertisedPhoto(v,vehicleArt);
+    if(isSoldVehicle(v)) el('span','SOLD',vehicleArt).className='sold-stamp';
+    stockDetails(v,card);
+    ptPriceVehiclePanel(v,card);
+    advertGalleryPanel(v,card);
+    jlrServicePanel(v,card);
+    if(v.sold_at && isSoldVehicle(v))el('p','Sold on '+new Date(v.sold_at).toLocaleDateString('en-GB',{timeZone:'Europe/London'}),card);
+
+    el(
+      'p',
+      'Stock number: ' + (v.stock_number || '—'),
+      card
+    );
+
+    // Existing vehicle notes are retained in storage; not shown on cards.
+
     const extraInfo=document.createElement('details');extraInfo.className='vehicle-extra-info';
     el('summary','Vehicle information & management',extraInfo);
     for(const child of Array.from(card.children))extraInfo.append(child);
@@ -3219,7 +3224,6 @@ function render() {
     el('h3','Preparation jobs',card).className='compact-jobs-title';
     const list = el('div', '', card);
     list.className = 'task-list';
-    const stageEditors = [];
 
     for (const stage of ['On Site','Pre Sales Check','MOT','Service Requirements','Damage Check','Valeting','Advertised with Pictures']) {
       const t = vt.find(
@@ -3265,6 +3269,8 @@ function render() {
       const footer=el('div','',card);footer.className='prep-save-footer';
       const feedback=el('span','',footer);feedback.setAttribute('role','status');
       const save=action('Save Preparation',footer,async()=>{
+        if(ptPrepWrites.size)return;
+        if(stageEditors.some(e=>e.statusConflict||e.dateConflict)){feedback.textContent='Saved data changed since your draft. Review the highlighted draft and confirm before saving.';return;}
         const edits=stageEditors.map(e=>({e,status:e.status.value,date:e.date?(e.date.input.value||null):null}));
         for(const x of edits){
           if(x.e.date&&!x.e.date.mot&&x.date&&x.date>today())throw Error('Last service date cannot be in the future.');
@@ -3272,28 +3278,28 @@ function render() {
         const changed=edits.filter(x=>x.status!==x.e.originalStatus);
         const dateChanges=edits.filter(x=>x.e.date&&x.date!==x.e.originalDate);
         if(!changed.length&&!dateChanges.length){feedback.textContent='No changes to save.';return;}
-        feedback.textContent='Saving preparation…';
+        feedback.textContent='Saving preparation…';ptPrepWrites.add(String(v.id));
+        const controls=stageEditors.flatMap(e=>[e.status,e.date?.input].filter(Boolean));const wasDisabled=controls.map(c=>c.disabled);controls.forEach(c=>c.disabled=true);
         let savedCount=0;
         try{
           for(const x of changed){
             const patch={};if(x.status!==x.e.originalStatus)patch.status=x.status;
-            const saved=check(await db.from('prep_tasks').update(patch).eq('id',x.e.t.id).select().single());
+            const saved=check(await db.from('prep_tasks').update(patch).eq('id',x.e.t.id).eq('status',x.e.originalStatus).select().single());
             Object.assign(x.e.t,saved);x.e.originalStatus=x.status;savedCount++;
           }
           if(dateChanges.length){
             const patch={};
             for(const x of dateChanges){patch[x.e.date.key]=x.date;if(x.e.date.mot)patch.mot_date_source=x.date?'manual':null;}
-            const updated=check(await db.from('vehicles').update(patch).eq('id',v.id).select().single());
+            let query=db.from('vehicles').update(patch).eq('id',v.id);for(const x of dateChanges)query=x.e.originalDate?query.eq(x.e.date.key,x.e.originalDate):query.is(x.e.date.key,null);const updated=check(await query.select().single());
             Object.assign(v,updated);for(const x of dateChanges)x.e.originalDate=x.date;
           }
           feedback.textContent='Preparation saved ✓';
         }catch(e){
-          feedback.textContent=savedCount?'Some stages saved. Retry to save remaining changes.':'Could not finish saving. Retry to save remaining changes.';
+          feedback.textContent=savedCount?'Some stages saved. Refresh to review any remaining changes.':'Could not finish saving. Refresh to check whether saved data changed.';
           throw e;
         }finally{
-          updateProgress();updateWorkspaceSnapshot();reorderPrepCards();
-          for(const e of stageEditors){if(e.n==='Service Requirements')serviceStrip(v,e.row);if(e.n==='MOT')motStrip(v,e.row);}
-          
+          try{controls.forEach((c,i)=>c.disabled=wasDisabled[i]);draftUi(true);updateProgress();updateWorkspaceSnapshot();reorderPrepCards();
+          for(const e of stageEditors){if(e.n==='Service Requirements')serviceStrip(v,e.row);if(e.n==='MOT')motStrip(v,e.row);}}finally{ptPrepFinishWrite(v);}
         }
       });
       save.className='prep-save-button';
@@ -3305,11 +3311,11 @@ function render() {
         function syncBulk(){const outstanding=stageEditors.filter(e=>e.originalStatus!=='Completed').length;bulk.disabled=!outstanding||save.disabled||required.some(n=>!stageEditors.some(e=>e.n===n));bulk.textContent=outstanding?'✓ Mark all jobs complete ('+outstanding+')':'✓ All jobs complete';}
         syncBulk();
         bulk.onclick=async()=>{
-          if(bulk.disabled||save.disabled)return;
+          if(bulk.disabled||save.disabled||ptPrepWrites.size)return;
           const outstanding=stageEditors.filter(e=>e.originalStatus!=='Completed');
           if(!outstanding.length)return;
           if(!confirm('Mark '+outstanding.length+' outstanding preparation jobs as completed for '+v.registration+' only? Confirm all listed work, including any outstanding MOT, service and damage checks, has actually been completed. Existing notes and dates will not be changed.'))return;
-          bulk.disabled=true;save.disabled=true;
+          bulk.disabled=true;save.disabled=true;ptPrepWrites.add(String(v.id));
           const controls=stageEditors.flatMap(e=>[e.status,e.date?.input].filter(Boolean));const wasDisabled=controls.map(c=>c.disabled);controls.forEach(c=>c.disabled=true);
           feedback.textContent='Completing outstanding jobs…';
           try{
@@ -3323,15 +3329,19 @@ function render() {
             feedback.textContent=all?'All preparation jobs complete ✓'+(unsaved?' · Dates still unsaved':''):'Some jobs remain incomplete. Refresh and retry.';
           }catch(e){feedback.textContent='Could not verify completion. Refresh to check saved progress before retrying.';report(e);}
           finally{
-            controls.forEach((c,i)=>c.disabled=wasDisabled[i]);save.disabled=false;updateProgress();updateWorkspaceSnapshot();syncBulk();reorderPrepCards();
+            try{controls.forEach((c,i)=>c.disabled=wasDisabled[i]);save.disabled=false;draftUi(true);updateProgress();updateWorkspaceSnapshot();syncBulk();reorderPrepCards();}finally{ptPrepFinishWrite(v);}
           }
         };
         new MutationObserver(syncBulk).observe(save,{attributes:true,attributeFilter:['disabled']});
       }
-      for(const e of stageEditors)for(const input of [e.status,e.date?.input].filter(Boolean))input.addEventListener('input',()=>{feedback.textContent='Unsaved changes';});
+      const draftTools=el('div','',footer);draftTools.className='pt-prep-draft-tools';const review=el('button','Use my revised draft',draftTools);review.type='button';const discard=el('button','Discard unsaved edits',draftTools);discard.type='button';
+      function draftUi(preserveFeedback=false){const dirty=ptPrepSyncDraft(v,stageEditors),conflict=stageEditors.some(e=>e.statusConflict||e.dateConflict);draftTools.hidden=!dirty;review.hidden=!conflict;for(const e of stageEditors)e.row.classList.toggle('pt-prep-conflict',!!(e.statusConflict||e.dateConflict));if(conflict)feedback.textContent='Saved data changed. Review highlighted rows, then confirm your draft or discard it.';else if(dirty&&!preserveFeedback)feedback.textContent='Unsaved changes · kept while navigating';else if(feedback.textContent.startsWith('Unsaved')||feedback.textContent.startsWith('Saved data changed'))feedback.textContent='No unsaved changes.';}
+      review.onclick=()=>{if(ptPrepWrites.size||!confirm('Use your edited values instead of the newer saved values for the highlighted rows?'))return;for(const e of stageEditors){e.statusConflict=false;e.dateConflict=false;}draftUi();};
+      discard.onclick=()=>{if(ptPrepWrites.size||!confirm('Discard only the unsaved preparation edits for '+v.registration+'?'))return;for(const e of stageEditors){e.status.value=e.originalStatus;e.status.dispatchEvent(new Event('change'));if(e.date)e.date.input.value=e.originalDate||'';e.statusConflict=false;e.dateConflict=false;}feedback.textContent='Unsaved changes discarded.';draftUi();};
+      for(const e of stageEditors)for(const input of [e.status,e.date?.input].filter(Boolean))input.addEventListener('input',()=>{if(input===e.status)e.statusConflict=false;else e.dateConflict=false;draftUi();});
+      ptPrepRestoreDraft(v,stageEditors);draftUi();
     }
 
-    const recallBadge=el('span',recallLabel(v),title);recallBadge.className='vehicle-recall-badge';recallBadge.dataset.status=recallTone(v);recallBadge.title=recallLabel(v);
     recallPanel(v,card,recallBadge);
     mileageEditor(v,extraInfo,mileageBadge);stockArrivalEditor(v,extraInfo);advertisingDateEditor(v,extraInfo);
     card.append(extraInfo);
@@ -3353,6 +3363,10 @@ function render() {
         }
       );
     }
+    }
+    if(details.open)buildVehicleDetails();
+    details.addEventListener('toggle',()=>{if(details.open&&details.isConnected)buildVehicleDetails();});
+
   }
   applyDashboardFilters();
 }
@@ -3745,19 +3759,20 @@ $('vehicleForm').onsubmit = async e => {
 
 // SEARCH, REFRESH AND LOGOUT
 
-$('search').oninput = render;
+let ptSearchFrame=0;$('search').oninput=()=>{if(ptSearchFrame)cancelAnimationFrame(ptSearchFrame);ptSearchFrame=requestAnimationFrame(()=>{ptSearchFrame=0;applyDashboardFilters();});};
+$('ptClearSearch').onclick=()=>{$('search').value='';applyDashboardFilters();$('search').focus();};
 
 $('refresh').onclick=async()=>{
  const b=$('refresh'),status=$('stockRefreshStatus');
  if(b.disabled||!currentStaff)return;
- if(Array.from($('vehicles').querySelectorAll('.prep-save-footer [role="status"]')).some(e=>e.textContent==='Unsaved changes')&&!confirm('Refresh saved records? Unsaved preparation changes will be lost.'))return;
+ if(ptPrepWrites.size){status.textContent='Please wait for preparation changes to finish saving.';return;}
  b.disabled=true;status.textContent='Refreshing saved PrepTrack records…';b.textContent='Refreshing…';
  try{await load();const active=vehicles.filter(v=>activeVehicle(v)&&!isSoldVehicle(v)).length;status.textContent='Saved stock refreshed: '+active+' active vehicles · '+new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/London'})+' UK. External dealership stock was not imported.';}
  catch(e){status.textContent='Refresh failed: '+(e.message||String(e));report(e);}
  finally{b.disabled=false;b.textContent='Refresh stock';}
 };
 
-$('logout').onclick = async () => {ptPriceReset();ptScanClose();clearOwnerActivity();clearSteveAudit();setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
+$('logout').onclick = async () => {if(ptPrepWrites.size){report(Error('Please wait for preparation changes to finish saving.'));return;}if(ptPrepDrafts.size&&!confirm('Sign out and discard unsaved preparation changes?'))return;if(!$('appraisalPage').hidden&&!apCanLeave())return;ptPrepDrafts.clear();ptPriceReset();ptScanClose();clearOwnerActivity();clearSteveAudit();setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
   snowReadVersion++;applyPreferences({seasonal_theme:'off',snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false,christmas_jingle:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
 
   try {
@@ -4032,7 +4047,7 @@ $('ptOpsClose').onclick=()=>{if(!ptOpsBusy)$('ptOpsDialog').close();};
 $('ptOpsDialog').addEventListener('cancel',e=>{if(ptOpsBusy)e.preventDefault();});
 $('ptOpsRefresh').onclick=()=>ptOpsRefreshData();
 $('ptOpsVehicle').onchange=()=>{$('ptOpsEditor').replaceChildren();ptOpsRender();};
-function ptOpsGoCar(id){const v=ptOpsVehicle(id);if(!v)return;$('ptOpsDialog').close();closeAdminCentre();$('recordScope').value=v.deleted_at?'deleted':v.archived_at?'archived':isSoldVehicle(v)?'sold':'active';resetStockFilters(true);$('search').value=v.registration;expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});}
+function ptOpsGoCar(id){const v=ptOpsVehicle(id);if(!v||ptPrepWrites.size){if(ptPrepWrites.size)report(Error('Please wait for preparation changes to finish saving.'));return;}$('ptOpsDialog').close();closeAdminCentre();$('recordScope').value=v.deleted_at?'deleted':v.archived_at?'archived':isSoldVehicle(v)?'sold':'active';resetStockFilters(true);$('search').value=v.registration;expandedVehicles.add(v.id);render();$('vehicles').scrollIntoView({block:'start'});}
 function ptOpsCard(root){const c=el('article','',root);c.className='ptops-card';return c;}
 function ptOpsTag(root,text,tone=''){const b=el('span',text,root);b.className='ptops-tag';b.dataset.tone=tone;}
 function ptOpsTile(root,value,title,tab){const b=el('button','',root);b.className='ptops-tile';b.type='button';el('strong',String(value),b);el('small',title,b);b.onclick=()=>ptOpsSelectTab(tab);}
@@ -4126,7 +4141,7 @@ function ptScanNewCandidates(text){
 function ptScanOpen(mode='existing'){
  const add=mode==='add';
  if(!currentStaff||ptOpsBusy||(add&&currentStaff.role!=='admin'))return;
- if(Array.from($('vehicles').querySelectorAll('.prep-save-footer [role="status"]')).some(e=>e.textContent==='Unsaved changes')&&!confirm('Discard unsaved preparation changes and scan a plate?'))return;
+ if(ptPrepWrites.size){report(Error('Please wait for preparation changes to finish saving.'));return;}
  if(add){
   const f=$('vehicleForm');if(f.querySelector('button[type="submit"]').disabled||$('fetchVehicleDetails').disabled)return;
  }
