@@ -26,18 +26,25 @@ Deno.serve(async req=>{
   const staff=await fetch(base+'/rest/v1/staff?select=role&id=eq.'+encodeURIComponent(u.id),{headers:auth,redirect:'error',signal:AbortSignal.timeout(8000)});
   if(!staff.ok)return reply({error:'Staff authorization failed'},403);
   const rows=await staff.json();if(rows.length!==1||rows[0].role!=='admin')return reply({error:'Administrator only'},403);
-  const body=await req.json(),id=body.id;
-  if(typeof id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))return reply({error:'Invalid vehicle ID'},400);
+  const body=await req.json(),id=body.id,preview=id==null&&typeof body.registration==='string';
+  if(!preview&&(typeof id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)))return reply({error:'Invalid vehicle ID'},400);
   const key=(Deno.env.get('DVLA_VES_API_KEY')||Deno.env.get('DVLA_API_KEY')||Deno.env.get('DVLA_VEHICLE_ENQUIRY_API_KEY')||'').trim();
   if(!key)return reply({error:'DVLA Vehicle Enquiry key not configured. Add DVLA_VES_API_KEY in Supabase Edge Function Secrets.',code:'DVLA_KEY_MISSING'},503);
+  let v;
+  if(preview){v={registration:body.registration,make:typeof body.make==='string'?body.make.trim().slice(0,100):''};}
+  else{
   const lookup=await fetch(base+'/rest/v1/vehicles?select=id,registration,make,sold,vehicle_status,archived_at,deleted_at,dvla_tax_check&id=eq.'+encodeURIComponent(id),{headers:auth,redirect:'error',signal:AbortSignal.timeout(8000)});
   if(!lookup.ok)return reply({error:'Vehicle lookup failed'},502);
-  const v=(await lookup.json())[0];if(!v||v.sold||v.vehicle_status==='Sold'||v.archived_at||v.deleted_at)return reply({error:'Active stock only'},404);
+  v=(await lookup.json())[0];if(!v||v.sold||v.vehicle_status==='Sold'||v.archived_at||v.deleted_at)return reply({error:'Active stock only'},404);
+
+  }
   const reg=norm(v.registration);if(!/^[A-Z0-9]{2,8}$/.test(reg))return reply({error:'Registration requires review'},422);
   const up=await fetch('https://driver-vehicle-licensing.api.gov.uk/vehicle-enquiry/v1/vehicles',{method:'POST',headers:{'x-api-key':key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({registrationNumber:reg}),redirect:'error',signal:AbortSignal.timeout(16000)});
   if(!up.ok){const msg={401:'DVLA API key not authorised',403:'DVLA access restricted; check API key',404:'DVLA has no vehicle record for this registration',429:'DVLA rate limit reached — do not retry automatically',503:'DVLA service unavailable'};return reply({error:msg[up.status]||'DVLA returned HTTP '+up.status,provider_status:up.status},[400,401,403,404,429,503].includes(up.status)?up.status:502);}
-  const data=mapTax(await up.json(),v,new Date().toISOString());
+  const actual=await up.json();
+  if(preview&&!norm(v.make)&&norm(actual.registrationNumber)===reg&&typeof actual.make==='string'&&actual.make.trim())v.make=actual.make;
+  const data=mapTax(actual,v,new Date().toISOString());
   if(!data)return reply({error:'DVLA identity or tax data could not be verified; nothing saved'},409);
-  return reply(data);
+  return reply(preview?{...data,official_make:String(actual.make||'').slice(0,100)}:data);
  }catch(e){return reply({error:e instanceof SyntaxError?'Invalid response or request':'DVLA connection failed or timed out; existing record unchanged'},502);}
 });
