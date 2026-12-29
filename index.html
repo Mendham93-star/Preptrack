@@ -1235,12 +1235,38 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 .pt-journey-auto{display:block;font-size:10px;font-weight:500;color:#39715b;line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
 .pt-journey-auto[hidden]{display:none!important}
 @media(max-width:740px){#vehicles .mini-road-point{width:13px;height:13px;font-size:8px}#vehicles .mini-road-labels span:after{font-size:6.5px}}
+/* Daily information: persistent through all signed-in pages, compact top-right popup. */
+#ptHomeNav{isolation:isolate}
+#ptHomeNav>#ptDailyInfo{position:relative;flex:0 0 38px;min-width:38px;width:38px;height:38px;min-height:38px;max-width:38px;padding:0;display:grid;place-items:center;border-radius:50%;background:#213e55;color:#fff;font-size:21px;font-weight:800;font-family:Georgia,serif}
+#ptDailyBadge{position:absolute;top:-4px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#ca3434;color:white;font:700 10px/18px Arial,sans-serif;border:1px solid #fff;text-align:center}
+#ptDailyBadge[hidden],#ptDailyPanel[hidden]{display:none!important}
+#ptDailyPanel{position:absolute;z-index:110;top:calc(100% + 5px);right:max(8px,env(safe-area-inset-right));width:min(370px,calc(100vw - 16px));max-height:min(72dvh,620px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;border:1px solid #cbd9e4;border-radius:13px;background:#fff;color:#18364a;box-shadow:0 12px 32px #142b4540;padding:0}
+.pt-daily-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#213e55;color:white;padding:10px 12px;border-radius:12px 12px 0 0}
+.pt-daily-head h2{font-size:16px;margin:0 0 2px;color:white}.pt-daily-head small{font-size:11px;color:#e0edf6}
+#ptDailyClose{font-size:21px;line-height:1;min-width:33px;min-height:33px;background:#ffffff16;border:1px solid #ffffff50;padding:4px}
+.pt-daily-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 3px;font-size:12px}
+#ptDailyRefresh{font-size:11px;padding:6px 8px;background:#edf3f7;color:#234c65;white-space:nowrap}
+#ptDailyStatus{margin:3px 10px 8px;font-size:10px;line-height:1.3;color:#52677d}
+#ptDailyBody{padding:0 8px 8px}
+.pt-daily-group{border:1px solid #dde5ec;border-radius:7px;margin:4px 0;background:#fff}
+.pt-daily-group>summary{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:7px 8px;font-size:12px;font-weight:650;cursor:pointer;list-style:none}
+.pt-daily-group>summary::before{content:'›';font-size:13px;line-height:1;flex:none;color:#64748b}
+.pt-daily-group[open]>summary::before{transform:rotate(90deg)}
+.pt-daily-group>summary>span{flex:1}
+.pt-daily-group>summary>strong{background:#edf2f7;border-radius:5px;padding:2px 6px;min-width:24px;text-align:center}
+.pt-daily-group[data-tone="danger"]>summary>strong{background:#fee2e2;color:#991b1b}
+.pt-daily-group[data-tone="warning"]>summary>strong{background:#fef3c7;color:#92400e}
+.pt-daily-group>small{display:block;padding:4px 10px 8px;color:#64748b}
+#ptDailyPanel .pt-daily-vehicle{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:8px;border:0;border-top:1px solid #e8edf1;border-radius:0;background:#fff;color:#23435a;padding:8px;font:12px Arial,sans-serif;min-height:39px}
+.pt-daily-vehicle>span:first-child{min-width:0;overflow-wrap:anywhere}.pt-daily-vehicle small{display:block;margin-top:3px;color:#52677d;font-size:11px}.pt-daily-vehicle:hover{background:#f4f8fb}
+.service-strip button{font-size:10px;padding:5px 7px;background:#edf3f7;color:#234c65}
+@media(max-width:600px){#ptHomeNav{flex-wrap:nowrap;padding:5px 7px;gap:5px}#ptHomeNav>#ptHome,#ptHomeNav>#appraisalOpen,#ptHomeNav>#logout{font-size:11px;min-height:36px;padding:6px;white-space:normal;flex:1 1 auto}#ptHomeNav>#ptHome svg{width:14px;flex:none}#ptHomeNav>#ptDailyInfo{flex:0 0 34px;min-width:34px;max-width:34px;height:34px;min-height:34px;font-size:19px}#ptDailyPanel{max-height:min(70dvh,570px)}}
 </style>
 </head>
 
 <body>
 
-<header><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3l2-5h12l2 5v3M4 12h16M4 15h16v3H4zM7 18v2M17 18v2M7 14h2M15 14h2"/><path d="m10 4 2 2 4-4"/></svg></span><span class="brand-copy">PrepTrack<small>Vehicle preparation</small></span></header><nav id="ptHomeNav" hidden aria-label="Main navigation"><button id="ptHome" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/></svg> Home <span>· Vehicle dashboard</span></button><button id="appraisalOpen" type="button">Vehicle Appraisal</button><button id="logout" type="button">Sign Out</button></nav>
+<header><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3l2-5h12l2 5v3M4 12h16M4 15h16v3H4zM7 18v2M17 18v2M7 14h2M15 14h2"/><path d="m10 4 2 2 4-4"/></svg></span><span class="brand-copy">PrepTrack<small>Vehicle preparation</small></span></header><nav id="ptHomeNav" hidden aria-label="Main navigation"><button id="ptHome" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/></svg> Home <span>· Vehicle dashboard</span></button><button id="appraisalOpen" type="button">Vehicle Appraisal</button><button id="logout" type="button">Sign Out</button><button id="ptDailyInfo" type="button" aria-label="Daily vehicle alerts" aria-expanded="false" aria-controls="ptDailyPanel" title="Daily vehicle alerts"><span aria-hidden="true">i</span><small id="ptDailyBadge" hidden></small></button><aside id="ptDailyPanel" hidden aria-labelledby="ptDailyTitle"><div class="pt-daily-head"><div><h2 id="ptDailyTitle">Daily alerts</h2><small id="ptDailyDate"></small></div><button id="ptDailyClose" type="button" aria-label="Close daily alerts">×</button></div><div class="pt-daily-summary"><strong id="ptDailySummary">Checking vehicles…</strong><button id="ptDailyRefresh" type="button">Refresh</button></div><p id="ptDailyStatus" role="status" aria-live="polite"></p><div id="ptDailyBody"></div></aside></nav>
 
 <main>
 
@@ -2215,7 +2241,7 @@ async function load() {
   $('auditRows').replaceChildren();
   if(ptOpsUser!==currentStaff.id){ptOpsRows=[];ptOpsPrices=[];ptOpsStaff=[];ptPriceReset();}
   render();
-  await Promise.all([appearanceLoad,ptOpsRefreshData(false)]);
+  await Promise.all([appearanceLoad,ptOpsRefreshData(false)]);ptDailyRefresh();
   const photoId = new URL(location.href).searchParams.get('photos');
   if(photoId){
     const vehicle=vehicles.find(v=>String(v.id)===photoId);
@@ -2388,6 +2414,9 @@ function serviceStrip(v, row) {
   strip.className = 'service-strip';
   const d = v.last_service_date;
   el('span', 'Last service: ' + fmt(d), strip);
+  if(v.last_service_date_source==='mot_same_day')el('small','Automatically linked to verified MOT test date.',strip);else if(v.last_service_date_source==='manual'&&v.service_mot_auto===true)el('small','Existing manual date retained; next renewed MOT links automatically.',strip);
+  if(v.service_mot_auto===false||(!v.last_service_date_source&&d)){el('small','Manual service date protected.',strip);if(currentStaff?.role==='admin'&&activeVehicle(v)&&!isSoldVehicle(v)){const auto=el('button','Resume MOT date linking',strip);auto.type='button';auto.onclick=async()=>{if(!confirm('Keep this service date and resume automatic linking on the next new MOT?'))return;auto.disabled=true;try{const saved=check(await db.from('vehicles').update({service_mot_auto:true}).eq('id',v.id).select('service_mot_auto,last_service_date_source,service_mot_pending_expiry,last_service_date').single());Object.assign(v,saved);serviceStrip(v,row);}catch(e){report(e);auto.disabled=false;}};}}
+  else if(v.service_mot_pending_expiry)el('small','Awaiting verified actual MOT test date.',strip);
   if (d) {
     const due = addMonths(d, 7);
     const remaining=(Date.parse(due)-Date.parse(today()))/86400000;const overdue=remaining<0;
@@ -3010,6 +3039,7 @@ function stockDetails(v,card){
 // MAIN VEHICLE DASHBOARD
 
 function updateWorkspaceSnapshot(){
+ ptDailyRender(vehicles,false);
  const host=$('workspaceSnapshot');if(!host)return;host.replaceChildren();
  const active=vehicles.filter(activeVehicle),stock=active.filter(v=>!v.sold&&v.vehicle_status!=='Sold');
  const completed=new Map();for(const t of tasks){if(t.status==='Completed'&&stages.includes(name(t))){if(!completed.has(t.vehicle_id))completed.set(t.vehicle_id,new Set());completed.get(t.vehicle_id).add(name(t));}}
@@ -3189,6 +3219,7 @@ function render() {
     function syncJourneyControls(){
       for(const e of stageEditors){const saved=tasks.find(t=>t.id===e.t.id);if(!saved)continue;const desired=e.status.value,wasDirty=desired!==e.originalStatus,prior=e.originalStatus;Object.assign(e.t,saved);e.originalStatus=saved.status;if(!wasDirty||desired===saved.status){e.status.value=saved.status;e.statusConflict=false;}else if(prior!==saved.status)e.statusConflict=true;e.status.dispatchEvent(new Event('change'));if(e.autoLabel){e.autoLabel.textContent=ptJourneyReason(saved);e.autoLabel.hidden=!e.autoLabel.textContent;}
       if(e.date){const oldDate=e.originalDate,actual=v[e.date.key]||null;if((e.date.input.value||null)===oldDate){e.date.input.value=actual||'';e.dateConflict=false;}else if(oldDate!==actual&&(e.date.input.value||null)!==actual)e.dateConflict=true;e.originalDate=actual;}
+      if(e.n==='Service Requirements')serviceStrip(v,e.row);if(e.n==='MOT')motStrip(v,e.row);
       }refreshDraftUi(true);updateProgress();updateWorkspaceSnapshot();}
     ptJourneyCards.set(String(v.id),syncJourneyControls);
     function buildVehicleDetails(){
@@ -3479,7 +3510,7 @@ async function saveVehicleApiLookup(v,owner,options={}){
  if(previous.checked_at)q=q.eq('vehicle_api_check->>checked_at',previous.checked_at);
  q=previous.dvsa_recall_checked_at?q.eq('vehicle_api_check->>dvsa_recall_checked_at',previous.dvsa_recall_checked_at):q.is('vehicle_api_check->>dvsa_recall_checked_at',null);
  if('mot_expiry_date' in patch){q=v.mot_expiry_date?q.eq('mot_expiry_date',v.mot_expiry_date):q.is('mot_expiry_date',null);q=v.mot_date_source?q.eq('mot_date_source',v.mot_date_source):q.is('mot_date_source',null);}
- const updated=check(await q.select('vehicle_api_check,mot_expiry_date,mot_date_source,last_service_date').single());Object.assign(v,updated);
+ const updated=check(await q.select('vehicle_api_check,mot_expiry_date,mot_date_source,last_service_date,last_service_date_source,service_mot_auto,service_mot_pending_expiry').single());Object.assign(v,updated);
  const current=vehicles.find(x=>x.id===v.id);if(current&&current!==v)Object.assign(current,updated);
  return {expiry,miles,count,history,dateReview,recallStatus:recallFields.dvsa_recall_status};
 }
@@ -3789,7 +3820,7 @@ $('refresh').onclick=async()=>{
  finally{b.disabled=false;b.textContent='Refresh stock';}
 };
 
-$('logout').onclick = async () => {if(ptPrepWrites.size){report(Error('Please wait for preparation changes to finish saving.'));return;}if(ptPrepDrafts.size&&!confirm('Sign out and discard unsaved preparation changes?'))return;if(!$('appraisalPage').hidden&&!apCanLeave())return;ptPrepDrafts.clear();ptPriceReset();ptScanClose();clearOwnerActivity();clearSteveAudit();setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
+$('logout').onclick = async () => {if(ptPrepWrites.size){report(Error('Please wait for preparation changes to finish saving.'));return;}if(ptPrepDrafts.size&&!confirm('Sign out and discard unsaved preparation changes?'))return;if(!$('appraisalPage').hidden&&!apCanLeave())return;ptPrepDrafts.clear();ptDailyClose();ptDailyGeneration++;ptPriceReset();ptScanClose();clearOwnerActivity();clearSteveAudit();setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
   snowReadVersion++;applyPreferences({seasonal_theme:'off',snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false,christmas_jingle:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
 
   try {
@@ -4367,6 +4398,67 @@ function ptTaxStrip(v,host){
 function ptOpsAlertCount(){const root=$('ptOpsOpen');const opsDue=ptOpsRows.filter(o=>(o.kind==='job'&&!ptOpsClosed.has(o.status)&&o.due_date&&o.due_date<=today())||(o.kind==='handover'&&!ptOpsClosed.has(o.status)&&o.due_date&&filterDays(o.due_date)<=7)).length;const healthDue=vehicles.filter(v=>activeVehicle(v)&&!isSoldVehicle(v)&&([filterDays(v.mot_expiry_date),filterDays(filterServiceDue(v))].some(d=>d!==null&&d<=30)||recallTone(v)==='Outstanding')).length;const urgent=opsDue+healthDue;root.textContent='Operations'+(urgent?' ('+urgent+' alerts)':'');}
 setInterval(async()=>{if(currentStaff&&$('login').hidden&&!document.hidden&&!ptOpsBusy){if(!$('ptOpsDialog').open||ptOpsTab==='overview'){await ptOpsRefreshData($('ptOpsDialog').open);ptOpsAlertCount();}else if(ptOpsAdmin()){await ptOpsRefreshData(false);}}},60000);
 setInterval(()=>ptJourneyPoll(),60000);
+
+
+let ptDailyGeneration=0,ptDailyBusy=false,ptDailyOwner=null,ptDailyRows=[],ptDailyCheckedAt=null;
+function ptDailyGroups(rows,asOf=today(),taskRows=tasks){
+ const active=rows.filter(v=>activeVehicle(v)&&!isSoldVehicle(v));
+ const groups=[
+ {key:'mot-expired',title:'MOT overdue',tone:'danger',rows:[]},{key:'recall-open',title:'Outstanding recalls',tone:'danger',rows:[]},{key:'mot-fail',title:'Failed latest MOT',tone:'danger',rows:[]},
+ {key:'mot-30',title:'MOT due in 0–30 days',tone:'warning',rows:[]},{key:'mot-60',title:'MOT due in 31–60 days',tone:'warning',rows:[]},{key:'mot-90',title:'MOT due in 61–90 days',tone:'normal',rows:[]},{key:'mot-missing',title:'MOT date missing',tone:'warning',rows:[]},
+ {key:'service-overdue',title:'Service overdue',tone:'danger',rows:[]},{key:'service-30',title:'Service due in 0–30 days',tone:'warning',rows:[]},{key:'service-60',title:'Service due in 31–60 days',tone:'warning',rows:[]},{key:'service-90',title:'Service due in 61–90 days',tone:'normal',rows:[]},{key:'service-missing',title:'Service date not recorded',tone:'warning',rows:[]},{key:'service-prep',title:'Service preparation outstanding',tone:'warning',rows:[]},{key:'recall-check',title:'Recalls need checking',tone:'warning',rows:[]}];
+ const map=new Map(groups.map(g=>[g.key,g]));
+ const add=(key,v,detail,days=null)=>map.get(key).rows.push({v,detail,days});
+ function windowGroup(kind,v,date){const d=filterDays(date,asOf);if(d===null){add(kind+'-missing',v,kind==='mot'?'No MOT expiry recorded':'No last service date recorded');return;}
+ if(d>90)return;const key=d<0?kind==='mot'?'mot-expired':'service-overdue':kind+'-'+(d<=30?'30':d<=60?'60':'90');add(key,v,(d<0?Math.abs(d)+' days overdue':d===0?'Due today':d+' days remaining')+' · '+fmt(date),d);}
+ for(const v of active){windowGroup('mot',v,v.mot_expiry_date);windowGroup('service',v,filterServiceDue(v,asOf));
+ if(v.vehicle_api_check?.source==='DVSA MOT History'&&['FAILED','FAIL'].includes(String(v.vehicle_api_check?.mot_status||'').toUpperCase()))add('mot-fail',v,'Latest official MOT failed');
+ if(taskRows.some(t=>t.vehicle_id===v.id&&name(t)==='Service Requirements'&&t.status!=='Completed'))add('service-prep',v,'Service preparation stage not completed');
+ const recall=recallTone(v);if(recall==='Outstanding')add('recall-open',v,recallLabel(v));else if(recall==='Not checked')add('recall-check',v,recallLabel(v));}
+ for(const g of groups)g.rows.sort((a,b)=>(a.days??0)-(b.days??0)||String(a.v.registration).localeCompare(String(b.v.registration)));
+ return groups;
+}
+function ptDailyClose(){const panel=$('ptDailyPanel');panel.hidden=true;$('ptDailyInfo').setAttribute('aria-expanded','false');}
+function ptDailyRender(rows=ptDailyRows,fromRefresh=false){
+ if(!currentStaff||!$('login').hidden)return;
+ if(fromRefresh){ptDailyRows=rows;ptDailyOwner=currentStaff.id;ptDailyCheckedAt=new Date();}
+ const groups=ptDailyGroups(rows),ids=new Set(groups.flatMap(g=>g.rows.map(x=>x.v.id))),urgent=new Set(groups.filter(g=>g.tone==='danger').flatMap(g=>g.rows.map(x=>x.v.id)));
+ const badge=$('ptDailyBadge');badge.hidden=!ids.size;badge.textContent=ids.size>99?'99+':String(ids.size);$('ptDailyInfo').setAttribute('aria-label','Daily vehicle alerts: '+ids.size+' vehicles need attention');
+ if($('ptDailyPanel').hidden)return;
+ $('ptDailyDate').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
+ $('ptDailySummary').textContent=ids.size?ids.size+' vehicle'+(ids.size===1?' needs':'s need')+' attention'+(urgent.size?' · '+urgent.size+' urgent':''):'No outstanding vehicle health alerts';
+ const host=$('ptDailyBody'),open=new Set([...host.querySelectorAll('details[open]')].map(d=>d.dataset.group));const first=!host.children.length;host.replaceChildren();
+ for(const g of groups){const section=el('details','',host);section.dataset.group=g.key;section.className='pt-daily-group';section.dataset.tone=g.tone;section.open=g.rows.length>0&&(open.has(g.key)||(first&&g.tone==='danger'));const title=el('summary','',section);el('span',g.title,title);el('strong',String(g.rows.length),title);if(!g.rows.length){el('small','None',section);continue;}
+ for(const entry of g.rows){const button=el('button','',section);button.type='button';button.className='pt-daily-vehicle';const label=el('span','',button);el('strong',entry.v.registration+' · '+[entry.v.make,entry.v.model].filter(Boolean).join(' '),label);el('small',entry.detail,label);el('span','›',button).setAttribute('aria-hidden','true');button.onclick=()=>ptDailyOpenVehicle(entry.v.id);}}
+}
+async function ptDailyOpenVehicle(id){
+ if(!currentStaff||ptPrepWrites.size){$('ptDailyStatus').textContent='Please finish saving preparation before opening another car.';return;}
+ const owner=currentStaff.id;
+ if(!$('appraisalPage').hidden&&!apCanLeave())return;
+ $('ptDailyStatus').textContent='Opening saved vehicle…';
+ try{const fresh=check(await db.from('vehicles').select('*').eq('id',id).single());if(currentStaff?.id!==owner)return;
+ const old=vehicles.find(v=>String(v.id)===String(id));if(old)Object.assign(old,fresh);else vehicles.push(fresh);
+ await ptJourneyFresh(id);if(currentStaff?.id!==owner)return;
+ if(!$('appraisalPage').hidden)closeAppraisal();$('gallery').hidden=true;activeGallery=null;galleryRequest++;$('dashboard').hidden=false;ptDailyClose();ptOpsGoCar(id);
+ }catch(e){$('ptDailyStatus').textContent='Could not open the vehicle. Refresh alerts and try again.';}
+}
+async function ptDailyRefresh(){
+ if(!currentStaff||!$('login').hidden||ptDailyBusy)return;
+ const owner=currentStaff.id,version=++ptDailyGeneration;ptDailyBusy=true;$('ptDailyRefresh').disabled=true;
+ if(!$('ptDailyPanel').hidden)$('ptDailyStatus').textContent='Refreshing saved vehicle data…';
+ try{
+ const fields='id,registration,make,model,sold,vehicle_status,archived_at,deleted_at,mot_expiry_date,last_service_date,recall_status,recall_checked_date,recall_source,vehicle_api_check';
+ let rows=[];for(let offset=0;offset<10000;offset+=500){const page=check(await db.from('vehicles').select(fields).order('id').range(offset,offset+499));rows.push(...page);if(page.length<500)break;if(offset===9500)throw Error('Incomplete stock results');}
+ if(version!==ptDailyGeneration||currentStaff?.id!==owner)return;
+ ptDailyRender(rows,true);$('ptDailyStatus').textContent='Saved data refreshed at '+ptDailyCheckedAt.toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'})+' UK. Service reminders use PrepTrack’s seven-month interval.';
+ }catch(e){if(version===ptDailyGeneration)$('ptDailyStatus').textContent='Could not refresh. Showing last available saved data.';}
+ finally{ptDailyBusy=false;$('ptDailyRefresh').disabled=false;}
+}
+$('ptDailyInfo').onclick=()=>{const panel=$('ptDailyPanel');if(!panel.hidden){ptDailyClose();return;}panel.hidden=false;$('ptDailyInfo').setAttribute('aria-expanded','true');ptDailyRender(ptDailyOwner===currentStaff?.id&&ptDailyRows.length?ptDailyRows:vehicles);ptDailyRefresh();};
+$('ptDailyClose').onclick=ptDailyClose;$('ptDailyRefresh').onclick=ptDailyRefresh;
+$('ptDailyPanel').addEventListener('keydown',e=>{if(e.key==='Escape'){ptDailyClose();$('ptDailyInfo').focus();}});
+setInterval(()=>{if(currentStaff&&$('login').hidden&&!document.hidden)ptDailyRefresh();},300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentStaff&&$('login').hidden)ptDailyRefresh();});
 
 // RESTORE EXISTING LOGIN SESSION
 
