@@ -1131,6 +1131,41 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
  #vehicles .vehicle-card .mini-road-track{margin-bottom:3px}
  #vehicles .vehicle-card .mini-road-labels{height:auto;line-height:1.1}
 }
+/* Scanned-stock intake: compact, scrollable on phones and safe for the iOS keyboard. */
+#ptIntakeDialog{box-sizing:border-box;width:min(530px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:16px;background:#fff;color:#172b42;box-shadow:0 16px 60px #142b4560;overflow:auto}
+#ptIntakeDialog::backdrop{background:#142b4577}
+#ptIntakeDialog .pt-intake-head,#ptIntakeDialog .pt-intake-foot{position:sticky;z-index:2;background:#fff;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ptIntakeDialog .pt-intake-head{top:0;border-bottom:1px solid #dde5ed}
+#ptIntakeDialog .pt-intake-head h2{font-size:19px;margin:0}
+#ptIntakeDialog .pt-intake-head button,#ptIntakeCancel,#ptIntakeLookup,#ptIntakeTaxButton{background:#edf3f7;color:#23435a;border-color:#d6e0e9}
+#ptIntakeForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px 15px 0;margin:0}
+#ptIntakeForm label{display:grid;gap:4px;font-size:12px;font-weight:700;min-width:0}
+#ptIntakeForm input,#ptIntakeForm select,#ptIntakeForm textarea{width:100%;min-width:0;font:16px Arial,sans-serif;padding:8px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#172b42}
+#ptIntakeReg{font-weight:800;letter-spacing:1px;text-transform:uppercase;background:#fff2b5!important}
+#ptIntakeForm .pt-intake-wide{grid-column:1/-1}
+#ptIntakeForm .pt-intake-row{grid-column:1/-1;display:flex;align-items:end;gap:8px}
+#ptIntakeForm .pt-intake-row label{flex:1}
+#ptIntakeForm .pt-intake-row button{flex:none;min-height:39px}
+#ptIntakeForm small{font-size:12px;color:#52677d;font-weight:400}
+#ptIntakeLookupStatus,#ptIntakeSaveStatus{font-size:12px;line-height:1.4;margin:0;color:#425b71;overflow-wrap:anywhere}
+#ptIntakeTaxStatus{font-size:14px;display:block;padding:8px;border-radius:7px;background:#edf2f7;color:#3b5268;overflow-wrap:anywhere}
+#ptIntakeTaxStatus[data-tone="good"]{background:#dcfce7;color:#166534}
+#ptIntakeTaxStatus[data-tone="warn"]{background:#fef3c7;color:#92400e}
+#ptIntakeTaxStatus[data-tone="bad"]{background:#fee2e2;color:#991b1b}
+#ptIntakeForm .pt-intake-tax{display:grid;gap:6px;padding:9px;background:#f5f8fb;border-radius:9px}
+#ptIntakeForm .pt-intake-tax-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+#ptIntakeDialog .pt-intake-foot{grid-column:1/-1;bottom:0;border-top:1px solid #dde5ed;margin:3px -15px 0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#ptIntakeSave{flex:1;background:#234c65;min-height:42px;font-weight:bold}
+@media(max-width:740px){
+ #vehicles>article.vehicle-card{margin-bottom:0}
+ #vehicles .vehicle-card>.vehicle-summary{--stock-photo-height:82px;padding:7px;gap:4px}
+ #vehicles .vehicle-card .vehicle-title{gap:3px}
+ #vehicles .vehicle-card .vehicle-header-actions,#vehicles .vehicle-card .vehicle-header-actions:has(.vehicle-mot-button){gap:3px}
+ #vehicles .vehicle-card .vehicle-card-quick-spec:empty{display:none}
+ #vehicles .vehicle-card .vehicle-card-model{margin:0}
+ #vehicles .vehicle-card .vehicle-summary-badges{margin:0}
+ #vehicles .vehicle-card .vehicle-mini-road{margin:0}
+}
 </style>
 </head>
 
@@ -1259,6 +1294,23 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 
 <dialog id="ptPriceAlertsDialog" aria-labelledby="ptPriceAlertsTitle"><div class="ptops-head"><div><h2 id="ptPriceAlertsTitle">Stock price alerts</h2><p>Verified advertised price changes · Admin only</p></div><button id="ptPriceAlertsClose" type="button">Close</button></div><div class="ptops-main"><p id="ptPriceAlertsStatus" role="status" aria-live="polite"></p><div class="ptops-actions"><button id="ptPriceAlertsRefresh" type="button">Refresh alerts</button><button id="ptPriceAlertsMarkAll" type="button">Mark all as read</button></div><div id="ptPriceAlertsList" class="ptops-list"></div><button id="ptPriceAlertsMore" type="button" hidden>Show more history</button></div></dialog>
 <dialog id="ptScanDialog" aria-labelledby="ptScanTitle"><div class="ptscan-head"><div><h2 id="ptScanTitle">Scan registration</h2><small id="ptScanSubtitle">Point your camera at the number plate</small></div><button id="ptScanClose" type="button">Close</button></div><div class="ptscan-viewport"><video id="ptScanVideo" autoplay muted playsinline aria-label="Live rear camera"></video><div id="ptScanGuide" aria-hidden="true"></div></div><span class="ptscan-hint">Fit the whole number plate inside the frame</span><div class="ptscan-controls"><div id="ptScanDetected" class="ptscan-plate" hidden></div><p id="ptScanStatus" role="status" aria-live="polite">Starting camera…</p><button id="ptScanStart" type="button" hidden>Start camera</button><small id="ptScanHelp">A matching saved plate opens its vehicle record automatically. Camera images are not saved.</small><details class="ptscan-manual"><summary>Enter a registration instead</summary><form id="ptScanManualForm"><input id="ptScanManualInput" placeholder="e.g. AB12 CDE" aria-label="Registration number" autocapitalize="characters" maxlength="16" autocomplete="off" required><button id="ptScanManualSubmit" type="submit">Open car</button></form></details></div></dialog>
+<dialog id="ptIntakeDialog" aria-labelledby="ptIntakeTitle">
+<div class="pt-intake-head"><h2 id="ptIntakeTitle">Add scanned vehicle</h2><button type="button" id="ptIntakeClose" aria-label="Close vehicle entry">Close</button></div>
+<form id="ptIntakeForm">
+<div class="pt-intake-row"><label>Registration<input id="ptIntakeReg" name="registration" required maxlength="16" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button id="ptIntakeLookup" type="button">Fetch details</button></div>
+<p class="pt-intake-wide" id="ptIntakeLookupStatus" role="status" aria-live="polite"></p>
+<label>Make<input name="make" required maxlength="100"></label><label>Model<input name="model" required maxlength="150"></label>
+<label>Actual mileage (miles)<input name="current_mileage" type="number" inputmode="numeric" required min="0" max="2000000" step="1" placeholder="Required"></label>
+<label>Year<input name="year" type="number" inputmode="numeric" min="1886" max="2100" step="1"></label>
+<label>Colour<input name="colour" maxlength="80"></label><label>Fuel<input name="fuel" maxlength="80"></label>
+<label>Transmission<input name="transmission" maxlength="80"></label><label>Stock number<input name="stock_number" maxlength="80"></label>
+<label class="pt-intake-wide">Trim / specification<input name="variant" maxlength="200"></label>
+<label class="pt-intake-wide">Last MOT test date<input type="date" id="ptIntakeLastMot" name="last_mot_test_date"><small id="ptIntakeMotSource">No verified MOT date yet.</small></label>
+<div class="pt-intake-wide pt-intake-tax"><strong>DVLA road tax</strong><span id="ptIntakeTaxStatus" role="status" aria-live="polite">Not checked</span><div class="pt-intake-tax-actions"><button id="ptIntakeTaxButton" type="button">Check tax</button><a href="https://vehicleenquiry.service.gov.uk/" target="_blank" rel="noopener noreferrer">Manual GOV.UK check</a></div></div>
+<label class="pt-intake-wide">Notes<textarea name="notes" rows="2" maxlength="2000"></textarea></label>
+<p class="pt-intake-wide" id="ptIntakeSaveStatus" role="status" aria-live="polite"></p>
+<div class="pt-intake-foot"><button id="ptIntakeCancel" type="button">Cancel</button><button id="ptIntakeSave" type="submit">Add vehicle</button></div>
+</form></dialog>
 <dialog id="ptOpsDialog" aria-labelledby="ptOpsTitle"><div class="ptops-head"><div><h2 id="ptOpsTitle">Dealership operations</h2><p id="ptOpsSubtitle">Today’s priorities and vehicle management</p></div><button id="ptOpsClose" type="button">Close</button></div><div class="ptops-main"><div class="ptops-toolbar"><label>Vehicle<select id="ptOpsVehicle"></select></label><button id="ptOpsRefresh" type="button">Refresh</button></div><div id="ptOpsTabs" class="ptops-tabs" aria-label="Operations sections"></div><p id="ptOpsStatus" role="status" aria-live="polite"></p><div id="ptOpsEditor"></div><div id="ptOpsContent" class="ptops-list"></div></div></dialog>
 <dialog id="photoQrDialog" aria-labelledby="photoQrTitle"><h2 id="photoQrTitle">Vehicle photo QR code</h2><p id="photoQrVehicle"></p><div id="photoQrImage"></div><p>Scan with your phone camera, sign in if prompted, then take or upload photos for this vehicle.</p><input id="photoQrLink" readonly aria-label="Vehicle photo upload link"><p id="photoQrStatus" role="status"></p><div class="toolbar"><button type="button" id="photoQrCopy">Copy link</button><button type="button" id="photoQrPrint" disabled>Print QR label</button><button type="button" id="photoQrClose">Close</button></div></dialog>
 <dialog id="vehiclePhotoDialog" aria-labelledby="vehiclePhotoTitle"><div class="vehicle-photo-head"><h2 id="vehiclePhotoTitle">Vehicle photograph</h2><button id="vehiclePhotoClose" type="button" autofocus aria-label="Close enlarged photograph">× Close</button></div><div class="vehicle-photo-stage"><img id="vehiclePhotoLarge" alt="" referrerpolicy="no-referrer"><p id="vehiclePhotoFeedback" role="status"></p></div><div class="vehicle-photo-footer"><button id="vehiclePhotoPrev" type="button" aria-label="Previous photograph">‹ Previous</button><span id="vehiclePhotoPosition" aria-live="polite"></span><button id="vehiclePhotoNext" type="button" aria-label="Next photograph">Next ›</button></div></dialog>
@@ -2813,12 +2865,12 @@ function specNumber(value,suffix='',prefix=''){
  const n=Number(value);return cleanSpec(value)&&Number.isFinite(n)&&n>0?prefix+n.toLocaleString('en-GB',{maximumFractionDigits:2})+suffix:'';
 }
 function vehicleSpecData(v){
- const stock=v.advertised_stock||{},d=stock.details||{},spec=stock.specifications||{},api=v.vehicle_api_check||{};
+ const stock=v.advertised_stock||{},d=stock.details||{},spec=stock.specifications||{},api=v.vehicle_api_check||{},intake=v.intake_details||{};
  const price=specNumber(stock.price_gbp??d.price_now_raw,'','£');
- const rawFuel=specFirst(stock.fuel,d.fuel,spec.fuelType,api.official_fuel);const fuel=rawFuel.toUpperCase()===rawFuel?rawFuel.toLowerCase().replace(/^./,c=>c.toUpperCase()):rawFuel;
- const transmission=specFirst(stock.transmission,d.transmission,spec.vehicleTransmission);
- const variant=specFirst(stock.variant,d.variant,api.official_model);
- const colour=specFirst(stock.colour,spec.color,api.official_colour);
+ const rawFuel=specFirst(stock.fuel,d.fuel,spec.fuelType,intake.fuel,api.official_fuel);const fuel=rawFuel.toUpperCase()===rawFuel?rawFuel.toLowerCase().replace(/^./,c=>c.toUpperCase()):rawFuel;
+ const transmission=specFirst(stock.transmission,d.transmission,spec.vehicleTransmission,intake.transmission);
+ const variant=specFirst(stock.variant,d.variant,intake.variant,api.official_model);
+ const colour=specFirst(stock.colour,spec.color,intake.colour,api.official_colour);
  const firstReg=specFirst(api.registration_date,d.reg_year_full);
  const regDate=/^\d{4}-\d{2}-\d{2}$/.test(firstReg)?fmt(firstReg):'';
  const actualMiles=validVehicleMileage(v.current_mileage);
@@ -2829,7 +2881,8 @@ function vehicleSpecData(v){
   ['Advertised price',price],
   [actualMiles!=null?'Current mileage':advertMiles!=null?'Advertised mileage':'Last MOT mileage',actualMiles!=null?actualMiles.toLocaleString('en-GB')+' miles':advertMiles!=null?advertMiles.toLocaleString('en-GB')+' miles':lastMotMiles!=null?lastMotMiles.toLocaleString('en-GB')+' miles':''],
   ['First registered',regDate],
-  ['Year',specFirst(stock.year,d.year,spec.productionDate)],
+  ['Year',specFirst(stock.year,d.year,spec.productionDate,intake.year)],
+  ['Last MOT test',intake.last_mot_test_source==='Manual intake'&&intake.last_mot_test_date?fmt(intake.last_mot_test_date)+' (manual)':(ptIntakeLatestMot(api)||intake.last_mot_test_date)?fmt(ptIntakeLatestMot(api)||intake.last_mot_test_date):''],
   ['Fuel',fuel],
   ['Gearbox',transmission],
   ['Colour',colour],
@@ -2852,10 +2905,9 @@ function vehicleSpecData(v){
 }
 function renderVehicleQuickSpec(v,host){
  const data=vehicleSpecData(v);
- const variant=el('span',data.variant||'Specification not listed',host);variant.className='vehicle-card-trim';variant.title=variant.textContent;
- const row=el('span','',host);row.className='vehicle-card-quick-spec';
- const price=el('strong',data.price||'Price not listed',row);price.className='vehicle-card-price';
- const meta=el('span',[data.fuel,data.transmission].filter(Boolean).join(' · ')||'Fuel / gearbox not listed',row);meta.title=meta.textContent;
+ if(data.variant){const variant=el('span',data.variant,host);variant.className='vehicle-card-trim';variant.title=variant.textContent;}
+ const metaText=[data.fuel,data.transmission].filter(Boolean).join(' · ');
+ if(data.price||metaText){const row=el('span','',host);row.className='vehicle-card-quick-spec';if(data.price)el('strong',data.price,row).className='vehicle-card-price';if(metaText){const meta=el('span',metaText,row);meta.title=metaText;}}
 }
 function renderVehicleSpecs(v,card){
  const {stock,api,variant,fields,features,highlights}=vehicleSpecData(v);
@@ -4026,12 +4078,11 @@ function ptScanOpen(mode='existing'){
  if(Array.from($('vehicles').querySelectorAll('.prep-save-footer [role="status"]')).some(e=>e.textContent==='Unsaved changes')&&!confirm('Discard unsaved preparation changes and scan a plate?'))return;
  if(add){
   const f=$('vehicleForm');if(f.querySelector('button[type="submit"]').disabled||$('fetchVehicleDetails').disabled)return;
-  if([...new FormData(f).values()].some(v=>String(v).trim())&&!confirm('Replace the unsaved add-vehicle form if a new plate is recognised?'))return;
  }
  ptScanMode=add?'add':'existing';
  $('ptScanTitle').textContent=add?'Scan plate to add stock':'Scan registration';
  $('ptScanSubtitle').textContent=add?'Point the camera at the new vehicle’s number plate':'Point your camera at the number plate';
- $('ptScanHelp').textContent=add?'New plates open the add-stock form for mileage and vehicle details. Existing plates open their saved record. Camera images are not saved.':'A matching saved plate opens its vehicle record automatically. Camera images are not saved.';
+ $('ptScanHelp').textContent=add?'New plates open an editable vehicle details pop-up with mileage, MOT and tax. Existing plates open their saved record. Camera images are not saved.':'A matching saved plate opens its vehicle record automatically. Camera images are not saved.';
  $('ptScanManualSubmit').textContent=add?'Continue':'Open car';
  if($('ptOpsDialog').open)$('ptOpsDialog').close();
  if(!$('ptScanDialog').open)$('ptScanDialog').showModal();
@@ -4043,13 +4094,106 @@ function ptScanUseNew(reg){
  const existing=vehicles.filter(v=>normaliseVehicleReg(v.registration)===reg);
  if(existing.length===1){ptScanClose();ptOpsGoCar(existing[0].id);return;}
  if(existing.length>1){ptScanStatus('Multiple saved records match this registration. Review the stock before adding.');return;}
- ptScanClose();
- const form=$('vehicleForm');form.reset();lookupRegInput.value=reg;lookupRegInput.dispatchEvent(new Event('input',{bubbles:true}));
- ptNewVehicleMessage('Registration '+reg+' captured. Enter the actual odometer mileage, confirm the make and model, then tap Add Vehicle.');
- $('admin').scrollIntoView({block:'start'});$('newVehicleMileage').focus({preventScroll:true});
- // Existing lookup fills make/model when available and checks all historical registrations.
- $('fetchVehicleDetails').onclick();
+ ptScanClose();ptIntakeOpen(reg);
 }
+
+let ptIntakeRevision=0,ptIntakeOwner=null,ptIntakeMot=null,ptIntakeTax=null,ptIntakeSaving=false,ptIntakeBusy=false,ptIntakeTaxBlocked=false;
+const ptIF=()=> $('ptIntakeForm').elements;
+const ptIV=k=>String(ptIF().namedItem(k).value||'').trim();
+const ptIN=x=>String(x??'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function ptIntakeDate(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x?x:null;}
+function ptIntakeLatestMot(d){return d?.source==='DVSA MOT History'&&Array.isArray(d.mot_history)?d.mot_history.map(t=>ptIntakeDate(t.date)).filter(Boolean).sort().pop()||null:null;}
+function ptIntakeActive(ver){return $('ptIntakeDialog').open&&ptIntakeOwner===currentStaff?.id&&currentStaff?.role==='admin'&&ver===ptIntakeRevision;}
+function ptIntakeMatches(d){return d&&normaliseVehicleReg(d.registration)===normaliseVehicleReg(ptIV('registration'))&&ptIN(d.official_make||d.make)===ptIN(ptIV('make'))&&ptIN(d.official_model||d.model)===ptIN(ptIV('model'));}
+function ptIntakeTaxMatches(d){return d&&d.source==='DVLA Vehicle Enquiry Service'&&d.registration===normaliseVehicleReg(ptIV('registration'))&&ptIN(d.official_make)===ptIN(ptIV('make'))&&['Taxed','Untaxed','SORN','Not Taxed for on Road Use'].includes(d.tax_status)&&Number.isFinite(Date.parse(d.checked_at));}
+function ptIntakeShowTax(msg,tone=''){const el=$('ptIntakeTaxStatus');el.textContent=msg;el.dataset.tone=tone;}
+function ptIntakeButtons(){for(const id of ['ptIntakeLookup','ptIntakeSave'])$(id).disabled=ptIntakeSaving||ptIntakeBusy;$('ptIntakeTaxButton').disabled=ptIntakeSaving||ptIntakeBusy||ptIntakeTaxBlocked;for(const id of ['ptIntakeClose','ptIntakeCancel'])$(id).disabled=ptIntakeSaving;for(const k of ['registration','make','model'])ptIF().namedItem(k).readOnly=ptIntakeBusy||ptIntakeSaving;}
+function ptIntakeSet(k,v){const f=ptIF().namedItem(k);if(f&&!f.value&&v!=null&&String(v).trim())f.value=String(v);}
+function ptIntakeClose(){if(!ptIntakeSaving&&$('ptIntakeDialog').open)$('ptIntakeDialog').close();}
+function ptIntakeOpen(reg){
+ if(currentStaff?.role!=='admin')return;
+ ptIntakeRevision++;ptIntakeOwner=currentStaff.id;ptIntakeMot=null;ptIntakeTax=null;ptIntakeSaving=false;ptIntakeBusy=false;ptIntakeTaxBlocked=false;
+ $('ptIntakeForm').reset();$('ptIntakeReg').value=reg;$('ptIntakeLastMot').max=today();
+ $('ptIntakeLookupStatus').textContent='';$('ptIntakeSaveStatus').textContent='';$('ptIntakeMotSource').textContent='No verified MOT date yet.';ptIntakeShowTax('Not checked');ptIntakeButtons();
+ if(!$('ptIntakeDialog').open)$('ptIntakeDialog').showModal();ptIntakeFetch();
+}
+async function ptIntakeInvoke(slug,body){
+ const result=await db.functions.invoke(slug,{body});
+ if(result.error){let msg='Service unavailable — enter details manually.';let http=result.error.context?.status;try{const detail=await result.error.context.json();msg=detail.error||msg;http=detail.provider_status||http;}catch{}const err=Error(msg);err.http=http;throw err;}
+ return result.data;
+}
+async function ptIntakeFetch(){
+ if(ptIntakeSaving||ptIntakeBusy||currentStaff?.role!=='admin')return;
+ const reg=normaliseVehicleReg(ptIV('registration'));if(!/^[A-Z0-9]{2,8}$/.test(reg)){$('ptIntakeLookupStatus').textContent='Enter a valid registration first.';return;}
+ $('ptIntakeReg').value=reg;const ver=ptIntakeRevision;ptIntakeBusy=true;ptIntakeButtons();$('ptIntakeLookupStatus').textContent='Checking saved stock and vehicle details…';let allowTax=true;
+ try{
+  const existing=(await fetchRegistrationDetails(reg)).existing;
+  if(!ptIntakeActive(ver))return;
+  if(existing.length){$('ptIntakeLookupStatus').textContent='This registration is already recorded. No duplicate will be added.';allowTax=false;if(existing.length===1){await load();if(ptIntakeActive(ver)){ptIntakeClose();ptOpsGoCar(existing[0].id);}}return;}
+  const d=await ptIntakeInvoke('preptrack-vehicle-check',{registration:reg});
+  if(!ptIntakeActive(ver))return;
+  if(normaliseVehicleReg(d?.registration)!==reg||!['DVSA MOT History','GetFreeCarCheck'].includes(d.source)||!d.make||!d.model||!Number.isFinite(Date.parse(d.checked_at)))throw Error('Vehicle identity could not be verified.');
+  for(const k of ['make','model','year','colour','fuel','transmission'])ptIntakeSet(k,d[k]);
+  if(ptIntakeMatches(d)){
+   ptIntakeMot=d;const date=ptIntakeLatestMot(d);ptIntakeSet('last_mot_test_date',date);
+   $('ptIntakeMotSource').textContent=date&&ptIV('last_mot_test_date')===date?'Latest test verified by DVSA.':date?'Date edited manually. DVSA latest test: '+fmt(date):d.source==='DVSA MOT History'&&d.mot_status==='NO MOT RECORDS'?'No MOT tests returned by DVSA.':'Last MOT test date not available.';
+   $('ptIntakeLookupStatus').textContent='Details received. Confirm the identity and enter the actual odometer mileage.';
+  }else{$('ptIntakeLookupStatus').textContent='Lookup returned '+d.make+' '+d.model+'; edited fields differ. Official MOT data not attached.';ptIntakeMot=null;}
+ }catch(e){if(ptIntakeActive(ver)){$('ptIntakeLookupStatus').textContent=e.message+' You can enter details manually.';if([401,403,429].includes(Number(e.http))){allowTax=false;ptIntakeTaxBlocked=true;ptIntakeShowTax('Not checked — access or rate restriction.');}}}
+ finally{if(ptIntakeActive(ver)){ptIntakeBusy=false;ptIntakeButtons();if(allowTax&&!ptIntakeTaxBlocked&&!ptIntakeTaxMatches(ptIntakeTax))ptIntakeCheckTax();}}
+}
+async function ptIntakeCheckTax(){
+ if(ptIntakeSaving||ptIntakeBusy||ptIntakeTaxBlocked||currentStaff?.role!=='admin')return;
+ const reg=normaliseVehicleReg(ptIV('registration')),make=ptIV('make'),ver=ptIntakeRevision;
+ if(!/^[A-Z0-9]{2,8}$/.test(reg)){ptIntakeShowTax('Enter a valid registration first.');return;}
+ ptIntakeBusy=true;ptIntakeButtons();ptIntakeShowTax('Checking DVLA…');
+ try{
+  const d=await ptIntakeInvoke('preptrack-dvla-tax',{registration:reg,make});
+  if(!ptIntakeActive(ver))return;
+  if(!ptIV('make')&&d?.official_make)ptIntakeSet('make',d.official_make);
+  if(!ptIntakeTaxMatches(d))throw Error('DVLA identity or tax status could not be verified.');
+  ptIntakeTax=d;ptIntakeShowTax(d.tax_status+(d.tax_due_date?' · Due '+fmt(d.tax_due_date):''),d.tax_status==='Taxed'?'good':d.tax_status==='Untaxed'?'bad':'warn');
+ }catch(e){if(ptIntakeActive(ver)){if([401,403,429].includes(Number(e.http)))ptIntakeTaxBlocked=true;ptIntakeShowTax('Not verified — '+e.message,'warn');}}
+ finally{if(ptIntakeActive(ver)){ptIntakeBusy=false;ptIntakeButtons();}}
+}
+$('ptIntakeClose').onclick=ptIntakeClose;$('ptIntakeCancel').onclick=ptIntakeClose;
+$('ptIntakeDialog').addEventListener('cancel',e=>{if(ptIntakeSaving)e.preventDefault();});
+$('ptIntakeDialog').addEventListener('close',()=>{if(!$('ptIntakeDialog').open){ptIntakeRevision++;ptIntakeOwner=null;}});
+$('ptIntakeLookup').onclick=ptIntakeFetch;$('ptIntakeTaxButton').onclick=ptIntakeCheckTax;
+$('ptIntakeForm').addEventListener('input',e=>{
+ const k=e.target.name;if(k==='registration'||k==='make'||k==='model'){
+  ptIntakeRevision++;ptIntakeBusy=false;
+  if(k==='registration'){ptIntakeMot=null;ptIntakeTax=null;ptIF().namedItem('last_mot_test_date').value='';$('ptIntakeLookupStatus').textContent='Registration changed. Review all details and fetch again.';}
+  if(!ptIntakeMatches(ptIntakeMot)){ptIntakeMot=null;$('ptIntakeMotSource').textContent=ptIV('last_mot_test_date')?'Manual date — identity changed.':'No verified MOT date.';}
+  if(!ptIntakeTaxMatches(ptIntakeTax)){ptIntakeTax=null;ptIntakeShowTax('Not checked for this identity.');}ptIntakeButtons();
+ }
+ if(k==='last_mot_test_date')$('ptIntakeMotSource').textContent=ptIntakeLatestMot(ptIntakeMot)===ptIV(k)&&ptIntakeMatches(ptIntakeMot)?'Latest test verified by DVSA.':ptIV(k)?'Manual date — not an official DVSA result.':'No date entered.';
+});
+$('ptIntakeForm').onsubmit=async e=>{
+ e.preventDefault();if(ptIntakeSaving||ptIntakeBusy||currentStaff?.role!=='admin')return;
+ const form=e.target,reg=normaliseVehicleReg(ptIV('registration')),make=ptIV('make'),model=ptIV('model'),mileage=validVehicleMileage(ptIV('current_mileage')),date=ptIntakeDate(ptIV('last_mot_test_date')),year=ptIV('year')?Number(ptIV('year')):null;
+ const status=$('ptIntakeSaveStatus');if(!/^[A-Z0-9]{2,8}$/.test(reg)||!make||!model||mileage===null||(ptIV('last_mot_test_date')&&(!date||date>today()))||(year!==null&&(!Number.isInteger(year)||year<1886||year>Number(today().slice(0,4))+1))){status.textContent='Check registration, make, model, actual mileage, year and MOT date.';return;}
+ const owner=ptIntakeOwner,ver=ptIntakeRevision,signature=JSON.stringify([...new FormData(form)]),mot=ptIntakeMatches(ptIntakeMot)?ptIntakeMot:null,tax=ptIntakeTaxMatches(ptIntakeTax)?ptIntakeTax:null;
+ const payload={registration:reg,make,model,current_mileage:mileage,stock_number:ptIV('stock_number')||null,notes:ptIV('notes')||null,intake_details:{year,colour:ptIV('colour')||null,fuel:ptIV('fuel')||null,transmission:ptIV('transmission')||null,variant:ptIV('variant')||null,last_mot_test_date:date,last_mot_test_source:date?(ptIntakeLatestMot(mot)===date?'DVSA MOT History':'Manual intake'):null}};
+ if(mot?.source==='DVSA MOT History'){
+  const expiry=ptIntakeDate(mot.mot_expiry),history=Array.isArray(mot.mot_history)?mot.mot_history.slice(0,100):[];
+  payload.vehicle_api_check={...recallApiSnapshot(mot,{}),registration:reg,source:mot.source,checked_at:mot.checked_at,official_make:mot.make,official_model:mot.model,official_colour:mot.colour||null,official_fuel:mot.fuel||null,registration_date:ptIntakeDate(mot.registration_date),mot_expiry:expiry,mot_status:mot.mot_status||null,last_mot_mileage:validVehicleMileage(mot.last_mot_mileage),last_mot_date:ptIntakeDate(mot.last_mot_date),mot_history:history,history_source:mot.source,history_checked_at:mot.checked_at};
+  if(expiry){payload.mot_expiry_date=expiry;payload.mot_date_source=mot.source;}
+ }
+ if(tax)payload.dvla_tax_check=tax;
+ ptIntakeSaving=true;ptIntakeButtons();status.textContent='Checking all saved registrations…';let saved=null;
+ try{
+  if((await fetchRegistrationDetails(reg)).existing.length)throw Error('Registration already recorded, including historical stock. No duplicate added.');
+  if(!ptIntakeActive(ver)||currentStaff?.id!==owner||JSON.stringify([...new FormData(form)])!==signature)throw Error('Details or session changed. Review and save again.');
+  saved=check(await db.from('vehicles').insert(payload).select().single());if(!saved?.id)throw Error('Save could not be verified; refresh and check stock before retrying.');
+  status.textContent='Vehicle saved. Creating the seven preparation tasks…';await missing(saved.id);
+  const stagesSaved=check(await db.from('prep_tasks').select('task,status').eq('vehicle_id',saved.id));
+  if(!requiredPrepJobs.every(n=>stagesSaved.some(t=>name(t)===n&&t.status==='Pending')))throw Error('Not all preparation tasks could be verified.');
+  await load();ptIntakeSaving=false;ptIntakeClose();ptNewVehicleMessage('Added '+reg+' with seven pending preparation tasks.');if(currentStaff?.id===owner)ptOpsGoCar(saved.id);
+ }catch(err){status.textContent=saved?.id?'Vehicle saved. '+err.message+' Open the existing record; do not add it again.':err.code==='23505'?'This registration is already saved. No duplicate added.':err.message||String(err);if(saved?.id){try{await load();}catch{}}}
+ finally{ptIntakeSaving=false;ptIntakeButtons();}
+};
+
 function ptScanCreateOCR(){
  const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts');frame.hidden=true;
  const id=crypto.randomUUID();let pending=null,closed=false,ready=false,readyResolve,readyReject,readyTimer;
