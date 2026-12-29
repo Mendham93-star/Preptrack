@@ -1229,6 +1229,12 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 .pt-prep-conflict{outline:2px solid #de951f;outline-offset:-2px;border-radius:6px}
 .advert-gallery-panel>summary{cursor:pointer;font-weight:700;padding:7px 0;color:#234c65}
 .advert-gallery-panel>div{min-width:0}
+/* Seven automatic journey checkpoints, with explicit MOT and photo stages. */
+#vehicles .mini-road-points,#vehicles .mini-road-labels{grid-template-columns:repeat(7,minmax(0,1fr))}
+#vehicles .mini-road-labels span:after{font-size:clamp(7px,1vw,9px)}
+.pt-journey-auto{display:block;font-size:10px;font-weight:500;color:#39715b;line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
+.pt-journey-auto[hidden]{display:none!important}
+@media(max-width:740px){#vehicles .mini-road-point{width:13px;height:13px;font-size:8px}#vehicles .mini-road-labels span:after{font-size:6.5px}}
 </style>
 </head>
 
@@ -1393,6 +1399,11 @@ const $ = id => document.getElementById(id);
 
 const stages = ['On Site','Pre Sales Check','Service Requirements','Damage Check','Valeting','Advertised with Pictures'];
 const supportingStages = ['MOT','Photos Taken','Mechanical'];
+const journeyStages=['On Site','Pre Sales Check','MOT','Service Requirements','Damage Check','Valeting','Advertised with Pictures'];
+const ptJourneyCards=new Map();let ptJourneyPolling=false;
+function ptJourneyReason(t){const a=t?.auto_completion;if(t?.status!=='Completed'||!a)return '';return a.rule==='mot_renewed'?'Auto: renewed MOT date':a.rule==='advert_photos'?'Auto: 4+ advert photos':'';}
+async function ptJourneyFresh(id){const owner=currentStaff?.id;if(!owner)return;const rows=check(await db.from('prep_tasks').select('*').eq('vehicle_id',id));if(currentStaff?.id!==owner)return;for(const row of rows){const old=tasks.find(t=>t.id===row.id);if(old)Object.assign(old,row);else tasks.push(row);}ptJourneyCards.get(String(id))?.();}
+async function ptJourneyPoll(force=false){if(!currentStaff||ptJourneyPolling||(!force&&(ptPrepWrites.size||vehicleMotInFlight.size||stockApiRunning||document.hidden||$('dashboard').hidden)))return;ptJourneyPolling=true;const owner=currentStaff.id;try{const rows=check(await db.from('prep_tasks').select('id,vehicle_id,task,status,auto_completion,updated_at').order('id').limit(1000));if(currentStaff?.id!==owner||(!force&&(ptPrepWrites.size||vehicleMotInFlight.size||stockApiRunning)))return;const changed=new Set();for(const row of rows){const old=tasks.find(t=>t.id===row.id);if(old&&(old.status!==row.status||JSON.stringify(old.auto_completion)!==JSON.stringify(row.auto_completion))){Object.assign(old,row);changed.add(String(row.vehicle_id));}}for(const id of changed)ptJourneyCards.get(id)?.();if(changed.size){updateWorkspaceSnapshot();applyDashboardFilters();}}catch(e){console.warn('Journey status refresh unavailable');}finally{ptJourneyPolling=false;}}
 const requiredPrepJobs=[...stages,'MOT'];
 function prepPriority(v){
  const relevant=tasks.filter(t=>t.vehicle_id===v.id&&requiredPrepJobs.includes(name(t)));
@@ -2871,7 +2882,7 @@ function advertGalleryPanel(v,host){
  const photos=[...new Set(raw.map(x=>{if(x.length>8192||!trustedAdvertPhoto(x))throw Error('Only valid HTTPS NetDirector image links are accepted.');return trustedAdvertPhoto(x);}))];
  if(!confirm('Confirm these '+photos.length+' advert photographs belong to '+v.registration+'. Existing advert links and all damage photos will be retained.'))return;
  status.textContent='Saving advert gallery…';
- try{const saved=check(await db.rpc('merge_verified_advert_gallery',{p_registration:v.registration,p_make:v.make,p_model:v.model,p_photos:photos,p_advert_count:Number.isInteger(v.advertised_stock?.photo_count)?v.advertised_stock.photo_count:null}));if(saved.status!=='gallery_saved')throw Error(saved.status+' — review vehicle identity or history.');const data=check(await db.from('vehicles').select('advertised_stock').eq('id',v.id).single());Object.assign(v,data);render();}catch(e){status.textContent='Import failed: '+e.message;throw e;}
+ try{const saved=check(await db.rpc('merge_verified_advert_gallery',{p_registration:v.registration,p_make:v.make,p_model:v.model,p_photos:photos,p_advert_count:Number.isInteger(v.advertised_stock?.photo_count)?v.advertised_stock.photo_count:null}));if(saved.status!=='gallery_saved')throw Error(saved.status+' — review vehicle identity or history.');const data=check(await db.from('vehicles').select('advertised_stock').eq('id',v.id).single());Object.assign(v,data);try{await ptJourneyFresh(v.id);}catch(e){report(Error('Gallery saved. Refresh stock to see automatic preparation stages.'));}render();}catch(e){status.textContent='Import failed: '+e.message;throw e;}
  });
  }
  }
@@ -3010,7 +3021,7 @@ function render() {
  updateStockPage();
  updateWorkspaceSnapshot();
   const root = $('vehicles');
-  root.replaceChildren();
+  ptJourneyCards.clear();root.replaceChildren();
 
   const filtered = vehicles.filter(v => visibleRecord(v));
 
@@ -3076,6 +3087,7 @@ function render() {
          $('message').textContent='';
          const result=await saveVehicleApiLookup(v,currentStaff.id,{officialOnly:true,reconcileManual:true});
          if(!result)return;
+         try{await ptJourneyFresh(v.id);}catch(e){report(Error('MOT saved; refresh stock to see updated preparation stages.'));}
          motButton.textContent='Checking tax…';let taxError='';try{await ptTaxUpdate(v);}catch(error){taxError=error.message||'DVLA lookup unavailable';}
          motButton.textContent=taxError?'MOT updated · tax not checked':'MOT & tax updated ✓';motButton.dataset.motState='success';
          motButton.title=(result.expiry?'Official MOT expiry: '+fmt(result.expiry):'No MOT tests on record')+(taxError?' · Tax: '+taxError:' · Tax checked');if(taxError)report(Error('MOT saved. Tax not updated: '+taxError));
@@ -3122,14 +3134,14 @@ function render() {
     const car=el('span','',track);car.className='mini-road-car';car.setAttribute('aria-hidden','true');
     car.innerHTML='<svg viewBox="0 0 72 40" xmlns="http://www.w3.org/2000/svg"><path d="M4 27V18Q4 15 9 14L19 5Q22 3 27 3H45Q48 3 51 7L60 17L67 20Q70 21 70 25V33H4Z" fill="#2588d7" stroke="#0c3557" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 16L24 7H34V16ZM38 7H45Q47 7 49 10L54 16H38Z" fill="#d5f2ff" stroke="#133e61" stroke-width="1"/><path d="M36 17V29M10 21H25M43 21H48" stroke="#11588a" stroke-width="1.3" stroke-linecap="round"/><path d="M62 22H68V25H62Z" fill="#fff3a0"/><path d="M5 22H10V25H5Z" fill="#fa7668"/><path d="M5 30H69" stroke="#c0deef" stroke-width="1.8"/><circle cx="17" cy="33" r="7" fill="#172b42" stroke="#c7d3df"/><circle cx="17" cy="33" r="3" fill="#a3b9cb"/><circle cx="56" cy="33" r="7" fill="#172b42" stroke="#c7d3df"/><circle cx="56" cy="33" r="3" fill="#a3b9cb"/></svg>';
     const roadLabels=el('div','',miniRoad);roadLabels.className='mini-road-labels';
-    const checkpoints=stages.map(stage=>{
+    const checkpoints=journeyStages.map(stage=>{
       const point=el('span','',points);point.className='mini-road-point';
       const label=el('span',stage,roadLabels);
-      label.dataset.short=({'On Site':'Site','Pre Sales Check':'Check','Service Requirements':'Service','Damage Check':'Damage','Valeting':'Valet','Advertised with Pictures':'Advert'})[stage]||stage;
+      label.dataset.short=({'On Site':'Site','Pre Sales Check':'Check','Service Requirements':'Service','Damage Check':'Damage','Valeting':'Valet','Advertised with Pictures':'Photos','MOT':'MOT'})[stage]||stage;
       return {stage,point,label};
     });
     let parkedIndex=null, roadRun=0, movingAnimation=null;
-    const positionAt=i=>((i+.5)/stages.length*100)+'%';
+    const positionAt=i=>((i+.5)/journeyStages.length*100)+'%';
     function parkAt(i){car.style.left=positionAt(i);parkedIndex=i;checkpoints.forEach((c,j)=>c.point.classList.toggle('current',j===i));}
     async function driveTo(target){
       const run=++roadRun;
@@ -3149,12 +3161,12 @@ function render() {
       }finally{if(run===roadRun){track.classList.remove('driving');movingAnimation=null;}}
     }
     function updateMiniRoad(){
-      const completed=checkpoints.map(c=>vt.some(t=>name(t)===c.stage&&t.status==='Completed'));
-      checkpoints.forEach((c,i)=>{c.point.classList.toggle('done',completed[i]);c.point.textContent=completed[i]?'✓':'';c.label.classList.toggle('done',completed[i]);const state=completed[i]?'green':vt.some(t=>name(t)===c.stage&&t.status==='In Progress')?'amber':'red';c.point.dataset.prepTone=state;c.label.dataset.prepTone=state;c.label.title=c.stage+': '+(completed[i]?'Completed':state==='amber'?'In progress':'Not completed');});
+      const currentTasks=tasks.filter(t=>t.vehicle_id===v.id);const completed=checkpoints.map(c=>currentTasks.some(t=>name(t)===c.stage&&t.status==='Completed'));
+      checkpoints.forEach((c,i)=>{c.point.classList.toggle('done',completed[i]);c.point.textContent=completed[i]?'✓':'';c.label.classList.toggle('done',completed[i]);const state=completed[i]?'green':currentTasks.some(t=>name(t)===c.stage&&t.status==='In Progress')?'amber':'red';c.point.dataset.prepTone=state;c.label.dataset.prepTone=state;c.label.title=c.stage+': '+(completed[i]?'Completed':state==='amber'?'In progress':'Not completed');});
       let reached=0;while(reached<completed.length&&completed[reached])reached++;
       car.classList.toggle('waiting',reached===0);
       driveTo(Math.max(0,reached-1));
-      miniRoad.setAttribute('aria-label','Preparation journey. '+completed.filter(Boolean).length+' of '+stages.length+' stages complete. '+(reached===stages.length?'All checkpoints reached.':'Next checkpoint: '+stages[reached]+'.'));
+      miniRoad.setAttribute('aria-label','Preparation journey. '+completed.filter(Boolean).length+' of '+journeyStages.length+' stages complete. '+(reached===journeyStages.length?'All checkpoints reached.':'Next checkpoint: '+journeyStages[reached]+'.'));
     }
 
     const progressLabel = el('span', '', overview);progressLabel.className='prep-progress-label';
@@ -3173,7 +3185,12 @@ function render() {
     updateProgress();
 
     const recallBadge=el('span',recallLabel(v),title);recallBadge.className='vehicle-recall-badge';recallBadge.dataset.status=recallTone(v);recallBadge.title=recallLabel(v);
-    const stageEditors=[];let detailsBuilt=false;
+    const stageEditors=[];let detailsBuilt=false,refreshDraftUi=()=>{};
+    function syncJourneyControls(){
+      for(const e of stageEditors){const saved=tasks.find(t=>t.id===e.t.id);if(!saved)continue;const desired=e.status.value,wasDirty=desired!==e.originalStatus,prior=e.originalStatus;Object.assign(e.t,saved);e.originalStatus=saved.status;if(!wasDirty||desired===saved.status){e.status.value=saved.status;e.statusConflict=false;}else if(prior!==saved.status)e.statusConflict=true;e.status.dispatchEvent(new Event('change'));if(e.autoLabel){e.autoLabel.textContent=ptJourneyReason(saved);e.autoLabel.hidden=!e.autoLabel.textContent;}
+      if(e.date){const oldDate=e.originalDate,actual=v[e.date.key]||null;if((e.date.input.value||null)===oldDate){e.date.input.value=actual||'';e.dateConflict=false;}else if(oldDate!==actual&&(e.date.input.value||null)!==actual)e.dateConflict=true;e.originalDate=actual;}
+      }refreshDraftUi(true);updateProgress();updateWorkspaceSnapshot();}
+    ptJourneyCards.set(String(v.id),syncJourneyControls);
     function buildVehicleDetails(){
       if(detailsBuilt)return;detailsBuilt=true;
     const opsActions=el('div','',card);opsActions.className='ptops-card-actions';action('Vehicle operations',opsActions,()=>ptOpsOpen(v.id,'overview'));
@@ -3236,7 +3253,7 @@ function render() {
       const row = el('div', '', list);
       row.className = 'task';
 
-      el('strong', n==='Service Requirements'?'Service':n, row);
+      const label=el('strong', n==='Service Requirements'?'Service':n, row);const autoLabel=el('small',ptJourneyReason(t),label);autoLabel.className='pt-journey-auto';autoLabel.hidden=!autoLabel.textContent;
 
       const status = el('select', '', row);
 
@@ -3259,7 +3276,7 @@ function render() {
       row.classList.toggle('task-with-date',n==='MOT'||n==='Service Requirements');
 
       // Preparation notes remain stored; card edits only change status and dates.
-      stageEditors.push({t,n,row,status,date,originalStatus:t.status,originalDate:date?(v[date.key]||null):null});
+      stageEditors.push({t,n,row,status,date,autoLabel,originalStatus:t.status,originalDate:date?(v[date.key]||null):null});
 
       if (n === 'Service Requirements') serviceStrip(v, row);
         if (n === 'MOT') motStrip(v, row);
@@ -3293,7 +3310,7 @@ function render() {
             let query=db.from('vehicles').update(patch).eq('id',v.id);for(const x of dateChanges)query=x.e.originalDate?query.eq(x.e.date.key,x.e.originalDate):query.is(x.e.date.key,null);const updated=check(await query.select().single());
             Object.assign(v,updated);for(const x of dateChanges)x.e.originalDate=x.date;
           }
-          feedback.textContent='Preparation saved ✓';
+          try{await ptJourneyFresh(v.id);feedback.textContent='Preparation saved ✓';}catch(e){feedback.textContent='Preparation saved ✓ · refresh to see automatic stages';}
         }catch(e){
           feedback.textContent=savedCount?'Some stages saved. Refresh to review any remaining changes.':'Could not finish saving. Refresh to check whether saved data changed.';
           throw e;
@@ -3339,7 +3356,7 @@ function render() {
       review.onclick=()=>{if(ptPrepWrites.size||!confirm('Use your edited values instead of the newer saved values for the highlighted rows?'))return;for(const e of stageEditors){e.statusConflict=false;e.dateConflict=false;}draftUi();};
       discard.onclick=()=>{if(ptPrepWrites.size||!confirm('Discard only the unsaved preparation edits for '+v.registration+'?'))return;for(const e of stageEditors){e.status.value=e.originalStatus;e.status.dispatchEvent(new Event('change'));if(e.date)e.date.input.value=e.originalDate||'';e.statusConflict=false;e.dateConflict=false;}feedback.textContent='Unsaved changes discarded.';draftUi();};
       for(const e of stageEditors)for(const input of [e.status,e.date?.input].filter(Boolean))input.addEventListener('input',()=>{if(input===e.status)e.statusConflict=false;else e.dateConflict=false;draftUi();});
-      ptPrepRestoreDraft(v,stageEditors);draftUi();
+      refreshDraftUi=draftUi;ptPrepRestoreDraft(v,stageEditors);draftUi();
     }
 
     recallPanel(v,card,recallBadge);
@@ -3462,7 +3479,7 @@ async function saveVehicleApiLookup(v,owner,options={}){
  if(previous.checked_at)q=q.eq('vehicle_api_check->>checked_at',previous.checked_at);
  q=previous.dvsa_recall_checked_at?q.eq('vehicle_api_check->>dvsa_recall_checked_at',previous.dvsa_recall_checked_at):q.is('vehicle_api_check->>dvsa_recall_checked_at',null);
  if('mot_expiry_date' in patch){q=v.mot_expiry_date?q.eq('mot_expiry_date',v.mot_expiry_date):q.is('mot_expiry_date',null);q=v.mot_date_source?q.eq('mot_date_source',v.mot_date_source):q.is('mot_date_source',null);}
- const updated=check(await q.select('vehicle_api_check,mot_expiry_date,mot_date_source').single());Object.assign(v,updated);
+ const updated=check(await q.select('vehicle_api_check,mot_expiry_date,mot_date_source,last_service_date').single());Object.assign(v,updated);
  const current=vehicles.find(x=>x.id===v.id);if(current&&current!==v)Object.assign(current,updated);
  return {expiry,miles,count,history,dateReview,recallStatus:recallFields.dvsa_recall_status};
 }
@@ -3472,7 +3489,7 @@ async function runStockApi(single=false){
  const reg=stockReg($('stockApiReg').value);if(single&&!reg){$('stockApiStatus').textContent='Enter a registration first.';return;}
  const list=vehicles.filter(v=>activeVehicle(v)&&!isSoldVehicle(v)&&(!single||stockReg(v.registration)===reg));
  if(!list.length){$('stockApiStatus').textContent=single?'Registration not found in active stock.':'No active stock.';return;}
- if(!confirm('Check '+list.length+' active vehicles? This uses one provider lookup per vehicle. Existing preparation records, actual mileage and manually verified recall status will not be changed.'))return;
+ if(!confirm('Check '+list.length+' active vehicles? This uses one provider lookup per vehicle. Renewed MOT dates automatically complete MOT and service workflow stages. Actual mileage and manually verified recall status will not be changed.'))return;
  stockApiRunning=true;stockApiStop=false;$('stockApiSingle').disabled=true;$('stockApiRun').disabled=true;$('stockApiStop').disabled=false;
  const root=$('stockApiResults');root.replaceChildren();let saved=0,errors=0,dates=0,mileages=0,notices=0,review=0,processed=0;
  const owner=currentStaff.id,delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -3488,7 +3505,7 @@ async function runStockApi(single=false){
  }catch(e){errors++;line.textContent=v.registration+' — not updated: '+e.message;if(e.retryable||[401,403,429,502,503].includes(e.http)||[401,403,429].includes(e.provider)){stockApiStop=true;}}
  processed++;if(!stockApiStop&&processed<list.length)await delay(2300);
  }
- }finally{stockApiRunning=false;$('stockApiSingle').disabled=false;$('stockApiRun').disabled=false;$('stockApiStop').disabled=true;$('stockApiStatus').textContent='Checked '+processed+' of '+list.length+' · Saved '+saved+' · MOT dates returned '+dates+' · MOT mileage readings '+mileages+' · Recall notice results '+notices+' · Manual date differences '+review+' · Not updated '+errors+(stockApiStop?' · Stopped':'')+'.';if(currentStaff?.id===owner){render();renderStockManagement();}}
+ }finally{stockApiRunning=false;$('stockApiSingle').disabled=false;$('stockApiRun').disabled=false;$('stockApiStop').disabled=true;$('stockApiStatus').textContent='Checked '+processed+' of '+list.length+' · Saved '+saved+' · MOT dates returned '+dates+' · MOT mileage readings '+mileages+' · Recall notice results '+notices+' · Manual date differences '+review+' · Not updated '+errors+(stockApiStop?' · Stopped':'')+'.';if(currentStaff?.id===owner){await ptJourneyPoll(true);render();renderStockManagement();}}
 }
 $('stockApiRun').onclick=()=>runStockApi(false);
 $('stockApiSingle').onclick=()=>runStockApi(true);
@@ -4349,6 +4366,7 @@ function ptTaxStrip(v,host){
 }
 function ptOpsAlertCount(){const root=$('ptOpsOpen');const opsDue=ptOpsRows.filter(o=>(o.kind==='job'&&!ptOpsClosed.has(o.status)&&o.due_date&&o.due_date<=today())||(o.kind==='handover'&&!ptOpsClosed.has(o.status)&&o.due_date&&filterDays(o.due_date)<=7)).length;const healthDue=vehicles.filter(v=>activeVehicle(v)&&!isSoldVehicle(v)&&([filterDays(v.mot_expiry_date),filterDays(filterServiceDue(v))].some(d=>d!==null&&d<=30)||recallTone(v)==='Outstanding')).length;const urgent=opsDue+healthDue;root.textContent='Operations'+(urgent?' ('+urgent+' alerts)':'');}
 setInterval(async()=>{if(currentStaff&&$('login').hidden&&!document.hidden&&!ptOpsBusy){if(!$('ptOpsDialog').open||ptOpsTab==='overview'){await ptOpsRefreshData($('ptOpsDialog').open);ptOpsAlertCount();}else if(ptOpsAdmin()){await ptOpsRefreshData(false);}}},60000);
+setInterval(()=>ptJourneyPoll(),60000);
 
 // RESTORE EXISTING LOGIN SESSION
 
