@@ -1,0 +1,2 @@
+create or replace function preptrack_internal.pt_stamp_prep_status_change() returns trigger language plpgsql security invoker set search_path = '' as $$ begin if new.status is distinct from old.status then new.updated_at := clock_timestamp(); end if; return new; end; $$;
+create trigger pt_stamp_prep_status_change before update of status on public.prep_tasks for each row execute function preptrack_internal.pt_stamp_prep_status_change();
