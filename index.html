@@ -1281,6 +1281,7 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 .pt-layout-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #ptAdminLayoutSave{background:#175e65;color:white}
 @media(max-width:680px){.pt-admin-layout-grid{grid-template-columns:minmax(0,1fr);gap:8px}.pt-layout-item{gap:6px}#ptAdminLayoutEditor{padding:8px}}
+#ptOfflineBar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;background:#edf5f8;border:1px solid #cadde6;border-radius:9px;padding:8px;margin:8px 0;color:#24465a}#ptOfflineBar button,#ptOfflineBar a{font-size:12px;padding:7px 10px;min-height:38px}#ptOfflineStatus{flex:1;min-width:120px;font-size:12px}#ptOfflineBar[hidden],#ptOfflineReview[hidden]{display:none!important}#ptOfflineReview{background:white;border:1px solid #e5c695;padding:10px;border-radius:8px;font-size:12px;margin-bottom:8px}#ptOfflineReview p{margin:5px 0}#ptOfflineReview button{margin:3px 0}#ptOfflineLoginLink{display:inline-block;font-size:13px;margin-top:8px;color:#24536a}
 </style>
 </head>
 
@@ -1310,7 +1311,7 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
     <input type="password" id="repeatPassword" placeholder="Confirm new password" aria-label="Confirm new password" autocomplete="new-password" required minlength="8">
     <button type="submit">Save new password</button>
   </form>
-  <p id="resetStatus" role="status" aria-live="polite"></p>
+  <p id="resetStatus" role="status" aria-live="polite"></p><a id="ptOfflineLoginLink" href="/offline.html" hidden>Open saved offline stock</a>
 </section>
 
 <div id="dashboard" hidden>
@@ -1318,7 +1319,7 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 <section class="workspace-shell">
   <div class="workspace-intro"><div><small class="workspace-eyebrow">PREPTRACK / WORKSPACE</small><h2 id="vehicleWorkspaceTitle">Vehicle Dashboard</h2><p id="welcome"></p><details class="pt-privacy-notice"><summary>Session activity is recorded</summary><p class="presence-notice">PrepTrack records sign-in sessions, recent activity and saved changes for the business owner. No typed content or activity outside PrepTrack is tracked by session monitoring.</p></details></div><div id="workspaceSnapshot" aria-label="Stock overview"></div></div>
 
-  <div class="toolbar workspace-toolbar pt-dashboard-toolbar">
+  <div id="ptOfflineBar"><button id="ptOfflineEnable" type="button">Enable offline mode</button><button id="ptOfflineOpen" type="button" hidden>Offline stock</button><span id="ptOfflineStatus" role="status" aria-live="polite">Offline mode is optional on this device.</span><button id="ptOfflineSync" type="button" hidden>Sync now</button><button id="ptOfflineDisable" type="button" hidden>Disable offline</button></div><div id="ptOfflineReview" hidden></div><div class="toolbar workspace-toolbar pt-dashboard-toolbar">
     <div class="pt-stock-controls"><nav class="stock-page-nav" aria-label="Stock pages"><button type="button" id="activeStockPage" aria-pressed="true">Active stock</button><button type="button" id="soldStockPage" aria-pressed="false">Sold vehicles <span id="soldStockCount"></span></button></nav><div class="pt-search-row"><input id="search" type="search" autocapitalize="off" autocomplete="off" spellcheck="false"
       placeholder="Search registration, make or model" aria-label="Search vehicles"><button id="stockFiltersToggle" type="button" aria-expanded="false" aria-controls="stockFiltersPanel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/><circle cx="7" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/></svg><span id="stockFiltersButtonText">Filters</span></button></div></div>
     <div class="pt-action-grid"><button id="ptOpsOpen" type="button">Operations</button><button id="ptPriceAlertsOpen" type="button" hidden aria-live="polite">Price alerts</button><button id="refresh" type="button" title="Refresh saved PrepTrack records from the database, not the external dealership feed">Refresh stock</button><button id="adminCentreOpen" type="button" hidden>⚙ Admin Centre</button></div>
@@ -1426,6 +1427,7 @@ button.stock-full-photo{background:#e9f1f7;color:#174b79;border:1px solid #d2e0e
 <dialog id="ptOpsDialog" aria-labelledby="ptOpsTitle"><div class="ptops-head"><div><h2 id="ptOpsTitle">Dealership operations</h2><p id="ptOpsSubtitle">Today’s priorities and vehicle management</p></div><button id="ptOpsClose" type="button">Close</button></div><div class="ptops-main"><div class="ptops-toolbar"><label>Vehicle<select id="ptOpsVehicle"></select></label><button id="ptOpsRefresh" type="button">Refresh</button></div><div id="ptOpsTabs" class="ptops-tabs" aria-label="Operations sections"></div><p id="ptOpsStatus" role="status" aria-live="polite"></p><div id="ptOpsEditor"></div><div id="ptOpsContent" class="ptops-list"></div></div></dialog>
 <dialog id="photoQrDialog" aria-labelledby="photoQrTitle"><h2 id="photoQrTitle">Vehicle photo QR code</h2><p id="photoQrVehicle"></p><div id="photoQrImage"></div><p>Scan with your phone camera, sign in if prompted, then take or upload photos for this vehicle.</p><input id="photoQrLink" readonly aria-label="Vehicle photo upload link"><p id="photoQrStatus" role="status"></p><div class="toolbar"><button type="button" id="photoQrCopy">Copy link</button><button type="button" id="photoQrPrint" disabled>Print QR label</button><button type="button" id="photoQrClose">Close</button></div></dialog>
 <dialog id="vehiclePhotoDialog" aria-labelledby="vehiclePhotoTitle"><div class="vehicle-photo-head"><h2 id="vehiclePhotoTitle">Vehicle photograph</h2><button id="vehiclePhotoClose" type="button" autofocus aria-label="Close enlarged photograph">× Close</button></div><div class="vehicle-photo-stage"><img id="vehiclePhotoLarge" alt="" referrerpolicy="no-referrer"><p id="vehiclePhotoFeedback" role="status"></p></div><div class="vehicle-photo-footer"><button id="vehiclePhotoPrev" type="button" aria-label="Previous photograph">‹ Previous</button><span id="vehiclePhotoPosition" aria-live="polite"></span><button id="vehiclePhotoNext" type="button" aria-label="Next photograph">Next ›</button></div></dialog>
+<script src="/pt-offline-store.js"></script>
 <script type="module">
 
 import { createClient }
@@ -2255,6 +2257,60 @@ document.querySelectorAll('[data-admin-link]').forEach(n=>n.onclick=()=>{
  else if(target==='refresh')$('refresh').click();
  else{$('recordScope').value=target;$('recordScope').dispatchEvent(new Event('change'));$('vehicles').scrollIntoView({block:'start'});}
 });
+
+const ptOffline=window.PTOffline;
+let ptOfflineSyncing=false,ptOfflinePreparing=false,ptOfflineReady=false,ptOfflineReg=null;
+async function ptOfflineShell(){if(!ptOffline||!('serviceWorker' in navigator))throw Error('Offline mode is not supported by this browser.');ptOfflineReg ||= navigator.serviceWorker.register('/pt-offline-sw.js',{scope:'/'});await ptOfflineReg;const ready=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Offline shell did not finish installing. Try again online.')),12000))]);if(!ready.active||!(await caches.match('/offline.html'))||!(await caches.match('/pt-offline-store.js')))throw Error('Offline shell is not ready yet. Reopen PrepTrack and retry.');ptOfflineReady=true;}
+function ptOfflineStatus(text){$('ptOfflineStatus').textContent=text;}
+async function ptOfflineView(message){if(!ptOffline)return;try{
+ const state=await ptOffline.read(),mine=!!state&&state.owner===currentStaff?.id&&!state.locked,other=!!state&&!mine,queue=mine?state.queue:[],review=$('ptOfflineReview');review.replaceChildren();review.hidden=true;
+ $('ptOfflineEnable').hidden=mine||other;$('ptOfflineOpen').hidden=!mine;$('ptOfflineOpen').disabled=!ptOffline.valid(state);$('ptOfflineSync').hidden=!mine||!queue.some(q=>!q.conflict);$('ptOfflineSync').disabled=ptOfflineSyncing||!navigator.onLine;$('ptOfflineDisable').hidden=!mine;$('ptOfflineDisable').disabled=ptOfflineSyncing;
+ $('ptOfflineLoginLink').hidden=!ptOffline.valid(state)||navigator.onLine;
+ const text=message||(other?'Another account has saved offline data on this device. Sign in to that account to resolve it.':mine?(!navigator.onLine?'Offline · ':'')+(queue.length?queue.length+' queued · '+queue.filter(q=>q.conflict).length+' for review':ptOffline.valid(state)?'Offline stock ready · '+state.vehicles.length+' cars':'Saved stock expired · refresh while online'):'Offline mode is optional on this device.');
+ ptOfflineStatus(text);
+ if(mine&&queue.some(q=>q.conflict)){review.hidden=false;el('strong','Offline changes needing review',review);el('p','These changes were not applied because the saved record changed or is no longer active. Review the live vehicle before making a new edit.',review);for(const q of queue.filter(q=>q.conflict)){const v=state.vehicles.find(v=>v.id===q.vehicle_id)||vehicles.find(v=>v.id===q.vehicle_id);el('p',(v?.registration||'Vehicle')+' · '+q.task+' → '+q.status+' · '+q.conflict,review);const b=action('Discard queued change',review,async()=>{if(!confirm('Discard this unsynced change? The saved vehicle will not be changed.'))return;await ptOffline.change(s=>{if(!s||s.owner!==currentStaff?.id)return s;s.queue=s.queue.filter(x=>x.version!==q.version);return s;});await ptOfflineView();});b.disabled=ptOfflineSyncing;}}
+ }catch(e){ptOfflineStatus('Offline storage unavailable on this device.');}}
+async function ptOfflineSnapshot(owner,rows,taskRows,enable=false){if(!ptOffline||!owner)return;const data=ptOffline.makeSnapshot(rows,taskRows);return ptOffline.change(state=>{
+ if(state&&state.owner!==owner){if(!state.queue.length)return null;state.locked=true;return state;}if(!state&&!enable)return null;
+ return {owner,locked:false,savedAt:Date.now(),vehicles:data.vehicles,tasks:data.tasks,queue:state?.queue||[],syncLease:state?.syncLease||null};});}
+async function ptOfflineRefreshSnapshot(enable=false){if(!currentStaff||!navigator.onLine)return;const owner=currentStaff.id;const user=check(await db.auth.getUser()).user;if(user?.id!==owner)throw Error('Sign in again to enable offline access.');const [vr,tr]=await Promise.all([db.from('vehicles').select('id,registration,make,model,mot_expiry_date,last_service_date,sold,vehicle_status,archived_at,deleted_at').order('id').limit(1000),db.from('prep_tasks').select('id,vehicle_id,task,status,updated_at').order('id').limit(1000)]);const rows=check(vr),taskRows=check(tr);if(rows.length>=1000||taskRows.length>=1000)throw Error('Complete stock could not be cached.');if(currentStaff?.id!==owner)return;await ptOfflineSnapshot(owner,rows,taskRows,enable);}
+async function ptOfflineFinalize(q,owner,conflict,current){return ptOffline.change(s=>{if(!s||s.owner!==owner||s.locked)return s;const match=s.queue.find(x=>x.version===q.version);if(!match)return s;if(conflict)match.conflict=conflict;else{s.queue=s.queue.filter(x=>x.version!==q.version);if(current){const t=s.tasks.find(x=>x.id===q.id);if(t){t.status=current.status;t.updated_at=current.updated_at??null;}}}return s;});}
+async function ptOfflineSync(){
+ if(!ptOffline||!currentStaff||!navigator.onLine||ptOfflineSyncing||ptPrepWrites.size)return;
+ const owner=currentStaff.id;ptOfflineSyncing=true;let saved=0,held=0,lease=null,notice;try{
+ let state=await ptOffline.read();if(!state||state.owner!==owner||state.locked||!state.queue.some(q=>!q.conflict))return;
+ const candidate=crypto.randomUUID();state=await ptOffline.change(s=>{if(!s||s.owner!==owner||s.locked||s.syncLease?.until>Date.now())return s;s.syncLease={id:candidate,until:Date.now()+120000};return s;});if(state?.syncLease?.id!==candidate)return;lease=candidate;
+ const user=check(await db.auth.getUser()).user;if(user?.id!==owner)throw Error('Sign in again to sync.');
+ const staff=check(await db.from('staff').select('id,role').eq('id',owner).single());if(!staff||!['admin','staff'].includes(staff.role))throw Error('Staff access no longer available.');
+ for(const q of state.queue.filter(x=>!x.conflict)){
+ if(currentStaff?.id!==owner||!navigator.onLine||ptPrepWrites.size)break;
+ const latest=await ptOffline.change(s=>{if(s?.owner===owner&&s.syncLease?.id===lease)s.syncLease.until=Date.now()+120000;return s;});if(!latest||latest.locked||latest.owner!==owner||latest.syncLease?.id!==lease)break;if(!latest.queue.some(x=>x.version===q.version))continue;
+ ptOfflineStatus('Syncing offline preparation…');
+ const car=check(await db.from('vehicles').select('id,sold,vehicle_status,archived_at,deleted_at').eq('id',q.vehicle_id).maybeSingle());
+ const current=check(await db.from('prep_tasks').select('id,vehicle_id,task,status,updated_at').eq('id',q.id).maybeSingle());
+ const decision=ptOffline.syncDecision(q,current,car);
+ if(decision==='already'){await ptOfflineFinalize(q,owner,null,current);saved++;continue;}
+ if(decision!=='write'){await ptOfflineFinalize(q,owner,decision==='inactive'?'Vehicle no longer active':decision==='missing'?'Stage no longer exists':'Another update changed this stage',null);held++;continue;}
+ let query=db.from('prep_tasks').update({status:q.status}).eq('id',q.id).eq('vehicle_id',q.vehicle_id).eq('task',q.task).eq('status',q.base);query=q.stamp?query.eq('updated_at',q.stamp):query.is('updated_at',null);
+ const updated=check(await query.select('id,vehicle_id,task,status,updated_at,auto_completion').maybeSingle());
+ if(!updated){await ptOfflineFinalize(q,owner,'Saved stage changed during sync',null);held++;continue;}
+ await ptOfflineFinalize(q,owner,null,updated);const local=tasks.find(t=>t.id===q.id);if(local)Object.assign(local,updated);saved++;
+ }
+ if(saved||held){try{await ptOfflineRefreshSnapshot();}catch{}if(currentStaff?.id===owner){try{await ptJourneyPoll(true);}catch{}if(!$('dashboard').hidden)render();}}
+ notice=saved||held?saved+' synced · '+held+' held for review':undefined;
+ }catch(e){notice='Sync paused. Your changes remain saved on this device.';}
+ finally{if(lease)await ptOffline.change(s=>{if(s?.syncLease?.id===lease)s.syncLease=null;return s;}).catch(()=>{});ptOfflineSyncing=false;await ptOfflineView(notice);}}
+async function ptOfflineAfterLoad(owner,rows,taskRows){if(!ptOffline)return;try{const state=await ptOffline.read();if(state){if(rows.length>=1000||taskRows.length>=1000){ptOfflineStatus('Offline snapshot not refreshed: incomplete stock.');return;}await ptOfflineSnapshot(owner,rows,taskRows);if(state.owner===owner){ptOfflineShell().catch(()=>{});await ptOfflineSync();}}await ptOfflineView();}catch{ptOfflineStatus('Offline mode unavailable. Online work remains available.');}}
+function ptOfflineCanLeave(){if(ptPrepWrites.size||ptOfflineSyncing){report(Error('Wait for preparation saves to finish.'));return false;}if(ptPrepDrafts.size){report(Error('Save or discard unsaved preparation changes before opening offline mode.'));return false;}if(!$('appraisalPage').hidden&&!apCanLeave())return false;return true;}
+$('ptOfflineEnable').onclick=async()=>{if(ptOfflinePreparing||!ptOfflineCanLeave())return;if(!confirm('Enable offline access on this trusted device? Active vehicle registrations and preparation stages will be stored locally with offline viewing allowed for 24 hours after refreshing. Data remains on the device until you sign out or clear it. Anyone with access to this device could view it during this window.'))return;ptOfflinePreparing=true;$('ptOfflineEnable').disabled=true;try{await ptOfflineShell();await ptOfflineRefreshSnapshot(true);await ptOfflineView('Offline mode enabled — ready to use.');if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});}catch(e){ptOfflineStatus('Could not enable offline mode: '+e.message);}finally{ptOfflinePreparing=false;$('ptOfflineEnable').disabled=false;}};
+$('ptOfflineOpen').onclick=()=>{if(ptOfflineCanLeave())location.assign('/offline.html');};
+$('ptOfflineSync').onclick=()=>ptOfflineSync();
+$('ptOfflineDisable').onclick=async()=>{if(ptOfflineSyncing)return;const state=await ptOffline.read();if(state?.owner!==currentStaff?.id)return;if(state.syncLease?.until>Date.now()){report(Error('Offline changes are syncing in another tab. Please wait.'));return;}if(!confirm(state.queue.length?'Disable offline mode and discard all '+state.queue.length+' queued changes? Saved database records will not change.':'Disable offline mode and remove saved stock from this device?'))return;await ptOffline.change(s=>s?.owner===currentStaff?.id?null:s);await ptOfflineView();};
+async function ptOfflineBeforeSignOut(){if(!ptOffline)return true;if(ptOfflineSyncing){report(Error('Please wait for offline sync to finish.'));return false;}const state=await ptOffline.read();if(!state||state.owner!==currentStaff?.id)return true;if(state.syncLease?.until>Date.now()){report(Error('Offline changes are syncing in another tab. Please wait.'));return false;}if(state.queue.length&&!confirm('Sign out and discard '+state.queue.length+' unsynced offline changes? Choose Cancel to sync or review them first.'))return false;await ptOffline.change(s=>s?.owner===currentStaff?.id?null:s);return true;}
+window.addEventListener('online',()=>{ptOfflineView();ptOfflineSync();});window.addEventListener('offline',()=>ptOfflineView());window.addEventListener('pageshow',()=>{ptOfflineView();if(currentStaff&&navigator.onLine)ptOfflineSync();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentStaff){ptOfflineView();if(navigator.onLine)ptOfflineSync();}});
+setInterval(()=>{if(currentStaff&&navigator.onLine&&!document.hidden)ptOfflineSync();},60000);
+
 async function load() {
   const u = check(
     await db.auth.getUser()
@@ -2301,6 +2357,7 @@ async function load() {
   $('auditRows').replaceChildren();
   if(ptOpsUser!==currentStaff.id){ptOpsRows=[];ptOpsPrices=[];ptOpsStaff=[];ptPriceReset();}
   render();
+  await ptOfflineAfterLoad(currentStaff.id,nextVehicles,nextTasks);
   await Promise.all([appearanceLoad,ptOpsRefreshData(false)]);ptDailyRefresh();
   const photoId = new URL(location.href).searchParams.get('photos');
   if(photoId){
@@ -3378,7 +3435,7 @@ function render() {
       const feedback=el('span','',footer);feedback.setAttribute('role','status');
       const save=action('Save Preparation',footer,async()=>{
         if(ptPrepWrites.size)return;
-        if(stageEditors.some(e=>e.statusConflict||e.dateConflict)){feedback.textContent='Saved data changed since your draft. Review the highlighted draft and confirm before saving.';return;}
+        if(ptOfflineSyncing){feedback.textContent='Please wait for the offline queue to sync.';return;}if(stageEditors.some(e=>e.statusConflict||e.dateConflict)){feedback.textContent='Saved data changed since your draft. Review the highlighted draft and confirm before saving.';return;}
         const edits=stageEditors.map(e=>({e,status:e.status.value,date:e.date?(e.date.input.value||null):null}));
         for(const x of edits){
           if(x.e.date&&!x.e.date.mot&&x.date&&x.date>today())throw Error('Last service date cannot be in the future.');
@@ -3386,6 +3443,12 @@ function render() {
         const changed=edits.filter(x=>x.status!==x.e.originalStatus);
         const dateChanges=edits.filter(x=>x.e.date&&x.date!==x.e.originalDate);
         if(!changed.length&&!dateChanges.length){feedback.textContent='No changes to save.';return;}
+        if(!navigator.onLine){
+          if(dateChanges.length){feedback.textContent='Dates need an internet connection. Reconnect before saving these changes.';return;}
+          if(!ptOffline||!activeVehicle(v)||isSoldVehicle(v)){feedback.textContent='Offline saving is available only for active stock on a trusted, enabled device.';return;}
+          if([...ptPrepDrafts.keys()].some(id=>id!==String(v.id))){feedback.textContent='Other vehicle drafts are open. Finish them before moving to offline stock.';return;}
+          try{await ptOffline.change(state=>{if(!state||state.owner!==currentStaff?.id||!ptOffline.valid(state))throw Error('Offline mode is not enabled or has expired.');for(const x of changed){const t=state.tasks.find(t=>t.id===x.e.t.id);if(!t)throw Error('This stage is not in the saved offline stock.');if(!state.queue.some(q=>q.id===t.id)){t.status=x.e.originalStatus;t.updated_at=x.e.t.updated_at??null;}ptOffline.queueEdit(state,t.id,x.status);}return state;});ptPrepDrafts.delete(String(v.id));ptPrepDraftNotice();feedback.textContent='Queued on this device. Opening offline stock…';location.assign('/offline.html');}catch(e){feedback.textContent='Offline change not saved: '+e.message;}return;
+        }
         feedback.textContent='Saving preparation…';ptPrepWrites.add(String(v.id));
         const controls=stageEditors.flatMap(e=>[e.status,e.date?.input].filter(Boolean));const wasDisabled=controls.map(c=>c.disabled);controls.forEach(c=>c.disabled=true);
         let savedCount=0;
@@ -3419,7 +3482,7 @@ function render() {
         function syncBulk(){const outstanding=stageEditors.filter(e=>e.originalStatus!=='Completed').length;bulk.disabled=!outstanding||save.disabled||required.some(n=>!stageEditors.some(e=>e.n===n));bulk.textContent=outstanding?'✓ Mark all jobs complete ('+outstanding+')':'✓ All jobs complete';}
         syncBulk();
         bulk.onclick=async()=>{
-          if(bulk.disabled||save.disabled||ptPrepWrites.size)return;
+          if(bulk.disabled||save.disabled||ptPrepWrites.size||ptOfflineSyncing)return;if(!navigator.onLine){feedback.textContent='Open Offline stock to update stages while disconnected.';return;}
           const outstanding=stageEditors.filter(e=>e.originalStatus!=='Completed');
           if(!outstanding.length)return;
           if(!confirm('Mark '+outstanding.length+' outstanding preparation jobs as completed for '+v.registration+' only? Confirm all listed work, including any outstanding MOT, service and damage checks, has actually been completed. Existing notes and dates will not be changed.'))return;
@@ -3880,7 +3943,7 @@ $('refresh').onclick=async()=>{
  finally{b.disabled=false;b.textContent='Refresh stock';}
 };
 
-$('logout').onclick = async () => {if(ptPrepWrites.size){report(Error('Please wait for preparation changes to finish saving.'));return;}if(ptPrepDrafts.size&&!confirm('Sign out and discard unsaved preparation changes?'))return;if(!$('appraisalPage').hidden&&!apCanLeave())return;ptPrepDrafts.clear();ptDailyClose();ptDailyGeneration++;ptPriceReset();ptScanClose();clearOwnerActivity();clearSteveAudit();setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
+$('logout').onclick = async () => {if(ptPrepWrites.size){report(Error('Please wait for preparation changes to finish saving.'));return;}if(ptPrepDrafts.size&&!confirm('Sign out and discard unsaved preparation changes?'))return;if(!$('appraisalPage').hidden&&!apCanLeave())return;if(!await ptOfflineBeforeSignOut().catch(e=>{report(e);return false;}))return;ptPrepDrafts.clear();ptDailyClose();ptDailyGeneration++;ptPriceReset();ptScanClose();clearOwnerActivity();clearSteveAudit();setSteveOpen(false);clearSteve();$('steveLauncher').hidden=true;clearStaffUI();
   snowReadVersion++;applyPreferences({seasonal_theme:'off',snow_enabled:false,snowmen_enabled:false,christmas_lights:false,festive_banner:false,festive_sound:false,winter_header:false,santa_flyover:false,santa_voice:false,christmas_jingle:false});if(snowPoll){clearInterval(snowPoll);snowPoll=null;}
 
   try {
@@ -4541,6 +4604,7 @@ $('resetForm').onsubmit=async e=>{
  check(await db.auth.updateUser({password}));
  $('resetForm').reset();$('resetForm').hidden=true;
  resetStatus.textContent='Password saved. Signing out other sessions…';
+ if(ptOffline)await ptOffline.change(state=>{if(state)state.locked=true;return state;}).catch(()=>{});
  const {error}=await db.auth.signOut();
  if(error){resetStatus.textContent='Password saved. Sign-out failed. Please sign out manually.';return;}
  location.replace(location.pathname+'?password=changed');
@@ -4557,7 +4621,8 @@ db.auth.getSession().then(r=>{
  $('login').querySelector('.login-intro').textContent='Use at least 8 characters for '+session.user.email+'.';
  $('resetForm').hidden=false;$('newPassword').focus();return;
  }
- if(session)return load();
+ if(session)return load().catch(async e=>{if(ptOffline&&(!navigator.onLine||/fetch|network|timeout/i.test(e.message||''))){const state=await ptOffline.read().catch(()=>null);if(ptOffline.valid(state)&&state.owner===session.user.id){location.assign('/offline.html');return;}}throw e;});
+ if(ptOffline&&navigator.onLine)ptOffline.change(state=>{if(state)state.locked=true;return state;}).catch(()=>{});
  if(new URLSearchParams(location.search).get('password')==='changed')resetStatus.textContent='Password updated. Sign in with your new password.';
 }).catch(report);
 
